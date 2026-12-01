@@ -15,7 +15,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -25,9 +25,10 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Selecionar Xcode mais recente
+      - name: Selecionar Xcode (Expo SDK 58 exige 26.4 ou mais novo)
         run: |
-          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "Disponíveis:"; ls -d /Applications/Xcode*.app
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -viE "beta" | sort -V | tail -1)
           echo "Usando $XCODE"
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
