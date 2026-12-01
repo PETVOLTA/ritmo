@@ -58,15 +58,16 @@ jobs:
           STATUS=$?
           set -e
           if [ $STATUS -ne 0 ]; then
-            echo "::group::Erros"
-            grep -n -E "error:|Error:|ERROR|failed|Command PhaseScriptExecution" xcodebuild.log | head -80 || true
-            echo "::endgroup::"
-            echo "::group::Script que falhou (contexto)"
-            grep -n -B3 -A60 "Build ExpoModulesJSI" xcodebuild.log | head -250 || true
-            echo "::endgroup::"
-            echo "::group::Fim do log"
-            tail -120 xcodebuild.log
-            echo "::endgroup::"
+            {
+              echo '## Erro na compilação'
+              echo '```'
+              grep -n -E "(^|[^_])error:|\[ExpoModulesJSI\]|\*\* BUILD|xcodebuild: error|Command .* failed" xcodebuild.log | grep -v "YES_ERROR" | head -120 || true
+              echo '```'
+              echo '## Final do log'
+              echo '```'
+              grep -v "^    export " xcodebuild.log | tail -80
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
             exit $STATUS
           fi
           APP="build/Build/Products/Release-iphoneos/$SCHEME.app"
