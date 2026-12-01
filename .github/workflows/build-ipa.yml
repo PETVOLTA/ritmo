@@ -13,6 +13,10 @@ on:
     branches: [main]
     paths-ignore: ['README.md']
 
+concurrency:
+  group: ipa
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: macos-26
@@ -28,7 +32,8 @@ jobs:
       - name: Selecionar Xcode (Expo SDK 58 exige 26.4 ou mais novo)
         run: |
           echo "Disponíveis:"; ls -d /Applications/Xcode*.app
-          XCODE=$(ls -d /Applications/Xcode_*.app | grep -viE "beta" | sort -V | tail -1)
+          # versão estável mais nova da linha 26 (Xcode 27 ainda é prévia)
+          XCODE=$(ls -d /Applications/Xcode_26.*.app | grep -viE "beta|candidate" | sort -V | tail -1)
           echo "Usando $XCODE"
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
