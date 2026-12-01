@@ -1,0 +1,96 @@
+import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { Alert, KeyboardAvoidingView, ScrollView, View } from 'react-native';
+
+import { ActivityForm, type FormValue } from '@/components/ActivityForm';
+import { RouteSvg } from '@/components/charts';
+import { Button, Card, Row, Stat } from '@/components/ui';
+import { buildFromTrack } from '@/lib/compute';
+import { insertActivity } from '@/lib/db';
+import { fmtDuration, fmtKm, fmtPace, fmtSpeed, paceFrom } from '@/lib/geo';
+import { syncActivityHeartRate } from '@/lib/health';
+import * as rec from '@/lib/recorder';
+import { C, S } from '@/lib/theme';
+import { ACTIVITY_TYPES, isPaceType } from '@/lib/types';
+import { autoTitle } from '@/lib/useData';
+
+export default function Save() {
+  'use no memo'; // valores ao vivo (tempo, GPS) mudam fora do React
+  const r = rec.useRecorder();
+  const points = rec.getPoints();
+  const endTs = r.endedAt ?? r.startedAt;
+  const active = rec.activeSeconds();
+  const gps = points.length > 1;
+
+  const [form, setForm] = useState<FormValue>(() => {
+    const base = buildFromTrack(points, r.type, r.startedAt, endTs, active);
+    return { title: autoTitle(r.type, r.startedAt), description: '', type: r.type, gear_id: base.gear_id, effort: null, photo_uri: null };
+  });
+  const stats = useMemo(() => buildFromTrack(points, form.type, r.startedAt, endTs, active), [points, form.type, r.startedAt, endTs, active]);
+
+  const onSave = () => {
+    const id = insertActivity(
+      { ...stats, title: form.title.trim() || autoTitle(form.type, r.startedAt), description: form.description, gear_id: form.gear_id, effort: form.effort, photo_uri: form.photo_uri },
+      gps ? points : null,
+    );
+    rec.discard();
+    // FC do relógio (via app Saúde) — tenta agora; se ainda não sincronizou, dá para buscar depois na atividade
+    void syncActivityHeartRate(id, r.startedAt, endTs);
+    router.replace(`/activity/${id}`);
+  };
+
+  const onDiscard = () =>
+    Alert.alert('Descartar atividade?', 'Essa gravação será apagada.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Descartar',
+        style: 'destructive',
+        onPress: () => {
+          rec.discard();
+          router.back();
+        },
+      },
+    ]);
+
+  const coords = useMemo(() => points.map((p) => [p[1], p[2]] as [number, number]), [points]);
+
+  return (
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: C.bg }}>
+      <ScrollView contentContainerStyle={{ padding: S.md, gap: S.lg, paddingBottom: 60 }} keyboardDismissMode="interactive">
+        <Card>
+          <Row style={{ justifyContent: 'space-between' }}>
+            {stats.distance > 0 ? <Stat label="Distância" value={fmtKm(stats.distance)} unit="km" size="big" color={C.neon} /> : null}
+            <Stat label="Tempo" value={fmtDuration(stats.moving_time)} size="big" />
+          </Row>
+          {stats.distance > 0 ? (
+            <Row style={{ justifyContent: 'space-between' }}>
+              {isPaceType(form.type) ? (
+                <Stat label="Pace" value={fmtPace(paceFrom(stats.distance, stats.moving_time))} unit="/km" />
+              ) : (
+                <Stat label="Velocidade" value={fmtSpeed(stats.distance / Math.max(1, stats.moving_time))} unit="km/h" />
+              )}
+              <Stat label="Elevação" value={String(Math.round(stats.elev_gain))} unit="m" />
+              <Stat label="Calorias" value={String(Math.round(stats.calories))} />
+            </Row>
+          ) : null}
+          {coords.length > 1 ? (
+            <View style={{ alignItems: 'center', paddingTop: S.sm }}>
+              <RouteSvg coords={coords} width={320} height={160} />
+            </View>
+          ) : null}
+        </Card>
+
+        <ActivityForm
+          value={form}
+          onChange={setForm}
+          types={ACTIVITY_TYPES.filter((t) => t.gps === gps).map((t) => t.key)}
+        />
+
+        <View style={{ gap: S.sm }}>
+          <Button title="Salvar atividade" icon="checkmark" onPress={onSave} />
+          <Button title="Descartar" variant="ghost" onPress={onDiscard} />
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}

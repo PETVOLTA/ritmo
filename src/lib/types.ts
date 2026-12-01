@@ -1,0 +1,65 @@
+export type ActivityType = 'run' | 'walk' | 'ride' | 'hike' | 'treadmill' | 'workout';
+
+export const ACTIVITY_TYPES: { key: ActivityType; label: string; icon: string; gps: boolean }[] = [
+  { key: 'run', label: 'Corrida', icon: 'figure.run', gps: true },
+  { key: 'walk', label: 'Caminhada', icon: 'figure.walk', gps: true },
+  { key: 'ride', label: 'Pedal', icon: 'bicycle', gps: true },
+  { key: 'hike', label: 'Trilha', icon: 'figure.hiking', gps: true },
+  { key: 'treadmill', label: 'Esteira', icon: 'figure.run.treadmill', gps: false },
+  { key: 'workout', label: 'Funcional / Hyrox', icon: 'figure.cross.training', gps: false },
+];
+
+export const typeLabel = (t: ActivityType) => ACTIVITY_TYPES.find((x) => x.key === t)?.label ?? t;
+export const typeIcon = (t: ActivityType) => ACTIVITY_TYPES.find((x) => x.key === t)?.icon ?? 'figure.run';
+export const isPaceType = (t: ActivityType) => t !== 'ride';
+
+/** Ponto de GPS: [timestamp ms, lat, lon, altitude m | null, velocidade m/s | null, segmento] */
+export type TrackPoint = [number, number, number, number | null, number | null, number];
+
+export type Split = { km: number; distance: number; time: number; elev: number };
+export type BestEffort = { label: string; meters: number; time: number };
+
+export type Activity = {
+  id: number;
+  type: ActivityType;
+  title: string;
+  description: string;
+  start_ts: number;
+  end_ts: number;
+  distance: number; // m
+  moving_time: number; // s
+  elapsed_time: number; // s
+  elev_gain: number; // m
+  max_speed: number; // m/s
+  calories: number;
+  gear_id: number | null;
+  effort: number | null; // 1..10
+  photo_uri: string | null;
+  avg_hr: number | null;
+  max_hr: number | null;
+  manual: number; // 0/1
+  preview: string | null; // JSON [[lat,lon],...] simplificado para miniaturas
+};
+
+export type Gear = {
+  id: number;
+  name: string;
+  kind: 'shoe' | 'bike';
+  start_km: number;
+  limit_km: number;
+  retired: number;
+  is_default: number;
+};
+
+export type Goal = { id: number; period: 'week' | 'month' | 'year'; scope: 'run' | 'ride' | 'all'; target_km: number };
+
+export type Profile = {
+  name: string;
+  photo: string | null;
+  weight: number; // kg
+  birthYear: number | null;
+  maxHr: number | null;
+  voice: boolean;
+  voiceEveryKm: number;
+  healthConnected: boolean;
+};

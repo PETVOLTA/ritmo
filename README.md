@@ -1,56 +1,41 @@
-# Welcome to your Expo app 👋
+# Ritmo
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+App pessoal de corrida/pedal no estilo Strava, feito para iPhone, no visual preto + verde neon do FLOW.
 
-## Get started
+## O que tem
 
-1. Install dependencies
+- **Gravação com GPS** funcionando de tela apagada (corrida, caminhada, pedal, trilha), com pausa e aviso por voz a cada km
+- **Modo cronômetro** sem GPS (esteira, funcional/Hyrox) e **registro manual**
+- **Detalhe da atividade:** mapa (normal/satélite), parciais por km, gráficos de pace/velocidade e elevação, melhores esforços com selo de recorde
+- **Frequência cardíaca do relógio:** Haylou → app Haylou Fun → app Saúde → Ritmo (FC média/máx., gráfico e zonas)
+- **Imagens para o Instagram:** sticker transparente, card escuro, estatísticas sobre a sua foto e parciais, em story (9:16) ou feed (4:5)
+- **Progresso:** totais por semana/mês/ano, gráfico de km, sequência de semanas, calendário, metas
+- **Recordes pessoais** (400 m até maratona; 5 a 100 km no pedal)
+- **Tênis e bikes** com quilometragem e aviso de troca
+- **Exportar GPX** (dá para subir no Strava se quiser) e **backup/restauração** de tudo
 
-   ```bash
-   npm install
-   ```
+Os dados ficam só no iPhone, em SQLite (sem servidor e sem login).
 
-2. Start the app
+## Como gerar o IPA
 
-   ```bash
-   npx expo start
-   ```
+1. Aba **Actions** do repositório → **Gerar IPA** → **Run workflow**
+2. Espere terminar (uns 20 minutos) e baixe o **Ritmo-ipa** no fim da página
+3. Descompacte o .zip baixado → sai o `Ritmo.ipa`
+4. No **Sideloadly**: arraste o `Ritmo.ipa`, coloque o seu Apple ID e clique em **Start**
+5. No iPhone: Ajustes → Geral → VPN e Gerenciamento de Dispositivo → confie no seu Apple ID
 
-In the output, you'll find options to open the app in a
+> Com Apple ID gratuito, o app vence em 7 dias. Reinstale pelo Sideloadly **por cima** (mesmo IPA) antes de vencer: os dados continuam. Faça backup no Perfil de vez em quando.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Para programadores
 
 ```bash
-npm run reset-project
+npm install
+npm test          # testes dos cálculos (distância, pace, parciais, recordes)
+npm run typecheck
+npx eslint src
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Expo SDK 58 + Expo Router; pasta `ios/` é gerada pelo `expo prebuild` (não editar)
+- Cores: `src/lib/theme.ts`
+- GPS em segundo plano: `src/lib/recorder.ts`
+- FC via HealthKit: `src/lib/health.ts`

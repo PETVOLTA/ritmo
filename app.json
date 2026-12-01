@@ -1,38 +1,66 @@
 {
   "expo": {
-    "name": "ritmo",
+    "name": "Ritmo",
     "slug": "ritmo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "ritmo",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#080808",
     "ios": {
-      "icon": "./assets/expo.icon"
-    },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
-    },
-    "web": {
-      "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "bundleIdentifier": "com.paulorabelo.ritmo",
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "icon": "./assets/images/icon.png",
+      "infoPlist": {
+        "UIBackgroundModes": ["location", "audio"],
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true
+      }
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#080808",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 120
         }
-      ]
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "O Ritmo usa sua localização para gravar o trajeto dos treinos, inclusive com a tela apagada.",
+          "locationWhenInUsePermission": "O Ritmo usa sua localização para gravar o trajeto dos treinos.",
+          "isIosBackgroundLocationEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O Ritmo acessa suas fotos para você adicionar imagens aos treinos."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "O Ritmo acessa suas fotos para salvar as imagens dos treinos.",
+          "savePhotosPermission": "O Ritmo salva as imagens dos treinos na sua galeria."
+        }
+      ],
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "O Ritmo lê seus batimentos cardíacos (ex.: do relógio Haylou) para mostrar a FC dos treinos.",
+          "NSHealthUpdateUsageDescription": "O Ritmo pode salvar seus treinos no app Saúde.",
+          "background": false
+        }
+      ],
+      "expo-sqlite",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

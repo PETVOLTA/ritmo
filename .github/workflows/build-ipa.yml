@@ -1,0 +1,77 @@
+# Gera o arquivo Ritmo.ipa (sem assinatura) num Mac da nuvem do GitHub.
+# A assinatura é feita depois pelo Sideloadly, com o seu Apple ID.
+#
+# Como usar: aba "Actions" no GitHub > "Gerar IPA" > "Run workflow".
+# Quando terminar (~15–25 min), baixe o "Ritmo-ipa" na parte de baixo da página.
+
+name: Gerar IPA
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Selecionar Xcode mais recente
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "Usando $XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gerar projeto iOS
+        run: npx expo prebuild --platform ios --clean --no-install
+
+      - name: Instalar Pods
+        run: cd ios && pod install
+
+      - name: Compilar (sem assinatura)
+        run: |
+          set -o pipefail
+          WORKSPACE=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          xcodebuild \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tee xcodebuild.log | grep -E "error:|warning: .*deprecated|BUILD" || true
+          test -d build/Build/Products/Release-iphoneos/"$SCHEME".app
+
+      - name: Empacotar .ipa
+        run: |
+          APP=$(ls -d build/Build/Products/Release-iphoneos/*.app | head -1)
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry Ritmo.ipa Payload
+          ls -lh Ritmo.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ritmo-ipa
+          path: Ritmo.ipa
+          retention-days: 30
+
+      - name: Log em caso de erro
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: xcodebuild.log

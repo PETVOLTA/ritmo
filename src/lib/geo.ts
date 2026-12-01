@@ -1,0 +1,369 @@
+// Cálculos puros (sem dependência de React Native) — testáveis em Node.
+import type { ActivityType, BestEffort, Split, TrackPoint } from './types';
+
+const R_EARTH = 6371008.8;
+const rad = (d: number) => (d * Math.PI) / 180;
+
+export function haversine(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const dLat = rad(lat2 - lat1);
+  const dLon = rad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R_EARTH * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+/** Velocidade máxima plausível por modalidade (m/s) — descarta "saltos" de GPS. */
+export function maxPlausibleSpeed(type: ActivityType): number {
+  return type === 'ride' ? 28 : 12;
+}
+
+/** Velocidade abaixo da qual consideramos parado (m/s). */
+const STOP_SPEED: Record<ActivityType, number> = {
+  run: 0.9,
+  walk: 0.4,
+  hike: 0.3,
+  ride: 1.2,
+  treadmill: 0,
+  workout: 0,
+};
+
+export type Cumulative = {
+  /** distância acumulada (m) por ponto */
+  dist: number[];
+  /** tempo ativo acumulado (s) por ponto — exclui pausas manuais */
+  time: number[];
+};
+
+/** Distância/tempo acumulados, ignorando o intervalo entre segmentos (pausas). */
+export function cumulative(points: TrackPoint[], type: ActivityType): Cumulative {
+  const dist: number[] = [];
+  const time: number[] = [];
+  const vmax = maxPlausibleSpeed(type);
+  let d = 0;
+  let t = 0;
+  for (let i = 0; i < points.length; i++) {
+    if (i > 0) {
+      const p = points[i - 1];
+      const q = points[i];
+      if (p[5] === q[5]) {
+        const dt = (q[0] - p[0]) / 1000;
+        const step = haversine(p[1], p[2], q[1], q[2]);
+        if (dt > 0) {
+          t += dt;
+          if (step / dt <= vmax) d += step;
+        }
+      }
+    }
+    dist.push(d);
+    time.push(t);
+  }
+  return { dist, time };
+}
+
+/** Tempo em movimento (s): soma dos intervalos em que a velocidade passou do limite de parado. */
+export function movingTime(points: TrackPoint[], type: ActivityType): number {
+  const vmin = STOP_SPEED[type];
+  const vmax = maxPlausibleSpeed(type);
+  let mt = 0;
+  for (let i = 1; i < points.length; i++) {
+    const p = points[i - 1];
+    const q = points[i];
+    if (p[5] !== q[5]) continue;
+    const dt = (q[0] - p[0]) / 1000;
+    if (dt <= 0) continue;
+    const v = haversine(p[1], p[2], q[1], q[2]) / dt;
+    // intervalos longos sem ponto (ex.: GPS perdido) contam até 30 s
+    if (v >= vmin && v <= vmax) mt += Math.min(dt, 30);
+  }
+  return mt;
+}
+
+/** Ganho de elevação com suavização (média móvel) e histerese, para não somar ruído do GPS. */
+export function elevationGain(points: TrackPoint[], threshold = 3): number {
+  const alts = points.map((p) => p[3]).filter((a): a is number => a != null && isFinite(a));
+  if (alts.length < 3) return 0;
+  const w = 5;
+  const smooth = alts.map((_, i) => {
+    const a = Math.max(0, i - w);
+    const b = Math.min(alts.length, i + w + 1);
+    let s = 0;
+    for (let j = a; j < b; j++) s += alts[j];
+    return s / (b - a);
+  });
+  let gain = 0;
+  let ref = smooth[0];
+  for (const h of smooth) {
+    if (h - ref >= threshold) {
+      gain += h - ref;
+      ref = h;
+    } else if (h < ref) {
+      ref = h;
+    }
+  }
+  return gain;
+}
+
+export function maxSpeed(points: TrackPoint[], type: ActivityType): number {
+  // velocidade máxima sustentada em ~10 s, para evitar picos falsos
+  const vmax = maxPlausibleSpeed(type);
+  let best = 0;
+  let j = 0;
+  const c = cumulative(points, type);
+  for (let i = 0; i < points.length; i++) {
+    while (j < i && points[i][0] - points[j][0] > 10000) j++;
+    const dt = c.time[i] - c.time[j];
+    if (dt >= 5) {
+      const v = (c.dist[i] - c.dist[j]) / dt;
+      if (v <= vmax && v > best) best = v;
+    }
+  }
+  return best;
+}
+
+/** Interpola o tempo ativo em que a distância acumulada atinge `target`. */
+function timeAtDistance(c: Cumulative, target: number, from = 0): { t: number; idx: number } | null {
+  for (let i = Math.max(1, from); i < c.dist.length; i++) {
+    if (c.dist[i] >= target) {
+      const d0 = c.dist[i - 1];
+      const d1 = c.dist[i];
+      const f = d1 > d0 ? (target - d0) / (d1 - d0) : 0;
+      return { t: c.time[i - 1] + f * (c.time[i] - c.time[i - 1]), idx: i };
+    }
+  }
+  return null;
+}
+
+/** Parciais a cada `unit` metros (padrão 1 km). A última pode ser parcial. */
+export function splits(points: TrackPoint[], type: ActivityType, unit = 1000): Split[] {
+  if (points.length < 2) return [];
+  const c = cumulative(points, type);
+  const total = c.dist[c.dist.length - 1];
+  const out: Split[] = [];
+  let prevT = 0;
+  let prevIdx = 0;
+  let k = 1;
+  const altAt = (i: number) => {
+    for (let j = i; j >= 0; j--) if (points[j][3] != null) return points[j][3] as number;
+    return 0;
+  };
+  while (k * unit <= total) {
+    const r = timeAtDistance(c, k * unit, prevIdx);
+    if (!r) break;
+    out.push({ km: k, distance: unit, time: r.t - prevT, elev: altAt(r.idx) - altAt(prevIdx) });
+    prevT = r.t;
+    prevIdx = r.idx;
+    k++;
+  }
+  const rest = total - (k - 1) * unit;
+  if (rest > unit * 0.05) {
+    const last = c.time[c.time.length - 1];
+    out.push({ km: k - 1 + rest / unit, distance: rest, time: last - prevT, elev: altAt(points.length - 1) - altAt(prevIdx) });
+  }
+  return out;
+}
+
+export const BEST_EFFORT_TARGETS: { label: string; meters: number; types: ActivityType[] }[] = [
+  { label: '400 m', meters: 400, types: ['run'] },
+  { label: '1 km', meters: 1000, types: ['run'] },
+  { label: '1 milha', meters: 1609.34, types: ['run'] },
+  { label: '5 km', meters: 5000, types: ['run', 'ride'] },
+  { label: '10 km', meters: 10000, types: ['run', 'ride'] },
+  { label: '15 km', meters: 15000, types: ['run'] },
+  { label: 'Meia maratona', meters: 21097.5, types: ['run'] },
+  { label: '20 km', meters: 20000, types: ['ride'] },
+  { label: '30 km', meters: 30000, types: ['run'] },
+  { label: 'Maratona', meters: 42195, types: ['run'] },
+  { label: '40 km', meters: 40000, types: ['ride'] },
+  { label: '50 km', meters: 50000, types: ['ride'] },
+  { label: '100 km', meters: 100000, types: ['ride'] },
+];
+
+/** Melhor tempo para cobrir cada distância-alvo dentro da atividade (janela deslizante). */
+export function bestEfforts(points: TrackPoint[], type: ActivityType): BestEffort[] {
+  const c = cumulative(points, type);
+  const total = c.dist[c.dist.length - 1] ?? 0;
+  const out: BestEffort[] = [];
+  for (const target of BEST_EFFORT_TARGETS) {
+    if (!target.types.includes(type) || target.meters > total) continue;
+    let best = Infinity;
+    let j = 0;
+    for (let i = 0; i < c.dist.length; i++) {
+      // avança o início da janela enquanto ainda cobrimos a distância
+      while (j + 1 < i && c.dist[i] - c.dist[j + 1] >= target.meters) j++;
+      const span = c.dist[i] - c.dist[j];
+      if (span >= target.meters && span > 0) {
+        // ajusta proporcionalmente o excesso de distância
+        const t = (c.time[i] - c.time[j]) * (target.meters / span);
+        if (t < best) best = t;
+      }
+    }
+    if (isFinite(best)) out.push({ label: target.label, meters: target.meters, time: best });
+  }
+  return out;
+}
+
+/** Série para gráficos: [distância km, pace s/km ou velocidade km/h, altitude m] a cada ~`step` m. */
+export function chartSeries(points: TrackPoint[], type: ActivityType, step = 50) {
+  const c = cumulative(points, type);
+  const pace: { x: number; y: number }[] = [];
+  const speed: { x: number; y: number }[] = [];
+  const elev: { x: number; y: number }[] = [];
+  let next = 0;
+  let j = 0;
+  for (let i = 0; i < points.length; i++) {
+    if (c.dist[i] < next) continue;
+    next = c.dist[i] + step;
+    // janela de ~200 m para suavizar
+    while (j < i && c.dist[i] - c.dist[j] > 200) j++;
+    const dd = c.dist[i] - c.dist[j];
+    const dt = c.time[i] - c.time[j];
+    const x = c.dist[i] / 1000;
+    if (dd > 30 && dt > 0) {
+      const v = dd / dt;
+      speed.push({ x, y: v * 3.6 });
+      const p = 1000 / v;
+      if (p < 1800) pace.push({ x, y: p });
+    }
+    if (points[i][3] != null) elev.push({ x, y: points[i][3] as number });
+  }
+  return { pace, speed, elev };
+}
+
+/** Simplificação Douglas-Peucker (em graus, aproximado) para miniaturas e cards. */
+export function simplify(coords: [number, number][], tolerance = 0.00002): [number, number][] {
+  if (coords.length <= 2) return coords;
+  const sqSegDist = (p: [number, number], a: [number, number], b: [number, number]) => {
+    let x = a[0];
+    let y = a[1];
+    let dx = b[0] - x;
+    let dy = b[1] - y;
+    if (dx !== 0 || dy !== 0) {
+      const t = ((p[0] - x) * dx + (p[1] - y) * dy) / (dx * dx + dy * dy);
+      if (t > 1) {
+        x = b[0];
+        y = b[1];
+      } else if (t > 0) {
+        x += dx * t;
+        y += dy * t;
+      }
+    }
+    dx = p[0] - x;
+    dy = p[1] - y;
+    return dx * dx + dy * dy;
+  };
+  const sqTol = tolerance * tolerance;
+  const keep = new Uint8Array(coords.length);
+  keep[0] = keep[coords.length - 1] = 1;
+  const stack: [number, number][] = [[0, coords.length - 1]];
+  while (stack.length) {
+    const [first, last] = stack.pop()!;
+    let maxD = sqTol;
+    let idx = -1;
+    for (let i = first + 1; i < last; i++) {
+      const d = sqSegDist(coords[i], coords[first], coords[last]);
+      if (d > maxD) {
+        maxD = d;
+        idx = i;
+      }
+    }
+    if (idx > -1) {
+      keep[idx] = 1;
+      stack.push([first, idx], [idx, last]);
+    }
+  }
+  return coords.filter((_, i) => keep[i]);
+}
+
+/** Reduz até no máximo `max` pontos (para miniaturas). */
+export function previewCoords(points: TrackPoint[], max = 300): [number, number][] {
+  let coords = points.map((p) => [p[1], p[2]] as [number, number]);
+  let tol = 0.00002;
+  coords = simplify(coords, tol);
+  while (coords.length > max) {
+    tol *= 2;
+    coords = simplify(coords, tol);
+  }
+  return coords.map(([a, b]) => [Math.round(a * 1e5) / 1e5, Math.round(b * 1e5) / 1e5]);
+}
+
+/** Calorias estimadas (kcal) por MET/distância. */
+export function estimateCalories(type: ActivityType, distanceM: number, movingS: number, weightKg: number): number {
+  const km = distanceM / 1000;
+  const h = movingS / 3600;
+  switch (type) {
+    case 'run':
+    case 'treadmill':
+      return weightKg * km * 1.036;
+    case 'walk':
+      return weightKg * km * 0.55;
+    case 'hike':
+      return weightKg * km * 0.75;
+    case 'ride': {
+      const kmh = h > 0 ? km / h : 0;
+      const met = kmh < 16 ? 4 : kmh < 19 ? 6.8 : kmh < 22 ? 8 : kmh < 25 ? 10 : 12;
+      return met * weightKg * h;
+    }
+    case 'workout':
+      return 8 * weightKg * h;
+  }
+}
+
+/** Zonas de FC (Z1..Z5) como frações da FC máx. */
+export const HR_ZONES = [
+  { name: 'Z1 Recuperação', from: 0.5, to: 0.6 },
+  { name: 'Z2 Base', from: 0.6, to: 0.7 },
+  { name: 'Z3 Moderado', from: 0.7, to: 0.8 },
+  { name: 'Z4 Limiar', from: 0.8, to: 0.9 },
+  { name: 'Z5 Máximo', from: 0.9, to: 1.5 },
+];
+
+/** Tempo (s) em cada zona, a partir de amostras [ts ms, bpm]. */
+export function hrZoneTimes(samples: [number, number][], maxHr: number): number[] {
+  const out = [0, 0, 0, 0, 0];
+  for (let i = 1; i < samples.length; i++) {
+    const dt = Math.min(60, (samples[i][0] - samples[i - 1][0]) / 1000);
+    const f = samples[i - 1][1] / maxHr;
+    let z = HR_ZONES.findIndex((zz) => f >= zz.from && f < zz.to);
+    if (z < 0) z = f < 0.5 ? 0 : 4;
+    out[z] += dt;
+  }
+  return out;
+}
+
+// ---------- formatação ----------
+
+export function fmtDuration(totalS: number): string {
+  const s = Math.max(0, Math.round(totalS));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const mm = h > 0 ? String(m).padStart(2, '0') : String(m);
+  return h > 0 ? `${h}:${mm}:${String(sec).padStart(2, '0')}` : `${mm}:${String(sec).padStart(2, '0')}`;
+}
+
+export function fmtHuman(totalS: number): string {
+  const s = Math.round(totalS);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (h > 0) return `${h}h ${String(m).padStart(2, '0')}min`;
+  if (m > 0) return `${m}min ${String(s % 60).padStart(2, '0')}s`;
+  return `${s}s`;
+}
+
+/** Pace em min/km a partir de s/km. */
+export function fmtPace(secPerKm: number | null | undefined): string {
+  if (!secPerKm || !isFinite(secPerKm) || secPerKm <= 0 || secPerKm > 3600) return '--:--';
+  const s = Math.round(secPerKm);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+export function fmtKm(m: number, digits = 2): string {
+  return (m / 1000).toFixed(digits).replace('.', ',');
+}
+
+export function fmtSpeed(mps: number): string {
+  return (mps * 3.6).toFixed(1).replace('.', ',');
+}
+
+export function paceFrom(distanceM: number, timeS: number): number | null {
+  return distanceM > 10 ? timeS / (distanceM / 1000) : null;
+}
