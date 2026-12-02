@@ -146,6 +146,9 @@ jobs:
           echo "## Enviado para o TestFlight ✅ (build ${GITHUB_RUN_NUMBER})" >> "$GITHUB_STEP_SUMMARY"
           echo "A Apple processa em ~10–30 min e o app aparece no TestFlight do iPhone." >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Liberar para a Equipe FLOWRITMO (testadores)
+        run: node scripts/release-to-testers.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Logs em caso de erro
         if: failure()
         uses: actions/upload-artifact@v4

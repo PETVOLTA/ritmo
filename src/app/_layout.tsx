@@ -7,9 +7,9 @@ import { DarkTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { AppState } from 'react-native';
+import { Alert, AppState } from 'react-native';
 
-import { handleAuthLink, profileComplete, useAuth } from '@/lib/auth';
+import { authErrorMessage, handleAuthLink, profileComplete, useAuth } from '@/lib/auth';
 import { getProfile } from '@/lib/db';
 import { importWatchWorkouts } from '@/lib/health';
 import { C } from '@/lib/theme';
@@ -47,8 +47,8 @@ export default function RootLayout() {
       if (!url) return;
       try {
         if (await handleAuthLink(url)) router.push('/nova-senha');
-      } catch {
-        router.push('/nova-senha');
+      } catch (e) {
+        Alert.alert('Link expirado', `O link de troca de senha expirou ou já foi usado. Peça outro em "Esqueci minha senha". (${authErrorMessage(e)})`);
       }
     };
     void Linking.getInitialURL().then(onUrl);
@@ -100,7 +100,9 @@ export default function RootLayout() {
           <Stack.Screen name="records" options={{ title: 'Recordes pessoais' }} />
         </Stack.Protected>
 
-        <Stack.Screen name="nova-senha" options={{ title: 'Nova senha', presentation: 'modal' }} />
+        <Stack.Protected guard={authed && recovering}>
+          <Stack.Screen name="nova-senha" options={{ title: 'Nova senha', presentation: 'modal' }} />
+        </Stack.Protected>
       </Stack>
     </ThemeProvider>
   );
