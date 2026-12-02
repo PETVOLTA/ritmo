@@ -1,6 +1,6 @@
 // Login, cadastro, "esqueci minha senha" e perfil do atleta na nuvem.
 import type { Session } from '@supabase/supabase-js';
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 import { getProfile, saveProfile } from './db';
 import { RESET_REDIRECT, supabase, supabaseConfigured } from './supabase';
@@ -11,7 +11,19 @@ let current: Session | null = null;
 let loaded = !supabaseConfigured;
 let recovering = false; // entrou pelo link de "esqueci minha senha"
 const listeners = new Set<() => void>();
-const emit = () => listeners.forEach((l) => l());
+type AuthSnap = { session: Session | null; loaded: boolean; recovering: boolean; enabled: boolean };
+let snap: AuthSnap = { session: current, loaded, recovering, enabled: supabaseConfigured };
+// Cria um objeto novo a cada mudança: o React só redesenha quando a referência muda.
+const emit = () => {
+  snap = { session: current, loaded, recovering, enabled: supabaseConfigured };
+  listeners.forEach((l) => l());
+};
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+};
 
 if (supabase) {
   void supabase.auth.getSession().then(({ data }) => {
@@ -29,16 +41,8 @@ if (supabase) {
   });
 }
 
-export function useAuth() {
-  const [, force] = useState(0);
-  useEffect(() => {
-    const l = () => force((x) => x + 1);
-    listeners.add(l);
-    return () => {
-      listeners.delete(l);
-    };
-  }, []);
-  return { session: current, loaded, recovering, enabled: supabaseConfigured };
+export function useAuth(): AuthSnap {
+  return useSyncExternalStore(subscribe, () => snap, () => snap);
 }
 
 /** Traduz os erros do Supabase para mensagens simples. */
