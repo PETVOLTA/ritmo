@@ -1,7 +1,8 @@
--- FLOWRITMO — banco de dados (rodar uma vez no Supabase: SQL Editor > New query > colar > Run)
+-- FLOWRITMO — tabelas no projeto Supabase do easytime (mesmo login).
+-- Tudo com prefixo fr_ para não tocar nas tabelas/funções do easytime.
+-- Já aplicado. Para recriar: SQL Editor > New query > colar > Run.
 
--- Perfil do atleta (1 linha por usuário)
-create table if not exists public.profiles (
+create table if not exists public.fr_profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   name text,
   weight_kg numeric(5,1),
@@ -12,35 +13,27 @@ create table if not exists public.profiles (
   updated_at timestamptz not null default now()
 );
 
-alter table public.profiles enable row level security;
+alter table public.fr_profiles enable row level security;
 
--- cada um só vê e edita o próprio perfil (amigos virão na fase social)
-drop policy if exists "perfil: dono lê" on public.profiles;
-create policy "perfil: dono lê" on public.profiles for select using (auth.uid() = id);
-drop policy if exists "perfil: dono cria" on public.profiles;
-create policy "perfil: dono cria" on public.profiles for insert with check (auth.uid() = id);
-drop policy if exists "perfil: dono edita" on public.profiles;
-create policy "perfil: dono edita" on public.profiles for update using (auth.uid() = id);
+drop policy if exists fr_profiles_select on public.fr_profiles;
+create policy fr_profiles_select on public.fr_profiles for select using (auth.uid() = id);
+drop policy if exists fr_profiles_insert on public.fr_profiles;
+create policy fr_profiles_insert on public.fr_profiles for insert with check (auth.uid() = id);
+drop policy if exists fr_profiles_update on public.fr_profiles;
+create policy fr_profiles_update on public.fr_profiles for update using (auth.uid() = id);
 
--- cria o perfil automaticamente quando alguém se cadastra (com o nome informado)
-create or replace function public.handle_new_user()
-returns trigger language plpgsql security definer set search_path = public as $$
-begin
-  insert into public.profiles (id, name) values (new.id, new.raw_user_meta_data->>'name')
-  on conflict (id) do nothing;
-  return new;
-end $$;
-
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created after insert on auth.users
-  for each row execute function public.handle_new_user();
-
--- exclusão de conta pelo próprio usuário (exigência da Apple)
-create or replace function public.delete_my_account()
+-- Exclusão de conta pelo app (exigência da Apple).
+-- Apaga os dados do FLOWRITMO; só apaga o login se a pessoa não administra nenhum box no easytime.
+create or replace function public.fr_delete_my_account()
 returns void language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid();
 begin
-  delete from auth.users where id = auth.uid();
+  if uid is null then raise exception 'não autenticado'; end if;
+  delete from public.fr_profiles where id = uid;
+  if not exists (select 1 from public.profiles p where p.user_id = uid and (p.box_id is not null or p.is_owner)) then
+    delete from auth.users where id = uid;
+  end if;
 end $$;
 
-revoke all on function public.delete_my_account() from public, anon;
-grant execute on function public.delete_my_account() to authenticated;
+revoke all on function public.fr_delete_my_account() from public, anon;
+grant execute on function public.fr_delete_my_account() to authenticated;

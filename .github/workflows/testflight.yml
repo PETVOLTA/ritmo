@@ -3,9 +3,8 @@
 #
 # Precisa dos Secrets do repositório:
 #   ASC_KEY_P8                     conteúdo do arquivo AuthKey_PT8A5T676W.p8 (obrigatório)
-#   EXPO_PUBLIC_SUPABASE_URL       endereço do projeto Supabase (para o login)
-#   EXPO_PUBLIC_SUPABASE_ANON_KEY  chave pública "anon" do Supabase (para o login)
-# Sem os dois do Supabase, o app sai sem tela de login (modo local).
+#   EXPO_PUBLIC_SUPABASE_ANON_KEY  chave pública (publishable) do Supabase do easytime (para o login)
+# Sem ela, o app sai sem tela de login (modo local).
 
 name: TestFlight
 
@@ -27,7 +26,7 @@ jobs:
       APPLE_TEAM_ID: 84H92S7BDL
       ASC_KEY_ID: PT8A5T676W
       ASC_ISSUER_ID: c80946a2-d5dd-4f02-b25f-a8e90de4ecef
-      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_URL: https://otkddnzljixffsishxfz.supabase.co
       EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
     steps:
       - uses: actions/checkout@v4
@@ -56,7 +55,7 @@ jobs:
           KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
           printf '%s\n' "$ASC_KEY_P8" > "$KEY_PATH"
           echo "KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
-          if [ -z "$EXPO_PUBLIC_SUPABASE_URL" ]; then echo "::warning::Sem Supabase: o app sai sem login (modo local)."; fi
+          if [ -z "$EXPO_PUBLIC_SUPABASE_ANON_KEY" ]; then echo "::warning::Sem a chave do Supabase: o app sai sem login (modo local)."; fi
 
       - name: Instalar dependências
         run: npm ci

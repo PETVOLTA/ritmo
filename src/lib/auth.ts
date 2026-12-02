@@ -114,10 +114,10 @@ export async function signOut() {
   await supabase.auth.signOut();
 }
 
-/** Exclusão de conta (exigência da Apple). Usa a função delete_my_account do banco. */
+/** Exclusão de conta (exigência da Apple). Usa a função fr_delete_my_account do banco (não apaga o login de quem administra box no easytime). */
 export async function deleteAccount() {
   if (!supabase) return;
-  const { error } = await supabase.rpc('delete_my_account');
+  const { error } = await supabase.rpc('fr_delete_my_account');
   if (error) throw error;
   await supabase.auth.signOut();
 }
@@ -138,7 +138,7 @@ export function profileComplete(p: Profile): boolean {
 
 export async function pullProfile() {
   if (!supabase || !current) return;
-  const { data } = await supabase.from('profiles').select('*').eq('id', current.user.id).maybeSingle<CloudProfile>();
+  const { data } = await supabase.from('fr_profiles').select('*').eq('id', current.user.id).maybeSingle<CloudProfile>();
   if (!data) return;
   const patch: Partial<Profile> = {};
   if (data.name) patch.name = data.name;
@@ -163,7 +163,7 @@ export async function pushProfile() {
     birth_date: p.birthDate,
     sex: p.sex,
   };
-  const { error } = await supabase.from('profiles').upsert(row);
+  const { error } = await supabase.from('fr_profiles').upsert(row);
   if (error) throw error;
 }
 
