@@ -79,6 +79,9 @@ jobs:
           done
           exit 1
 
+      - name: Limpar certificados de desenvolvimento órfãos
+        run: node scripts/revoke-dev-certs.mjs
+
       - name: Arquivar (assinado pela Apple na nuvem)
         run: |
           WORKSPACE=$(ls -d ios/*.xcworkspace | head -1)
