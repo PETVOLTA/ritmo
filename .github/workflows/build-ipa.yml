@@ -85,6 +85,13 @@ jobs:
           APP=$(ls -d build/Build/Products/Release-iphoneos/*.app | head -1)
           mkdir -p Payload
           cp -R "$APP" Payload/
+          APPNAME=$(basename "$APP")
+          # Embute as permissões (ex.: app Saúde/HealthKit) com assinatura ad-hoc.
+          # Sem isso o Sideloadly não sabe que o app precisa do HealthKit.
+          ENT=$(ls ios/*/*.entitlements | head -1)
+          echo "Permissões embutidas ($ENT):"; cat "$ENT"
+          codesign --force --sign - --entitlements "$ENT" --timestamp=none "Payload/$APPNAME"
+          codesign -d --entitlements - "Payload/$APPNAME"
           zip -qry Ritmo.ipa Payload
           ls -lh Ritmo.ipa
 

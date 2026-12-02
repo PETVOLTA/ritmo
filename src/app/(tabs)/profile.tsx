@@ -64,7 +64,7 @@ export default function Profile() {
         <View style={{ flex: 1 }}>
           <Text style={[F.title, { color: C.white, fontSize: 26 }]}>{p.name}</Text>
           <Text style={{ color: C.muted, fontWeight: '700' }}>
-            {acts.length} atividades · {fmtKm(totalKm, 0)} km
+            {acts.length} {acts.length === 1 ? 'atividade' : 'atividades'} · {fmtKm(totalKm, 0)} km
           </Text>
         </View>
       </Row>
