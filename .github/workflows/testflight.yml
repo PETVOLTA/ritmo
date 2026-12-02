@@ -69,7 +69,15 @@ jobs:
         run: npx expo prebuild --platform ios --clean --no-install
 
       - name: Instalar Pods
-        run: cd ios && pod install
+        run: |
+          cd ios
+          # A rede às vezes cai no meio do download dos componentes do React Native: tenta até 4 vezes
+          for i in 1 2 3 4; do
+            if pod install; then exit 0; fi
+            echo "::warning::pod install falhou (tentativa $i), tentando de novo em 20s"
+            sleep 20
+          done
+          exit 1
 
       - name: Arquivar (assinado pela Apple na nuvem)
         run: |
