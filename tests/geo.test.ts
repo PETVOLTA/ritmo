@@ -86,3 +86,29 @@ assert.equal(fmtDuration(3725), '1:02:05');
 assert.equal(fmtDuration(65), '1:05');
 
 console.log('✅ todos os testes de cálculo passaram');
+
+// ---------- novos cálculos ----------
+import { gapPace, gradeSeries, paceZoneTimes, predictRaces, riegel, runCost, thresholdPace } from '../src/lib/geo';
+assert.ok(Math.abs(runCost(0) - 3.6) < 1e-9);
+assert.ok(runCost(0.1) > runCost(0) && runCost(-0.05) < runCost(0));
+// plano: GAP ≈ pace real
+const flat = run(3000, 1000 / 300).map((x) => [x[0], x[1], x[2], 650, x[4], 0] as TrackPoint);
+const gFlat = gapPace(flat, 'run')!;
+assert.ok(Math.abs(gFlat - 300) < 3, `gap plano ${gFlat}`);
+// subida de 5%: GAP mais rápido que o pace real
+const up = run(2000, 1000 / 360).map((x, i) => [x[0], x[1], x[2], 600 + i * (1000 / 360) * 0.05, x[4], 0] as TrackPoint);
+const gUp = gapPace(up, 'run')!;
+assert.ok(gUp < 340 && gUp > 230, `gap subida ${gUp}`);
+const bins = gradeSeries(up, 'run');
+assert.ok(bins.length >= 18 && Math.abs(bins[5].grade - 5) < 1.2, `inclinação ${bins[5]?.grade}`);
+// limiar a partir de 5 km em 25:00 → um pouco mais lento que 5:00/km
+const th = thresholdPace([{ meters: 5000, time: 1500 }])!;
+assert.ok(th > 300 && th < 330, `limiar ${th}`);
+const zones = paceZoneTimes(flat, 'run', th);
+assert.ok(zones[3] + zones[4] > 800, `zonas ${zones}`);
+// Riegel 5k 25:00 → 10k ≈ 52:07
+assert.ok(Math.abs(riegel(1500, 5000, 10000) - 3127) < 5);
+const pr = predictRaces([{ meters: 5000, time: 1500, ts: Date.now() - 86400000 }]);
+assert.equal(pr.length, 4);
+assert.ok(Math.abs(pr[0].time - 1500) < 1 && pr[3].time > 12000, `previsão ${pr.map((p) => p.time)}`);
+console.log('✅ novos cálculos (inclinação, GAP, zonas, previsão) ok');

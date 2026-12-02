@@ -367,3 +367,161 @@ export function fmtSpeed(mps: number): string {
 export function paceFrom(distanceM: number, timeS: number): number | null {
   return distanceM > 10 ? timeS / (distanceM / 1000) : null;
 }
+
+// ---------- inclinação, pace ajustado (GAP), Zonas Lobo e previsão ----------
+
+/** Custo energético da corrida em função da inclinação (Minetti 2002), J/kg/m. i = fração (0,05 = 5%). */
+export function runCost(i: number): number {
+  const g = Math.max(-0.45, Math.min(0.45, i));
+  return 155.4 * g ** 5 - 30.4 * g ** 4 - 43.3 * g ** 3 + 46.3 * g ** 2 + 19.5 * g + 3.6;
+}
+
+export type GradeBin = { x: number; grade: number; pace: number | null; gap: number | null };
+
+/** Divide o percurso em trechos (padrão 100 m): inclinação (%), pace real e pace ajustado à inclinação. */
+export function gradeSeries(points: TrackPoint[], type: ActivityType, bin = 100): GradeBin[] {
+  const c = cumulative(points, type);
+  const total = c.dist[c.dist.length - 1] ?? 0;
+  if (total < bin * 2) return [];
+  // altitude suavizada
+  const alt = points.map((p) => p[3]);
+  const sm = alt.map((_, i) => {
+    let s = 0;
+    let n = 0;
+    for (let j = Math.max(0, i - 5); j <= Math.min(alt.length - 1, i + 5); j++) {
+      const a = alt[j];
+      if (a != null) {
+        s += a;
+        n++;
+      }
+    }
+    return n ? s / n : null;
+  });
+  const at = (target: number) => {
+    let i = 1;
+    while (i < c.dist.length && c.dist[i] < target) i++;
+    if (i >= c.dist.length) i = c.dist.length - 1;
+    const d0 = c.dist[i - 1];
+    const d1 = c.dist[i];
+    const f = d1 > d0 ? (target - d0) / (d1 - d0) : 0;
+    const a0 = sm[i - 1];
+    const a1 = sm[i];
+    return {
+      t: c.time[i - 1] + f * (c.time[i] - c.time[i - 1]),
+      alt: a0 != null && a1 != null ? a0 + f * (a1 - a0) : (a1 ?? a0),
+    };
+  };
+  const out: GradeBin[] = [];
+  for (let d = 0; d + bin <= total; d += bin) {
+    const a = at(d);
+    const b = at(d + bin);
+    const dt = b.t - a.t;
+    const grade = a.alt != null && b.alt != null ? (b.alt - a.alt) / bin : 0;
+    const pace = dt > 0 ? dt / (bin / 1000) : null;
+    const gap = pace != null ? pace / (runCost(grade) / 3.6) : null;
+    out.push({ x: (d + bin / 2) / 1000, grade: Math.max(-30, Math.min(30, grade * 100)), pace, gap });
+  }
+  return out;
+}
+
+/** Pace médio ajustado à inclinação (s/km) da atividade inteira. */
+export function gapPace(points: TrackPoint[], type: ActivityType): number | null {
+  const bins = gradeSeries(points, type).filter((b) => b.gap != null && b.pace != null && b.pace < 1800);
+  if (!bins.length) return null;
+  const totalTime = bins.reduce((s, b) => s + (b.pace as number) * 0.1, 0);
+  const adjTime = bins.reduce((s, b) => s + (b.gap as number) * 0.1, 0);
+  const dist = bins.length * 0.1;
+  return totalTime > 0 ? adjTime / dist : null;
+}
+
+/** Zonas Lobo (ritmo), relativas ao pace de limiar (s/km). Fator = pace / limiar. */
+export const PACE_ZONES = [
+  { name: 'Trote', hint: 'recuperação', from: 1.25, to: 99, color: '#4A90E2' },
+  { name: 'Base', hint: 'longão leve', from: 1.12, to: 1.25, color: '#00F52A' },
+  { name: 'Caça', hint: 'ritmo forte', from: 1.03, to: 1.12, color: '#FFD60A' },
+  { name: 'Ataque', hint: 'limiar', from: 0.97, to: 1.03, color: '#FFB020' },
+  { name: 'Sprint', hint: 'tiro', from: 0, to: 0.97, color: '#FF375F' },
+];
+
+/** Estima o pace de limiar (s/km) a partir do melhor 5 km/10 km (ou do melhor esforço disponível). */
+export function thresholdPace(best: { meters: number; time: number }[]): number | null {
+  if (!best.length) return null;
+  // Converte cada esforço para um "equivalente 1 hora" via Riegel e fica com o melhor
+  let bestPace = Infinity;
+  for (const b of best) {
+    if (b.meters < 1000) continue;
+    // distância que se correria em 60 min nesse nível: resolve T = t*(D/d)^1.06 para T=3600
+    const D = b.meters * (3600 / b.time) ** (1 / 1.06);
+    const pace = 3600 / (D / 1000);
+    if (pace < bestPace) bestPace = pace;
+  }
+  return isFinite(bestPace) ? bestPace : null;
+}
+
+/** Tempo (s) em cada Zona Lobo numa atividade. */
+export function paceZoneTimes(points: TrackPoint[], type: ActivityType, threshold: number): number[] {
+  const out = PACE_ZONES.map(() => 0);
+  const vmax = maxPlausibleSpeed(type);
+  for (let i = 1; i < points.length; i++) {
+    const p = points[i - 1];
+    const q = points[i];
+    if (p[5] !== q[5]) continue;
+    const dt = (q[0] - p[0]) / 1000;
+    if (dt <= 0 || dt > 30) continue;
+    const v = haversine(p[1], p[2], q[1], q[2]) / dt;
+    if (v < 0.5 || v > vmax) continue;
+    const f = 1000 / v / threshold;
+    const z = PACE_ZONES.findIndex((zz) => f >= zz.from && f < zz.to);
+    if (z >= 0) out[z] += dt;
+  }
+  return out;
+}
+
+/** Previsão de prova (Riegel com expoente 1,06) a partir de um esforço conhecido. */
+export function riegel(time: number, fromM: number, toM: number, k = 1.06): number {
+  return time * (toM / fromM) ** k;
+}
+
+export const RACE_TARGETS = [
+  { label: '5 km', meters: 5000 },
+  { label: '10 km', meters: 10000 },
+  { label: 'Meia maratona', meters: 21097.5 },
+  { label: 'Maratona', meters: 42195 },
+];
+
+/**
+ * Previsão aprimorada: usa os melhores esforços (com data) e dá mais peso aos recentes e às
+ * distâncias mais próximas da prova. Retorna o tempo previsto (s) para cada distância.
+ */
+export function predictRaces(
+  efforts: { meters: number; time: number; ts: number }[],
+  now = Date.now(),
+): { label: string; meters: number; time: number }[] {
+  const usable = efforts.filter((e) => e.meters >= 1000 && now - e.ts < 180 * 86400000);
+  if (!usable.length) return [];
+  return RACE_TARGETS.map((t) => {
+    let wsum = 0;
+    let acc = 0;
+    for (const e of usable) {
+      const ageDays = (now - e.ts) / 86400000;
+      const recency = Math.exp(-ageDays / 60); // meia-vida ~6 semanas
+      const closeness = 1 / (1 + Math.abs(Math.log(t.meters / e.meters)));
+      const w = recency * closeness;
+      acc += w * Math.log(riegel(e.time, e.meters, t.meters));
+      wsum += w;
+    }
+    return { label: t.label, meters: t.meters, time: Math.exp(acc / wsum) };
+  });
+}
+
+/** Previsão atual + como estava há 30 dias (para mostrar a evolução). */
+export function predictWithTrend(efforts: { meters: number; time: number; ts: number }[]) {
+  const now = Date.now();
+  const cur = predictRaces(efforts, now);
+  const monthAgo = now - 30 * 86400000;
+  const prev = predictRaces(
+    efforts.filter((e) => e.ts < monthAgo),
+    monthAgo,
+  );
+  return cur.map((r) => ({ ...r, prev: prev.find((x) => x.meters === r.meters)?.time ?? null }));
+}

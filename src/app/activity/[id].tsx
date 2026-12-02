@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { ActionSheetIOS, ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 
-import { AreaChart, SplitBars } from '@/components/charts';
+import { AreaChart, GradePaceChart, KmPaceBars, SplitBars, ZoneBars } from '@/components/charts';
 import { Button, Card, Icon, Label, Row, Stat } from '@/components/ui';
 import {
   activityEfforts,
@@ -15,9 +15,25 @@ import {
   getProfile,
   getTrack,
   listGear,
+  personalRecords,
 } from '@/lib/db';
 import { shareGpx } from '@/lib/files';
-import { chartSeries, fmtDuration, fmtKm, fmtPace, fmtSpeed, HR_ZONES, hrZoneTimes, paceFrom, splits } from '@/lib/geo';
+import {
+  chartSeries,
+  fmtDuration,
+  fmtKm,
+  fmtPace,
+  fmtSpeed,
+  gapPace,
+  gradeSeries,
+  HR_ZONES,
+  hrZoneTimes,
+  PACE_ZONES,
+  paceFrom,
+  paceZoneTimes,
+  splits,
+  thresholdPace,
+} from '@/lib/geo';
 import { connectHealth, syncActivityHeartRate } from '@/lib/health';
 import { C, F, R, S } from '@/lib/theme';
 import { isPaceType, typeIcon, typeLabel } from '@/lib/types';
@@ -47,6 +63,14 @@ export default function ActivityDetail() {
   }, [track]);
   const sp = useMemo(() => (a ? splits(track, a.type) : []), [track, a]);
   const series = useMemo(() => (a ? chartSeries(track, a.type) : { pace: [], speed: [], elev: [] }), [track, a]);
+  const grades = useMemo(() => (a && a.type !== 'ride' ? gradeSeries(track, a.type) : []), [track, a]);
+  const gap = useMemo(() => (a && a.type !== 'ride' ? gapPace(track, a.type) : null), [track, a]);
+  const prs = useData(() => personalRecords('run'));
+  const threshold = useMemo(() => thresholdPace(prs), [prs]);
+  const zoneTimes = useMemo(
+    () => (a && threshold && (a.type === 'run' || a.type === 'hike' || a.type === 'walk') ? paceZoneTimes(track, a.type, threshold) : null),
+    [track, a, threshold],
+  );
 
   if (!a) {
     return (
@@ -268,6 +292,54 @@ export default function ActivityDetail() {
                   text: paceType ? `${fmtPace(s.time / (s.distance / 1000))} /km` : `${fmtSpeed(s.distance / s.time)} km/h`,
                   sub: `${s.elev >= 0 ? '+' : ''}${Math.round(s.elev)} m`,
                 }))}
+              />
+            </Card>
+          ) : null}
+
+          {paceType && sp.filter((x) => x.distance >= 999).length > 1 ? (
+            <Card style={{ gap: S.md }}>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <Text style={[F.h2, { color: C.white }]}>Pace por km</Text>
+                {(() => {
+                  const full = sp.filter((x) => x.distance >= 999);
+                  const best = full.reduce((m, x) => (x.time < m.time ? x : m), full[0]);
+                  return (
+                    <Text style={{ color: C.neon, fontWeight: '800' }}>
+                      Mais rápida: km {best.km} · {fmtPace(best.time)}
+                    </Text>
+                  );
+                })()}
+              </Row>
+              <KmPaceBars splits={sp.filter((x) => x.distance >= 999).map((x) => ({ km: x.km, pace: x.time }))} formatPace={fmtPace} />
+            </Card>
+          ) : null}
+
+          {grades.length > 4 ? (
+            <Card style={{ gap: S.md }}>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <Text style={[F.h2, { color: C.white }]}>Inclinação × Pace</Text>
+                {gap ? (
+                  <View style={{ alignItems: 'flex-end' }}>
+                    <Text style={{ color: C.muted, fontSize: 11, fontWeight: '700' }}>PACE AJUSTADO (GAP)</Text>
+                    <Text style={{ color: C.neon, fontWeight: '900', fontSize: 18 }}>{fmtPace(gap)} /km</Text>
+                  </View>
+                ) : null}
+              </Row>
+              <GradePaceChart data={grades} formatPace={(x) => `${fmtPace(x)} /km`} />
+              <Text style={{ color: C.muted, fontSize: 12, lineHeight: 17 }}>
+                O pace ajustado mostra quanto você correria no plano com o mesmo esforço: subida conta a favor, descida conta contra.
+              </Text>
+            </Card>
+          ) : null}
+
+          {zoneTimes && zoneTimes.some((z) => z > 0) && threshold ? (
+            <Card style={{ gap: S.md }}>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <Text style={[F.h2, { color: C.white }]}>Zonas Lobo</Text>
+                <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700' }}>limiar {fmtPace(threshold)} /km</Text>
+              </Row>
+              <ZoneBars
+                zones={PACE_ZONES.map((z, i) => ({ name: z.name, hint: z.hint, color: z.color, seconds: zoneTimes[i], text: fmtDuration(zoneTimes[i]) }))}
               />
             </Card>
           ) : null}

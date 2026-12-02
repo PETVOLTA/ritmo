@@ -56,6 +56,19 @@ CREATE TABLE IF NOT EXISTS live_points (
 );
 `);
 
+// migrações (colunas novas em bancos já existentes)
+for (const sql of [
+  'ALTER TABLE activities ADD COLUMN health_uuid TEXT',
+  'ALTER TABLE activities ADD COLUMN source TEXT',
+]) {
+  try {
+    db.execSync(sql);
+  } catch {
+    // coluna já existe
+  }
+}
+db.execSync('CREATE UNIQUE INDEX IF NOT EXISTS idx_act_health ON activities(health_uuid) WHERE health_uuid IS NOT NULL');
+
 // ---------- pequenos "eventos" para as telas se atualizarem ----------
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -88,11 +101,15 @@ const DEFAULT_PROFILE: Profile = {
   name: 'Atleta',
   photo: null,
   weight: 75,
+  heightCm: null,
+  birthDate: null,
+  sex: null,
   birthYear: null,
   maxHr: null,
   voice: true,
   voiceEveryKm: 1,
   healthConnected: false,
+  saveToHealth: true,
 };
 export function getProfile(): Profile {
   return { ...DEFAULT_PROFILE, ...kvGet<Partial<Profile>>('profile', {}) };
@@ -108,14 +125,14 @@ export function effectiveMaxHr(p: Profile): number {
 }
 
 // ---------- atividades ----------
-export type NewActivity = Omit<Activity, 'id'>;
+export type NewActivity = Omit<Activity, 'id' | 'health_uuid' | 'source'> & { health_uuid?: string | null; source?: string | null };
 
 export function insertActivity(a: NewActivity, track: TrackPoint[] | null): number {
   let id = 0;
   db.withTransactionSync(() => {
     const r = db.runSync(
-      `INSERT INTO activities (type,title,description,start_ts,end_ts,distance,moving_time,elapsed_time,elev_gain,max_speed,calories,gear_id,effort,photo_uri,avg_hr,max_hr,manual,preview)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      `INSERT INTO activities (type,title,description,start_ts,end_ts,distance,moving_time,elapsed_time,elev_gain,max_speed,calories,gear_id,effort,photo_uri,avg_hr,max_hr,manual,preview,health_uuid,source)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       a.type,
       a.title,
       a.description,
@@ -134,6 +151,8 @@ export function insertActivity(a: NewActivity, track: TrackPoint[] | null): numb
       a.max_hr,
       a.manual,
       a.preview,
+      a.health_uuid ?? null,
+      a.source ?? null,
     );
     id = Number(r.lastInsertRowId);
     if (track && track.length) {
@@ -188,6 +207,13 @@ export function activityEfforts(id: number): (BestEffort & { rank: number })[] {
   ).map((e) => ({ ...e, label: e.label.split(':')[1] }));
 }
 
+/** Todos os melhores esforços de corrida com a data, para a previsão de provas. */
+export function runEffortsWithDates(): { meters: number; time: number; ts: number }[] {
+  return db.getAllSync<{ meters: number; time: number; ts: number }>(
+    `SELECT e.meters, e.time, a.start_ts AS ts FROM efforts e JOIN activities a ON a.id = e.activity_id WHERE e.label LIKE 'run:%'`,
+  );
+}
+
 export function personalRecords(type: 'run' | 'ride') {
   return db.getAllSync<{ label: string; meters: number; time: number; activity_id: number; start_ts: number }>(
     `SELECT e.label, e.meters, MIN(e.time) AS time, e.activity_id, a.start_ts
@@ -204,6 +230,20 @@ export function listActivities(type?: string): Activity[] {
 
 export function activitiesBetween(from: number, to: number): Activity[] {
   return db.getAllSync<Activity>('SELECT * FROM activities WHERE start_ts >= ? AND start_ts < ? ORDER BY start_ts', from, to);
+}
+
+export function activityByHealthUuid(uuid: string): Activity | null {
+  return db.getFirstSync<Activity>('SELECT * FROM activities WHERE health_uuid = ?', uuid);
+}
+
+/** Atividade já gravada que se sobrepõe a esse intervalo (para não duplicar treinos do relógio). */
+export function overlappingActivity(start: number, end: number): Activity | null {
+  return db.getFirstSync<Activity>(
+    'SELECT * FROM activities WHERE start_ts < ? AND end_ts > ? ORDER BY ABS(start_ts - ?) LIMIT 1',
+    end,
+    start,
+    start,
+  );
 }
 
 export function getActivity(id: number): Activity | null {

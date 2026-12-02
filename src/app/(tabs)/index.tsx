@@ -4,6 +4,7 @@ import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActivityCard } from '@/components/ActivityCard';
+import { Logo } from '@/components/Brand';
 import { Card, Chip, Empty, Icon, Label, ProgressBar, Row, Stat } from '@/components/ui';
 import { listActivities, listGoals } from '@/lib/db';
 import { fmtHuman, fmtKm } from '@/lib/geo';
@@ -35,9 +36,7 @@ export default function Feed() {
   const header = (
     <View style={{ gap: S.md, paddingBottom: S.md }}>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Text style={{ color: C.white, fontSize: 34, fontWeight: '900', letterSpacing: -1 }}>
-          RIT<Text style={{ color: C.neon }}>MO</Text>
-        </Text>
+        <Logo size={26} />
         <Pressable onPress={() => router.push('/manual')} hitSlop={12} style={{ padding: 6 }}>
           <Icon name="plus.circle.fill" size={30} color={C.neon} />
         </Pressable>

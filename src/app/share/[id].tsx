@@ -9,6 +9,7 @@ import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient as SvgLinearGradient, Rect, Stop } from 'react-native-svg';
 import { captureRef } from 'react-native-view-shot';
 
+import { BRAND_FONT } from '@/components/Brand';
 import { RouteSvg } from '@/components/charts';
 import { Button, Chip, Label, Row } from '@/components/ui';
 import { getActivity, getTrack } from '@/lib/db';
@@ -238,11 +239,14 @@ function StatsBlock({ stats, big = true, align = 'center' }: { stats: [string, s
   );
 }
 
-function Brand({ color = C.white }: { color?: string }) {
+function Brand() {
   return (
-    <Text style={{ color, fontSize: 14, fontWeight: '900', letterSpacing: 1 }}>
-      RIT<Text style={{ color: C.neon }}>MO</Text>
-    </Text>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <Image source={require('../../../assets/images/wolf-small.png')} style={{ width: 22, height: 21 }} contentFit="contain" />
+      <Text style={{ fontFamily: BRAND_FONT, color: C.white, fontSize: 15, fontStyle: 'italic' }}>
+        FLOW<Text style={{ color: C.neon }}>RITMO</Text>
+      </Text>
+    </View>
   );
 }
 

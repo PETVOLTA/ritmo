@@ -6,9 +6,9 @@ import { ActivityForm, type FormValue } from '@/components/ActivityForm';
 import { RouteSvg } from '@/components/charts';
 import { Button, Card, Row, Stat } from '@/components/ui';
 import { buildFromTrack } from '@/lib/compute';
-import { insertActivity } from '@/lib/db';
+import { getActivity, insertActivity } from '@/lib/db';
 import { fmtDuration, fmtKm, fmtPace, fmtSpeed, paceFrom } from '@/lib/geo';
-import { syncActivityHeartRate } from '@/lib/health';
+import { saveToHealth, syncActivityHeartRate } from '@/lib/health';
 import * as rec from '@/lib/recorder';
 import { C, S } from '@/lib/theme';
 import { ACTIVITY_TYPES, isPaceType } from '@/lib/types';
@@ -35,7 +35,11 @@ export default function Save() {
     );
     rec.discard();
     // FC do relógio (via app Saúde) — tenta agora; se ainda não sincronizou, dá para buscar depois na atividade
-    void syncActivityHeartRate(id, r.startedAt, endTs);
+    void (async () => {
+      await syncActivityHeartRate(id, r.startedAt, endTs);
+      const saved = getActivity(id);
+      if (saved) await saveToHealth(saved);
+    })();
     router.replace(`/activity/${id}`);
   };
 

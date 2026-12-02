@@ -1,0 +1,147 @@
+# Monta o FLOWRITMO assinado e envia direto para o TestFlight.
+# Roda sozinho a cada atualização do código na main (ou na mão: Actions > TestFlight > Run workflow).
+#
+# Precisa dos Secrets do repositório:
+#   ASC_KEY_P8                     conteúdo do arquivo AuthKey_PT8A5T676W.p8 (obrigatório)
+#   EXPO_PUBLIC_SUPABASE_URL       endereço do projeto Supabase (para o login)
+#   EXPO_PUBLIC_SUPABASE_ANON_KEY  chave pública "anon" do Supabase (para o login)
+# Sem os dois do Supabase, o app sai sem tela de login (modo local).
+
+name: TestFlight
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', 'supabase/**', 'tests/**', '.github/workflows/build-ipa.yml']
+
+concurrency:
+  group: testflight
+  cancel-in-progress: true
+
+jobs:
+  testflight:
+    runs-on: macos-26-intel
+    timeout-minutes: 120
+    env:
+      APPLE_TEAM_ID: 84H92S7BDL
+      ASC_KEY_ID: PT8A5T676W
+      ASC_ISSUER_ID: c80946a2-d5dd-4f02-b25f-a8e90de4ecef
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Selecionar Xcode (Expo SDK 58 exige 26.4 ou mais novo)
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26.*.app | grep -viE "beta|candidate" | sort -V | tail -1)
+          echo "Usando $XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Preparar chave da Apple
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          if [ -z "$ASC_KEY_P8" ]; then
+            echo "::error::Falta o secret ASC_KEY_P8 (conteúdo do arquivo AuthKey_$ASC_KEY_ID.p8)."
+            exit 1
+          fi
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY_PATH"
+          echo "KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+          if [ -z "$EXPO_PUBLIC_SUPABASE_URL" ]; then echo "::warning::Sem Supabase: o app sai sem login (modo local)."; fi
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Número da versão (build) = número desta execução
+        run: |
+          node -e "const f='app.json';const j=require('./'+f);j.expo.ios.buildNumber=String(process.env.GITHUB_RUN_NUMBER);require('fs').writeFileSync(f,JSON.stringify(j,null,2));"
+          grep -n buildNumber app.json
+
+      - name: Gerar projeto iOS
+        run: npx expo prebuild --platform ios --clean --no-install
+
+      - name: Instalar Pods
+        run: cd ios && pod install
+
+      - name: Arquivar (assinado pela Apple na nuvem)
+        run: |
+          WORKSPACE=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          echo "SCHEME=$SCHEME" >> "$GITHUB_ENV"
+          set +e
+          xcodebuild \
+            -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/App.xcarchive \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            archive > archive.log 2>&1
+          STATUS=$?
+          set -e
+          if [ $STATUS -ne 0 ]; then
+            {
+              echo '## Erro ao arquivar'
+              echo '```'
+              grep -n -E "(^|[^_])error:|\*\* ARCHIVE|Command .* failed|No profiles|signing" archive.log | grep -v YES_ERROR | head -80 || true
+              echo '```'
+              echo '## Final do log'
+              echo '```'
+              grep -v "^    export " archive.log | tail -60
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit $STATUS
+          fi
+
+      - name: Enviar para o TestFlight
+        run: |
+          cat > ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+          set +e
+          xcodebuild -exportArchive \
+            -archivePath build/App.xcarchive \
+            -exportOptionsPlist ExportOptions.plist \
+            -exportPath build/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            > export.log 2>&1
+          STATUS=$?
+          set -e
+          tail -40 export.log
+          if [ $STATUS -ne 0 ]; then
+            { echo '## Erro ao enviar'; echo '```'; tail -60 export.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            exit $STATUS
+          fi
+          echo "## Enviado para o TestFlight ✅ (build ${GITHUB_RUN_NUMBER})" >> "$GITHUB_STEP_SUMMARY"
+          echo "A Apple processa em ~10–30 min e o app aparece no TestFlight do iPhone." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Logs em caso de erro
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: |
+            archive.log
+            export.log
+          if-no-files-found: ignore

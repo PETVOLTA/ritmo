@@ -1,23 +1,27 @@
 {
   "expo": {
-    "name": "Ritmo",
-    "slug": "ritmo",
+    "name": "FLOWRITMO",
+    "slug": "flowritmo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "ritmo",
+    "scheme": "flowritmo",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#080808",
     "ios": {
-      "bundleIdentifier": "com.paulorabelo.ritmo",
+      "bundleIdentifier": "com.flowritmo.app",
       "buildNumber": "1",
       "supportsTablet": false,
       "icon": "./assets/images/icon.png",
       "infoPlist": {
-        "UIBackgroundModes": ["location", "audio"],
+        "UIBackgroundModes": [
+          "location",
+          "audio"
+        ],
         "ITSAppUsesNonExemptEncryption": false,
         "UIFileSharingEnabled": true,
-        "LSSupportsOpeningDocumentsInPlace": true
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "CFBundleDisplayName": "FLOWRITMO"
       }
     },
     "plugins": [
@@ -27,35 +31,35 @@
         {
           "backgroundColor": "#080808",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 120
+          "imageWidth": 160
         }
       ],
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "O Ritmo usa sua localização para gravar o trajeto dos treinos, inclusive com a tela apagada.",
-          "locationWhenInUsePermission": "O Ritmo usa sua localização para gravar o trajeto dos treinos.",
+          "locationAlwaysAndWhenInUsePermission": "O FLOWRITMO usa sua localização para gravar o trajeto dos treinos, inclusive com a tela apagada.",
+          "locationWhenInUsePermission": "O FLOWRITMO usa sua localização para gravar o trajeto dos treinos.",
           "isIosBackgroundLocationEnabled": true
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "O Ritmo acessa suas fotos para você adicionar imagens aos treinos."
+          "photosPermission": "O FLOWRITMO acessa suas fotos para você adicionar imagens aos treinos."
         }
       ],
       [
         "expo-media-library",
         {
-          "photosPermission": "O Ritmo acessa suas fotos para salvar as imagens dos treinos.",
-          "savePhotosPermission": "O Ritmo salva as imagens dos treinos na sua galeria."
+          "photosPermission": "O FLOWRITMO acessa suas fotos para salvar as imagens dos treinos.",
+          "savePhotosPermission": "O FLOWRITMO salva as imagens dos treinos na sua galeria."
         }
       ],
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "O Ritmo lê seus batimentos cardíacos (ex.: do relógio Haylou) para mostrar a FC dos treinos.",
-          "NSHealthUpdateUsageDescription": "O Ritmo pode salvar seus treinos no app Saúde.",
+          "NSHealthShareUsageDescription": "O FLOWRITMO lê batimentos, calorias e treinos do seu relógio (ex.: Haylou) para mostrar nos seus treinos.",
+          "NSHealthUpdateUsageDescription": "O FLOWRITMO salva seus treinos no app Saúde.",
           "background": false
         }
       ],

@@ -39,6 +39,8 @@ export type Activity = {
   max_hr: number | null;
   manual: number; // 0/1
   preview: string | null; // JSON [[lat,lon],...] simplificado para miniaturas
+  health_uuid: string | null; // treino importado do app Saúde (ex.: relógio Haylou)
+  source: string | null; // 'gps' | 'manual' | nome do app de origem
 };
 
 export type Gear = {
@@ -57,9 +59,13 @@ export type Profile = {
   name: string;
   photo: string | null;
   weight: number; // kg
+  heightCm: number | null;
+  birthDate: string | null; // AAAA-MM-DD
+  sex: 'M' | 'F' | null;
   birthYear: number | null;
   maxHr: number | null;
   voice: boolean;
   voiceEveryKm: number;
   healthConnected: boolean;
+  saveToHealth: boolean;
 };

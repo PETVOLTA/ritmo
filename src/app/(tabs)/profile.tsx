@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { File, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,7 +10,9 @@ import { Button, Card, Chip, Field, Icon, Label, ListItem, Row } from '@/compone
 import { effectiveMaxHr, getProfile, listActivities, saveProfile } from '@/lib/db';
 import { pickAndRestoreBackup, shareBackup } from '@/lib/files';
 import { fmtKm } from '@/lib/geo';
-import { connectHealth } from '@/lib/health';
+import { Wordmark } from '@/components/Brand';
+import { currentEmail, deleteAccount, pushProfile, signOut, useAuth } from '@/lib/auth';
+import { connectHealth, fetchFitness, importWatchWorkouts } from '@/lib/health';
 import { C, F, S } from '@/lib/theme';
 import { useData } from '@/lib/useData';
 
@@ -19,21 +21,60 @@ export default function Profile() {
   const p = useData(getProfile);
   const acts = useData(() => listActivities());
   const [edit, setEdit] = useState(false);
-  const [draft, setDraft] = useState({ name: '', weight: '', birthYear: '', maxHr: '' });
+  const [draft, setDraft] = useState({ name: '', weight: '', height: '', maxHr: '' });
+  const [fitness, setFitness] = useState<{ vo2max: number | null; restingHr: number | null }>({ vo2max: null, restingHr: null });
+  const [importing, setImporting] = useState(false);
+  const auth = useAuth();
+
+  useEffect(() => {
+    if (p.healthConnected) void fetchFitness().then(setFitness);
+  }, [p.healthConnected]);
 
   const startEdit = () => {
-    setDraft({ name: p.name, weight: String(p.weight), birthYear: p.birthYear ? String(p.birthYear) : '', maxHr: p.maxHr ? String(p.maxHr) : '' });
+    setDraft({
+      name: p.name,
+      weight: String(p.weight).replace('.', ','),
+      height: p.heightCm ? String(p.heightCm) : '',
+      maxHr: p.maxHr ? String(p.maxHr) : '',
+    });
     setEdit(true);
   };
   const saveEdit = () => {
     saveProfile({
-      name: draft.name.trim() || 'Atleta',
+      name: draft.name.trim() || p.name,
       weight: Number(draft.weight.replace(',', '.')) || p.weight,
-      birthYear: Number(draft.birthYear) || null,
+      heightCm: Number(draft.height) || p.heightCm,
       maxHr: Number(draft.maxHr) || null,
     });
+    void pushProfile().catch(() => {});
     setEdit(false);
   };
+
+  const onImport = async () => {
+    setImporting(true);
+    const n = await importWatchWorkouts(90);
+    setImporting(false);
+    Alert.alert(
+      n ? `${n} treino${n === 1 ? '' : 's'} importado${n === 1 ? '' : 's'}` : 'Nada novo',
+      n ? 'Os treinos do relógio já aparecem no Início.' : 'Nenhum treino novo do relógio nos últimos 90 dias. Sincronize o Haylou Fun e tente de novo.',
+    );
+  };
+
+  const onDelete = () =>
+    Alert.alert('Excluir minha conta?', 'Sua conta e seu perfil na nuvem serão apagados para sempre. Os treinos neste iPhone continuam aqui.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Excluir conta',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await deleteAccount();
+          } catch (e) {
+            Alert.alert('Erro', e instanceof Error ? e.message : 'Não foi possível excluir agora.');
+          }
+        },
+      },
+    ]);
 
   const pickPhoto = async () => {
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
@@ -77,7 +118,7 @@ export default function Profile() {
               <Field label="Peso (kg)" keyboardType="decimal-pad" value={draft.weight} onChangeText={(weight) => setDraft({ ...draft, weight })} />
             </View>
             <View style={{ flex: 1 }}>
-              <Field label="Ano de nasc." keyboardType="number-pad" value={draft.birthYear} onChangeText={(birthYear) => setDraft({ ...draft, birthYear })} />
+              <Field label="Altura (cm)" keyboardType="number-pad" value={draft.height} onChangeText={(height) => setDraft({ ...draft, height })} />
             </View>
           </Row>
           <Field
@@ -97,6 +138,10 @@ export default function Profile() {
               <Text style={[F.h2, { color: C.white }]}>{p.weight} kg</Text>
             </View>
             <View>
+              <Label>Altura</Label>
+              <Text style={[F.h2, { color: C.white }]}>{p.heightCm ? `${p.heightCm} cm` : '—'}</Text>
+            </View>
+            <View>
               <Label>FC máx.</Label>
               <Text style={[F.h2, { color: C.white }]}>{effectiveMaxHr(p)} bpm</Text>
             </View>
@@ -111,7 +156,7 @@ export default function Profile() {
       <ListItem
         icon="heart.fill"
         title={p.healthConnected ? 'App Saúde conectado' : 'Conectar app Saúde'}
-        subtitle="Puxa os batimentos do Haylou (via Haylou Fun → Saúde)"
+        subtitle="Batimentos, calorias e treinos do relógio (Haylou → Haylou Fun → Saúde)"
         right={p.healthConnected ? <Icon name="checkmark.circle.fill" size={22} color={C.neon} /> : undefined}
         onPress={async () => {
           const ok = await connectHealth();
@@ -123,6 +168,31 @@ export default function Profile() {
           );
         }}
       />
+      {p.healthConnected ? (
+        <Card style={{ gap: S.md }}>
+          {fitness.vo2max || fitness.restingHr ? (
+            <Row style={{ gap: S.xl }}>
+              {fitness.vo2max ? (
+                <View>
+                  <Label>VO₂máx</Label>
+                  <Text style={[F.h2, { color: C.neon }]}>{String(fitness.vo2max).replace('.', ',')}</Text>
+                </View>
+              ) : null}
+              {fitness.restingHr ? (
+                <View>
+                  <Label>FC repouso</Label>
+                  <Text style={[F.h2, { color: C.white }]}>{fitness.restingHr} bpm</Text>
+                </View>
+              ) : null}
+            </Row>
+          ) : null}
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Text style={[F.body, { color: C.white, fontWeight: '700', flex: 1 }]}>Salvar meus treinos no app Saúde</Text>
+            <Switch value={p.saveToHealth} onValueChange={(saveToHealth) => saveProfile({ saveToHealth })} trackColor={{ true: C.neon, false: C.graphite }} />
+          </Row>
+          <Button title={importing ? 'Importando…' : 'Importar treinos do relógio'} icon="applewatch" variant="secondary" onPress={onImport} disabled={importing} />
+        </Card>
+      ) : null}
 
       <Label>Gravação</Label>
       <Card style={{ gap: S.md }}>
@@ -165,7 +235,21 @@ export default function Profile() {
         />
       </Card>
 
-      <Text style={{ color: C.gray, textAlign: 'center', marginTop: S.md, fontWeight: '600' }}>Ritmo · v1.0</Text>
+      {auth.enabled && auth.session ? (
+        <>
+          <Label>Conta</Label>
+          <Card style={{ gap: S.sm }}>
+            <Text style={{ color: C.muted }}>{currentEmail()}</Text>
+            <Button title="Sair" icon="rectangle.portrait.and.arrow.right" variant="secondary" onPress={() => void signOut()} />
+            <Button title="Excluir minha conta" variant="ghost" onPress={onDelete} />
+          </Card>
+        </>
+      ) : null}
+
+      <View style={{ alignItems: 'center', marginTop: S.lg, gap: 4 }}>
+        <Wordmark size={18} />
+        <Text style={{ color: C.gray, fontWeight: '600' }}>versão 1.0</Text>
+      </View>
     </ScrollView>
   );
 }

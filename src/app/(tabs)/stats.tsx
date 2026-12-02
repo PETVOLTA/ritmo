@@ -5,8 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Bars } from '@/components/charts';
 import { Card, Chip, Label, ListItem, ProgressBar, Row, Stat } from '@/components/ui';
-import { listActivities, listGoals } from '@/lib/db';
-import { fmtHuman, fmtKm } from '@/lib/geo';
+import { listActivities, listGoals, runEffortsWithDates } from '@/lib/db';
+import { fmtDuration, fmtHuman, fmtKm, fmtPace, predictWithTrend } from '@/lib/geo';
 import { C, F, S } from '@/lib/theme';
 import type { Activity } from '@/lib/types';
 import { monthName, startOfMonth, startOfWeek, startOfYear, useData } from '@/lib/useData';
@@ -20,6 +20,8 @@ export default function Stats() {
   const [period, setPeriod] = useState<'week' | 'month' | 'year'>('month');
   const all = useData(() => listActivities());
   const goals = useData(listGoals);
+  const efforts = useData(runEffortsWithDates);
+  const faro = useMemo(() => predictWithTrend(efforts), [efforts]);
   const list = useMemo(() => all.filter((a) => matches(a, scope)), [all, scope]);
 
   const periodStart = (period === 'week' ? startOfWeek() : period === 'month' ? startOfMonth() : startOfYear()).getTime();
@@ -178,6 +180,36 @@ export default function Stats() {
               <ProgressBar value={g.done / g.target_km} />
             </View>
           ))}
+        </Card>
+      ) : null}
+
+      {faro.length ? (
+        <Card style={{ gap: S.md }}>
+          <View>
+            <Label color={C.neon}>Faro · previsão de provas</Label>
+            <Text style={{ color: C.muted, fontSize: 12, marginTop: 4, lineHeight: 17 }}>
+              Calculada pelos seus melhores esforços dos últimos meses, com mais peso para os recentes.
+            </Text>
+          </View>
+          {faro.map((r) => {
+            const diff = r.prev ? r.time - r.prev : null;
+            return (
+              <Row key={r.label} style={{ justifyContent: 'space-between' }}>
+                <View>
+                  <Text style={[F.h2, { color: C.white }]}>{r.label}</Text>
+                  <Text style={{ color: C.muted, fontSize: 12, fontWeight: '600' }}>{fmtPace(r.time / (r.meters / 1000))} /km</Text>
+                </View>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={[F.num, { color: C.white }]}>{fmtDuration(r.time)}</Text>
+                  {diff != null && Math.abs(diff) >= 1 ? (
+                    <Text style={{ color: diff < 0 ? C.neon : C.warn, fontSize: 12, fontWeight: '800' }}>
+                      {diff < 0 ? '▼' : '▲'} {fmtDuration(Math.abs(diff))} em 30 dias
+                    </Text>
+                  ) : null}
+                </View>
+              </Row>
+            );
+          })}
         </Card>
       ) : null}
 

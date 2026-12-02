@@ -222,3 +222,138 @@ export function SplitBars({ items }: { items: { label: string; value: number; te
     </View>
   );
 }
+
+/** Inclinação (barras) × pace (linha) ao longo do percurso. */
+export function GradePaceChart({
+  data,
+  height = 170,
+  formatPace,
+}: {
+  data: { x: number; grade: number; pace: number | null }[];
+  height?: number;
+  formatPace: (p: number) => string;
+}) {
+  const [width, setWidth] = useState(0);
+  const [sel, setSel] = useState<number | null>(null);
+  if (data.length < 3) return null;
+  const n = data.length;
+  const bw = width / n;
+  const maxG = Math.max(4, ...data.map((d) => Math.abs(d.grade)));
+  const mid = height * 0.62; // linha do 0% de inclinação
+  const gScale = (height * 0.34) / maxG;
+  const paces = data.map((d) => d.pace).filter((p): p is number => p != null && p < 1800);
+  const sorted = [...paces].sort((a, b) => a - b);
+  const lo = sorted[Math.floor(sorted.length * 0.05)] ?? 0;
+  const hi = sorted[Math.ceil(sorted.length * 0.95) - 1] ?? 1;
+  const py = (p: number) => {
+    const c = Math.min(hi, Math.max(lo, p));
+    return 16 + ((c - lo) / (hi - lo || 1)) * (mid - 28); // pace rápido em cima
+  };
+  const line = data
+    .map((d, i) => (d.pace != null && d.pace < 1800 ? `${(i * bw + bw / 2).toFixed(1)},${py(d.pace).toFixed(1)}` : null))
+    .filter(Boolean)
+    .join(' ');
+  const touch = (x: number) => setSel(Math.max(0, Math.min(n - 1, Math.floor(x / (bw || 1)))));
+  const s = sel != null ? data[sel] : null;
+  return (
+    <View>
+      <View
+        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+        onStartShouldSetResponder={() => true}
+        onResponderGrant={(e) => touch(e.nativeEvent.locationX)}
+        onResponderMove={(e) => touch(e.nativeEvent.locationX)}
+        onResponderRelease={() => setSel(null)}>
+        {width > 0 ? (
+          <Svg width={width} height={height}>
+            <Line x1={0} x2={width} y1={mid} y2={mid} stroke={C.gray} strokeWidth={1} />
+            {data.map((d, i) => {
+              const h = Math.abs(d.grade) * gScale;
+              const up = d.grade >= 0;
+              const col = d.grade > 6 ? '#FF375F' : d.grade > 2 ? '#FFB020' : d.grade < -2 ? '#4A90E2' : '#45474B';
+              return <Rect key={i} x={i * bw + 0.5} y={up ? mid - h : mid} width={Math.max(1, bw - 1)} height={Math.max(1, h)} fill={col} opacity={sel === i ? 1 : 0.85} />;
+            })}
+            <Polyline points={line} stroke={C.neon} strokeWidth={2.5} fill="none" />
+            {sel != null ? <Line x1={sel * bw + bw / 2} x2={sel * bw + bw / 2} y1={0} y2={height} stroke={C.white} /> : null}
+          </Svg>
+        ) : (
+          <View style={{ height }} />
+        )}
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
+        <Text style={{ color: C.neon, fontSize: 12, fontWeight: '800' }}>— pace</Text>
+        <Text style={{ color: C.muted, fontSize: 12, fontWeight: '700' }}>
+          {s
+            ? `${s.x.toFixed(1).replace('.', ',')} km · ${s.grade >= 0 ? '+' : ''}${s.grade.toFixed(1).replace('.', ',')}% · ${s.pace ? formatPace(s.pace) : '--'}`
+            : 'barras: inclinação (subida acima, descida abaixo)'}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+/** Pace de cada km em barras verticais; a parcial mais rápida fica em neon. */
+export function KmPaceBars({ splits, formatPace }: { splits: { km: number; pace: number }[]; formatPace: (p: number) => string }) {
+  const [width, setWidth] = useState(0);
+  if (splits.length < 2) return null;
+  const height = 150;
+  const max = Math.max(...splits.map((s) => s.pace));
+  const min = Math.min(...splits.map((s) => s.pace));
+  const n = splits.length;
+  const gap = 4;
+  const bw = width > 0 ? (width - gap * (n - 1)) / n : 0;
+  const H = height - 34;
+  return (
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      {width > 0 ? (
+        <Svg width={width} height={height}>
+          {splits.map((s, i) => {
+            // pace menor (mais rápido) = barra mais alta
+            const f = max === min ? 1 : 0.3 + 0.7 * ((max - s.pace) / (max - min));
+            const h = f * H;
+            const best = s.pace === min;
+            return (
+              <Rect key={i} x={i * (bw + gap)} y={14 + H - h} width={bw} height={h} rx={3} fill={best ? C.neon : C.graphite} />
+            );
+          })}
+          {splits.map((s, i) =>
+            s.pace === min || n <= 12 ? (
+              <SvgText key={`t${i}`} x={i * (bw + gap) + bw / 2} y={height - 18} fill={s.pace === min ? C.neon : C.muted} fontSize={n > 12 ? 8 : 10} fontWeight="800" textAnchor="middle">
+                {formatPace(s.pace)}
+              </SvgText>
+            ) : null,
+          )}
+          {splits.map((s, i) =>
+            i % Math.ceil(n / 12) === 0 ? (
+              <SvgText key={`k${i}`} x={i * (bw + gap) + bw / 2} y={height - 4} fill={C.gray} fontSize={9} fontWeight="700" textAnchor="middle">
+                {`${Math.ceil(s.km)}`}
+              </SvgText>
+            ) : null,
+          )}
+        </Svg>
+      ) : (
+        <View style={{ height }} />
+      )}
+    </View>
+  );
+}
+
+/** Barras horizontais de tempo em cada zona. */
+export function ZoneBars({ zones }: { zones: { name: string; hint: string; color: string; seconds: number; text: string }[] }) {
+  const total = zones.reduce((s, z) => s + z.seconds, 0) || 1;
+  return (
+    <View style={{ gap: 8 }}>
+      {zones.map((z) => (
+        <View key={z.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <View style={{ width: 92 }}>
+            <Text style={{ color: C.white, fontWeight: '800', fontSize: 13 }}>{z.name}</Text>
+            <Text style={{ color: C.muted, fontSize: 10, fontWeight: '600' }}>{z.hint}</Text>
+          </View>
+          <View style={{ flex: 1, height: 16, backgroundColor: C.graphite, borderRadius: 4, overflow: 'hidden' }}>
+            <View style={{ width: `${(z.seconds / total) * 100}%`, height: '100%', backgroundColor: z.color }} />
+          </View>
+          <Text style={{ width: 56, textAlign: 'right', color: C.white, fontWeight: '700', fontSize: 12 }}>{z.text}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}

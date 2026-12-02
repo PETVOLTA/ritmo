@@ -1,7 +1,8 @@
 # Gera o arquivo Ritmo.ipa (sem assinatura) num Mac da nuvem do GitHub.
 # A assinatura é feita depois pelo Sideloadly, com o seu Apple ID.
 #
-# Roda sozinho a cada atualização do código. Para rodar na mão:
+# (Reserva) IPA sem assinatura para Sideloadly. O caminho principal agora é o TestFlight.
+# Para rodar na mão:
 # aba "Actions" no GitHub > "Gerar IPA" > "Run workflow".
 # Quando terminar (~15–25 min), baixe o "Ritmo-ipa" na parte de baixo da página.
 
@@ -9,9 +10,6 @@ name: Gerar IPA
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths-ignore: ['README.md']
 
 concurrency:
   group: ipa

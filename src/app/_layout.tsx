@@ -1,12 +1,19 @@
 // O import abaixo registra a tarefa de GPS em segundo plano — precisa acontecer logo na abertura do app.
 import { restoreIfNeeded } from '@/lib/recorder';
 
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { RussoOne_400Regular, useFonts } from '@expo-google-fonts/russo-one';
+import * as Linking from 'expo-linking';
+import { DarkTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 
+import { handleAuthLink, profileComplete, useAuth } from '@/lib/auth';
+import { getProfile } from '@/lib/db';
+import { importWatchWorkouts } from '@/lib/health';
 import { C } from '@/lib/theme';
+import { useData } from '@/lib/useData';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -15,11 +22,48 @@ const theme = {
   colors: { ...DarkTheme.colors, background: C.bg, card: C.bg, primary: C.neon, text: C.white, border: C.graphite },
 };
 
+let lastImport = 0;
+function importFromWatch() {
+  if (!getProfile().healthConnected || Date.now() - lastImport < 10 * 60_000) return;
+  lastImport = Date.now();
+  void importWatchWorkouts(30);
+}
+
 export default function RootLayout() {
+  const [fontsLoaded] = useFonts({ RussoOne_400Regular });
+  const { session, loaded, enabled, recovering } = useAuth();
+  const profile = useData(getProfile);
+
+  const authed = !enabled || !!session;
+  const needsOnboarding = authed && enabled && !recovering && !profileComplete(profile);
+  const ready = fontsLoaded && loaded;
+
   useEffect(() => {
     void restoreIfNeeded();
-    SplashScreen.hideAsync().catch(() => {});
+    importFromWatch();
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && importFromWatch());
+    // link do e-mail de "esqueci minha senha"
+    const onUrl = async (url: string | null) => {
+      if (!url) return;
+      try {
+        if (await handleAuthLink(url)) router.push('/nova-senha');
+      } catch {
+        router.push('/nova-senha');
+      }
+    };
+    void Linking.getInitialURL().then(onUrl);
+    const linkSub = Linking.addEventListener('url', (e) => void onUrl(e.url));
+    return () => {
+      sub.remove();
+      linkSub.remove();
+    };
   }, []);
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync().catch(() => {});
+  }, [ready]);
+
+  if (!ready) return null;
 
   return (
     <ThemeProvider value={theme}>
@@ -34,15 +78,29 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: C.bg },
           animation: 'default',
         }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="activity/[id]" options={{ title: '' }} />
-        <Stack.Screen name="save" options={{ title: 'Salvar atividade', presentation: 'fullScreenModal', gestureEnabled: false }} />
-        <Stack.Screen name="share/[id]" options={{ title: 'Compartilhar', presentation: 'modal' }} />
-        <Stack.Screen name="edit/[id]" options={{ title: 'Editar atividade', presentation: 'modal' }} />
-        <Stack.Screen name="manual" options={{ title: 'Atividade manual', presentation: 'modal' }} />
-        <Stack.Screen name="gear" options={{ title: 'Equipamentos' }} />
-        <Stack.Screen name="goals" options={{ title: 'Metas' }} />
-        <Stack.Screen name="records" options={{ title: 'Recordes pessoais' }} />
+        <Stack.Protected guard={!authed}>
+          <Stack.Screen name="(auth)/login" options={{ headerShown: false }} />
+          <Stack.Screen name="(auth)/cadastro" options={{ title: 'Criar conta' }} />
+          <Stack.Screen name="(auth)/esqueci" options={{ title: 'Esqueci minha senha' }} />
+        </Stack.Protected>
+
+        <Stack.Protected guard={needsOnboarding}>
+          <Stack.Screen name="onboarding" options={{ title: 'Seu perfil', headerBackVisible: false, gestureEnabled: false }} />
+        </Stack.Protected>
+
+        <Stack.Protected guard={authed && !needsOnboarding}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="activity/[id]" options={{ title: '' }} />
+          <Stack.Screen name="save" options={{ title: 'Salvar atividade', presentation: 'fullScreenModal', gestureEnabled: false }} />
+          <Stack.Screen name="share/[id]" options={{ title: 'Compartilhar', presentation: 'modal' }} />
+          <Stack.Screen name="edit/[id]" options={{ title: 'Editar atividade', presentation: 'modal' }} />
+          <Stack.Screen name="manual" options={{ title: 'Atividade manual', presentation: 'modal' }} />
+          <Stack.Screen name="gear" options={{ title: 'Equipamentos' }} />
+          <Stack.Screen name="goals" options={{ title: 'Metas' }} />
+          <Stack.Screen name="records" options={{ title: 'Recordes pessoais' }} />
+        </Stack.Protected>
+
+        <Stack.Screen name="nova-senha" options={{ title: 'Nova senha', presentation: 'modal' }} />
       </Stack>
     </ThemeProvider>
   );
