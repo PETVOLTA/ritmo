@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       build:
-        description: Número do build (ex.: 8)
+        description: 'Número do build, por exemplo 8'
         required: true
 jobs:
   liberar:
