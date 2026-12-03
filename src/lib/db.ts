@@ -60,6 +60,8 @@ CREATE TABLE IF NOT EXISTS live_points (
 for (const sql of [
   'ALTER TABLE activities ADD COLUMN health_uuid TEXT',
   'ALTER TABLE activities ADD COLUMN source TEXT',
+  'ALTER TABLE activities ADD COLUMN cloud_id TEXT',
+  'ALTER TABLE activities ADD COLUMN visibility TEXT',
 ]) {
   try {
     db.execSync(sql);
@@ -110,6 +112,11 @@ const DEFAULT_PROFILE: Profile = {
   voiceEveryKm: 1,
   healthConnected: false,
   saveToHealth: true,
+  privacyZone: null,
+  privacyTrimM: 200,
+  defaultVisibility: 'followers',
+  username: null,
+  city: null,
 };
 export function getProfile(): Profile {
   return { ...DEFAULT_PROFILE, ...kvGet<Partial<Profile>>('profile', {}) };
@@ -125,7 +132,12 @@ export function effectiveMaxHr(p: Profile): number {
 }
 
 // ---------- atividades ----------
-export type NewActivity = Omit<Activity, 'id' | 'health_uuid' | 'source'> & { health_uuid?: string | null; source?: string | null };
+export type NewActivity = Omit<Activity, 'id' | 'health_uuid' | 'source' | 'cloud_id' | 'visibility'> & {
+  health_uuid?: string | null;
+  source?: string | null;
+  cloud_id?: string | null;
+  visibility?: Activity['visibility'];
+};
 
 export function insertActivity(a: NewActivity, track: TrackPoint[] | null): number {
   let id = 0;
@@ -162,6 +174,13 @@ export function insertActivity(a: NewActivity, track: TrackPoint[] | null): numb
   });
   emitDataChange();
   return id;
+}
+
+/** Grava/substitui a rota de uma atividade (ex.: rota do relógio importada depois). */
+export function setTrack(id: number, track: TrackPoint[]) {
+  const a = getActivity(id);
+  db.runSync('INSERT OR REPLACE INTO tracks (activity_id, data) VALUES (?, ?)', id, JSON.stringify(track));
+  if (a) storeEfforts(id, a.type, track);
 }
 
 export function updateActivity(id: number, patch: Partial<NewActivity>) {
@@ -244,6 +263,13 @@ export function overlappingActivity(start: number, end: number): Activity | null
     start,
     start,
   );
+}
+
+export function activitiesToSync(): Activity[] {
+  return db.getAllSync<Activity>('SELECT * FROM activities WHERE cloud_id IS NULL ORDER BY start_ts DESC LIMIT 50');
+}
+export function activityByCloudId(cloudId: string): Activity | null {
+  return db.getFirstSync<Activity>('SELECT * FROM activities WHERE cloud_id = ?', cloudId) ?? null;
 }
 
 export function getActivity(id: number): Activity | null {

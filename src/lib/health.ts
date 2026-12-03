@@ -8,13 +8,16 @@ import {
   activityByHealthUuid,
   getProfile,
   insertActivity,
+  kvGet,
+  kvSet,
   overlappingActivity,
   saveHeartRate,
   saveProfile,
+  setTrack,
   updateActivity,
 } from './db';
-import { estimateCalories } from './geo';
-import type { Activity, ActivityType } from './types';
+import { cumulative, elevationGain, estimateCalories, maxSpeed, previewCoords } from './geo';
+import type { Activity, ActivityType, TrackPoint } from './types';
 
 const ok = Platform.OS === 'ios';
 
@@ -26,8 +29,11 @@ const READ = [
   'HKQuantityTypeIdentifierBodyMass',
   'HKQuantityTypeIdentifierHeight',
   'HKQuantityTypeIdentifierDistanceWalkingRunning',
+  'HKQuantityTypeIdentifierDistanceCycling',
   'HKWorkoutTypeIdentifier',
+  'HKWorkoutRouteTypeIdentifier', // rota GPS dos treinos (Apple Watch, Garmin, Amazfit, Polar...)
 ] as const;
+const AUTH_VERSION = 2; // aumente quando incluir tipos novos em READ/SHARE
 
 const SHARE = [
   'HKWorkoutTypeIdentifier',
@@ -53,6 +59,7 @@ export async function connectHealth(): Promise<boolean> {
     if (!(await HK.isHealthDataAvailable())) return false;
     await HK.requestAuthorization({ toRead: READ, toShare: SHARE });
     authorized = true;
+    kvSet('healthAuthVersion', AUTH_VERSION);
     saveProfile({ healthConnected: true });
     return true;
   } catch {
@@ -62,7 +69,8 @@ export async function connectHealth(): Promise<boolean> {
 
 async function ensure(): Promise<boolean> {
   if (!ok || !getProfile().healthConnected) return false;
-  if (authorized) return true;
+  // tipos novos (ex.: rota GPS) precisam de um novo pedido de permissão, uma vez
+  if (authorized && kvGet('healthAuthVersion', 1) >= AUTH_VERSION) return true;
   return connectHealth();
 }
 
@@ -179,83 +187,164 @@ type WorkoutJson = {
   startDate: string | Date;
   endDate: string | Date;
   workoutActivityType: number;
-  duration?: { quantity: number } | number;
+  duration?: { quantity: number; unit?: string } | number;
   totalDistance?: { quantity: number; unit: string };
   totalEnergyBurned?: { quantity: number; unit: string };
+  metadata?: Record<string, unknown>;
   sourceRevision?: { source?: { name?: string; bundleIdentifier?: string } };
 };
 
-/**
- * Importa treinos que o relógio gravou no app Saúde (não os feitos pelo próprio FLOWRITMO).
- * Se já existe uma atividade no mesmo horário (gravada no app e no relógio), só completa FC e calorias.
- * Retorna quantos treinos novos foram importados.
- */
-export async function importWatchWorkouts(days = 30): Promise<number> {
-  if (!(await ensure())) return 0;
-  let added = 0;
+const toMeters = (q?: { quantity: number; unit: string }) =>
+  !q ? 0 : q.unit === 'km' ? q.quantity * 1000 : q.unit === 'mi' ? q.quantity * 1609.34 : q.unit === 'ft' ? q.quantity * 0.3048 : q.quantity;
+const toSeconds = (d: WorkoutJson['duration'], fallback: number) =>
+  typeof d === 'number' ? d : !d ? fallback : d.unit === 'min' ? d.quantity * 60 : d.unit === 'hr' || d.unit === 'h' ? d.quantity * 3600 : d.quantity;
+
+/** Nome bonito para tipos que não são corrida/caminhada/pedal/trilha. */
+function workoutName(t: number): string | null {
+  const names: [number | undefined, string][] = [
+    [A.swimming, 'Natação'],
+    [A.functionalStrengthTraining, 'Treino funcional'],
+    [A.traditionalStrengthTraining, 'Musculação'],
+    [A.highIntensityIntervalTraining, 'HIIT'],
+    [A.crossTraining, 'Cross training'],
+    [A.yoga, 'Yoga'],
+    [A.elliptical, 'Elíptico'],
+    [A.rowing, 'Remo'],
+    [A.soccer, 'Futebol'],
+    [A.tennis, 'Tênis'],
+    [A.dance, 'Dança'],
+    [A.coreTraining, 'Core'],
+    [A.mixedCardio, 'Cardio'],
+    [A.stairClimbing, 'Escada'],
+  ];
+  return names.find(([k]) => k === t)?.[1] ?? null;
+}
+
+export type ImportReport = { found: number; added: number; withRoute: number; updated: number; errors: number; sources: Record<string, number> };
+
+/** Rota GPS gravada pelo relógio (Apple Watch, Garmin Connect, Zepp, Polar Flow, COROS...). */
+async function routeOf(w: { getWorkoutRoutes?: () => Promise<readonly { locations: readonly { date: Date | string; latitude: number; longitude: number; altitude: number; speed: number; horizontalAccuracy: number }[] }[]> }): Promise<TrackPoint[]> {
   try {
-    const since = Date.now() - days * 86400000;
-    const workouts = await HK.queryWorkoutSamples({
+    const routes = (await w.getWorkoutRoutes?.()) ?? [];
+    const pts: TrackPoint[] = [];
+    routes.forEach((r, seg) =>
+      r.locations.forEach((l) => {
+        if (l.horizontalAccuracy > 50) return; // ponto ruim
+        pts.push([new Date(l.date).getTime(), l.latitude, l.longitude, l.altitude ?? null, l.speed >= 0 ? l.speed : null, seg]);
+      }),
+    );
+    return pts.sort((a, b) => a[0] - b[0]);
+  } catch {
+    return [];
+  }
+}
+
+let importing: Promise<ImportReport> | null = null;
+
+/**
+ * Importa os treinos que QUALQUER relógio/app gravou no app Saúde (Apple Watch, Garmin, Amazfit/Zepp,
+ * Huawei, Polar, COROS, Suunto, Haylou Fun...), com rota GPS quando o relógio grava rota.
+ * Não importa o que o próprio FLOWRITMO gravou. Se já existe treino no mesmo horário, só completa FC/calorias/rota.
+ */
+export function importWatchWorkouts(days = 30): Promise<ImportReport> {
+  importing ??= doImport(days).finally(() => {
+    importing = null;
+  });
+  return importing;
+}
+
+async function doImport(days: number): Promise<ImportReport> {
+  const rep: ImportReport = { found: 0, added: 0, withRoute: 0, updated: 0, errors: 0, sources: {} };
+  if (!(await ensure())) return rep;
+  let workouts: Awaited<ReturnType<typeof HK.queryWorkoutSamples>> = [];
+  try {
+    workouts = await HK.queryWorkoutSamples({
       limit: 0,
       ascending: false,
-      filter: { date: { startDate: new Date(since), endDate: new Date() } },
+      filter: { date: { startDate: new Date(Date.now() - days * 86400000), endDate: new Date() } },
     });
-    for (const w of workouts) {
+  } catch {
+    rep.errors++;
+    return rep;
+  }
+  for (const w of workouts) {
+    try {
       const json = w.toJSON() as unknown as WorkoutJson;
       const bundle = json.sourceRevision?.source?.bundleIdentifier ?? '';
       if (bundle.startsWith('com.flowritmo')) continue; // treino que nós mesmos gravamos
-      if (activityByHealthUuid(json.uuid)) continue;
+      rep.found++;
+      const sourceName = json.sourceRevision?.source?.name ?? 'Saúde';
+      rep.sources[sourceName] = (rep.sources[sourceName] ?? 0) + 1;
+
       const start = new Date(json.startDate).getTime();
       const end = new Date(json.endDate).getTime();
-      const type = mapWorkoutType(json.workoutActivityType);
-      const durS = typeof json.duration === 'number' ? json.duration : (json.duration?.quantity ?? (end - start) / 1000);
-      const distM = json.totalDistance
-        ? json.totalDistance.unit === 'km'
-          ? json.totalDistance.quantity * 1000
-          : json.totalDistance.quantity
-        : 0;
+      let type = mapWorkoutType(json.workoutActivityType);
+      if (type === 'run' && json.metadata?.HKIndoorWorkout) type = 'treadmill';
+      const gpsType = type === 'run' || type === 'walk' || type === 'ride' || type === 'hike';
+
+      const already = activityByHealthUuid(json.uuid);
+      if (already) {
+        // treino já importado antes, mas sem rota: tenta buscar a rota agora
+        if (gpsType && !already.preview) {
+          const track = await routeOf(w);
+          if (track.length > 1) {
+            setTrack(already.id, track);
+            updateActivity(already.id, { preview: JSON.stringify(previewCoords(track)), elev_gain: elevationGain(track), max_speed: maxSpeed(track, type) });
+            rep.withRoute++;
+            rep.updated++;
+          }
+        }
+        continue;
+      }
+
+      const durS = toSeconds(json.duration, (end - start) / 1000);
       const kcal = json.totalEnergyBurned?.quantity ?? (await fetchActiveEnergy(start, end));
       const hr = await fetchHeartRate(start, end);
+      const track = gpsType ? await routeOf(w) : [];
+      const distM = toMeters(json.totalDistance) || (track.length > 1 ? cumulative(track, type).dist.at(-1) ?? 0 : 0);
 
       const existing = overlappingActivity(start, end);
       if (existing) {
         updateActivity(existing.id, { health_uuid: json.uuid, ...(kcal ? { calories: Math.round(kcal) } : {}) });
         if (hr.length && !existing.avg_hr) saveHeartRate(existing.id, hr);
+        rep.updated++;
         continue;
       }
-      const sourceName = json.sourceRevision?.source?.name;
+      const special = type === 'workout' ? workoutName(json.workoutActivityType) : null;
       const id = insertActivity(
         {
           type,
-          title: TITLES[type],
-          description: sourceName ? `Importado de ${sourceName}` : '',
+          title: special ? `${special} do relógio` : TITLES[type],
+          description: `Importado de ${sourceName}`,
           start_ts: start,
           end_ts: end,
           distance: distM,
           moving_time: durS,
           elapsed_time: (end - start) / 1000,
-          elev_gain: 0,
-          max_speed: 0,
+          elev_gain: track.length > 1 ? elevationGain(track) : 0,
+          max_speed: track.length > 1 ? maxSpeed(track, type) : 0,
           calories: kcal ? Math.round(kcal) : estimateCalories(type, distM, durS, getProfile().weight),
           gear_id: null,
           effort: null,
           photo_uri: null,
           avg_hr: null,
           max_hr: null,
-          manual: 1,
-          preview: null,
+          manual: track.length > 1 ? 0 : 1,
+          preview: track.length > 1 ? JSON.stringify(previewCoords(track)) : null,
           health_uuid: json.uuid,
-          source: sourceName ?? 'Saúde',
+          source: sourceName,
         },
-        null,
+        track.length > 1 ? track : null,
       );
       if (hr.length) saveHeartRate(id, hr);
-      added++;
+      rep.added++;
+      if (track.length > 1) rep.withRoute++;
+    } catch {
+      rep.errors++; // um treino com problema não impede os outros
     }
-  } catch {
-    // sem permissão ou sem dados
   }
-  return added;
+  if (rep.added || rep.updated) kvSet('lastWatchImport', Date.now());
+  return rep;
 }
 
 /** Depois de salvar uma atividade: busca FC e calorias do relógio no mesmo horário. Retorna nº de amostras de FC. */

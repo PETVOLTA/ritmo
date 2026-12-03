@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, Text, View } from 'react-native';
-import MapView, { Polyline } from 'react-native-maps';
+import MapView, { Marker, Polyline } from 'react-native-maps';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -95,6 +95,23 @@ export default function Record() {
           <Text style={{ color: C.muted, textAlign: 'center', fontWeight: '600' }}>Modo cronômetro — sem GPS</Text>
         )}
 
+        {gpsType ? (
+          <View style={{ height: 210, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: C.graphite }}>
+            <MapView
+              style={{ flex: 1 }}
+              userInterfaceStyle="dark"
+              mapType="mutedStandard"
+              showsUserLocation
+              followsUserLocation
+              showsCompass={false}
+              showsPointsOfInterests={false}
+              pitchEnabled={false}
+              scrollEnabled={false}
+              zoomEnabled={false}
+            />
+          </View>
+        ) : null}
+
         <Pressable
           onPress={onStart}
           style={({ pressed }) => ({
@@ -139,6 +156,7 @@ function LiveView({ onFinish, gpsType }: { onFinish: () => void; gpsType: boolea
   const paceType = isPaceType(r.type);
   const avgPace = r.distance > 20 ? t / (r.distance / 1000) : null;
   const paused = r.status === 'paused';
+  const [bigMap, setBigMap] = useState(false);
 
   // a linha do mapa é atualizada a cada 5 pontos para economizar bateria
   const step = Math.floor(r.pointsCount / 5);
@@ -151,17 +169,30 @@ function LiveView({ onFinish, gpsType }: { onFinish: () => void; gpsType: boolea
   return (
     <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}>
       {gpsType ? (
-        <View style={{ height: 230 }}>
+        <View style={{ height: bigMap ? '62%' : 230 }}>
           <MapView
             style={{ flex: 1 }}
             userInterfaceStyle="dark"
+            mapType="mutedStandard"
             showsUserLocation
             followsUserLocation
             showsCompass={false}
             showsPointsOfInterests={false}
             pitchEnabled={false}>
-            {coords.length > 1 ? <Polyline coordinates={coords} strokeColor={C.neon} strokeWidth={5} /> : null}
+            {coords.length > 1 ? <Polyline coordinates={coords} strokeColor="rgba(0,0,0,0.75)" strokeWidth={9} lineJoin="round" lineCap="round" /> : null}
+            {coords.length > 1 ? <Polyline coordinates={coords} strokeColor={C.neon} strokeWidth={5} lineJoin="round" lineCap="round" /> : null}
+            {coords.length ? (
+              <Marker coordinate={coords[0]} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
+                <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: C.neon, borderWidth: 3, borderColor: C.white }} />
+              </Marker>
+            ) : null}
           </MapView>
+          <Pressable
+            onPress={() => setBigMap(!bigMap)}
+            hitSlop={8}
+            style={{ position: 'absolute', right: 12, bottom: 12, backgroundColor: 'rgba(8,8,8,0.85)', borderRadius: 99, padding: 10, borderWidth: 1, borderColor: C.graphite }}>
+            <Icon name={bigMap ? 'arrow.down.right.and.arrow.up.left' : 'arrow.up.left.and.arrow.down.right'} size={18} color={C.neon} />
+          </Pressable>
           {r.foregroundOnly ? (
             <View style={{ position: 'absolute', top: 8, left: 8, right: 8, backgroundColor: C.warn, borderRadius: 8, padding: 8 }}>
               <Text style={{ color: C.bg, fontWeight: '800', textAlign: 'center' }}>{'Mantenha o app aberto (sem permissão "Sempre")'}</Text>

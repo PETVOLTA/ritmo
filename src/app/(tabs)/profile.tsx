@@ -13,6 +13,7 @@ import { fmtKm } from '@/lib/geo';
 import { Wordmark } from '@/components/Brand';
 import { currentEmail, deleteAccount, pushProfile, signOut, useAuth } from '@/lib/auth';
 import { connectHealth, fetchFitness, importWatchWorkouts } from '@/lib/health';
+import { ensureAthlete } from '@/lib/social';
 import { C, F, S } from '@/lib/theme';
 import { useData } from '@/lib/useData';
 
@@ -47,16 +48,30 @@ export default function Profile() {
       maxHr: Number(draft.maxHr) || null,
     });
     void pushProfile().catch(() => {});
+    void ensureAthlete().catch(() => {});
     setEdit(false);
   };
 
   const onImport = async () => {
     setImporting(true);
-    const n = await importWatchWorkouts(90);
+    const r = await importWatchWorkouts(3650); // todo o histórico do app Saúde
     setImporting(false);
+    const fontes = Object.entries(r.sources)
+      .sort((a, b) => b[1] - a[1])
+      .map(([n, c]) => `• ${n}: ${c}`)
+      .join('\n');
+    if (!r.found) {
+      Alert.alert(
+        'Nenhum treino no app Saúde',
+        'O app Saúde não tem treinos de nenhum relógio. Alguns apps (como o Haylou Fun) só enviam passos, sono e batimentos, sem os treinos.\n\n' +
+          'Confira no app do relógio: Perfil > Apple Saúde > deixe "Treinos/Exercícios" ligado. E no iPhone: Ajustes > Saúde > Acesso a Dados > FLOWRITMO > Ativar Tudo.',
+      );
+      return;
+    }
     Alert.alert(
-      n ? `${n} treino${n === 1 ? '' : 's'} importado${n === 1 ? '' : 's'}` : 'Nada novo',
-      n ? 'Os treinos do relógio já aparecem no Início.' : 'Nenhum treino novo do relógio nos últimos 90 dias. Sincronize o Haylou Fun e tente de novo.',
+      r.added ? `${r.added} treino${r.added === 1 ? '' : 's'} importado${r.added === 1 ? '' : 's'}` : 'Tudo em dia',
+      `Encontrei ${r.found} treino${r.found === 1 ? '' : 's'} no app Saúde:\n${fontes}\n\n` +
+        `${r.withRoute ? `${r.withRoute} com rota GPS. ` : ''}${r.updated ? `${r.updated} já existiam e foram completados. ` : ''}${r.errors ? `${r.errors} não puderam ser lidos.` : ''}`,
     );
   };
 
@@ -156,7 +171,7 @@ export default function Profile() {
       <ListItem
         icon="heart.fill"
         title={p.healthConnected ? 'App Saúde conectado' : 'Conectar app Saúde'}
-        subtitle="Batimentos, calorias e treinos do relógio (Haylou → Haylou Fun → Saúde)"
+        subtitle="Treinos, rotas, batimentos e calorias de qualquer relógio: Apple Watch, Garmin, Amazfit, Huawei, Polar, Haylou… (via app Saúde)"
         right={p.healthConnected ? <Icon name="checkmark.circle.fill" size={22} color={C.neon} /> : undefined}
         onPress={async () => {
           const ok = await connectHealth();
@@ -190,7 +205,7 @@ export default function Profile() {
             <Text style={[F.body, { color: C.white, fontWeight: '700', flex: 1 }]}>Salvar meus treinos no app Saúde</Text>
             <Switch value={p.saveToHealth} onValueChange={(saveToHealth) => saveProfile({ saveToHealth })} trackColor={{ true: C.neon, false: C.graphite }} />
           </Row>
-          <Button title={importing ? 'Importando…' : 'Importar treinos do relógio'} icon="applewatch" variant="secondary" onPress={onImport} disabled={importing} />
+          <Button title={importing ? 'Importando…' : 'Importar todo o histórico dos relógios'} icon="applewatch" variant="secondary" onPress={onImport} disabled={importing} />
         </Card>
       ) : null}
 
@@ -207,6 +222,11 @@ export default function Profile() {
             ))}
           </Row>
         ) : null}
+      </Card>
+
+      <Label>Matilha</Label>
+      <Card style={{ padding: 0, overflow: 'hidden' }}>
+        <ListItem icon="lock.shield.fill" title="Privacidade e zona de casa" subtitle="Esconder a rota perto de casa, quem vê seus treinos, @usuário" onPress={() => router.push('/privacidade')} />
       </Card>
 
       <Label>Meus dados</Label>

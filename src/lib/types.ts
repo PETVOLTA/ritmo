@@ -41,7 +41,16 @@ export type Activity = {
   preview: string | null; // JSON [[lat,lon],...] simplificado para miniaturas
   health_uuid: string | null; // treino importado do app Saúde (ex.: relógio Haylou)
   source: string | null; // 'gps' | 'manual' | nome do app de origem
+  cloud_id: string | null; // id na Matilha (Supabase), se já foi enviado
+  visibility: Visibility | null; // quem vê na Matilha (null = padrão do perfil)
 };
+
+export type Visibility = 'public' | 'followers' | 'private';
+export const VISIBILITY: { key: Visibility; label: string; hint: string; icon: string }[] = [
+  { key: 'public', label: 'Todos', hint: 'Qualquer atleta do FLOWRITMO', icon: 'globe' },
+  { key: 'followers', label: 'Matilha', hint: 'Só quem segue você', icon: 'person.2.fill' },
+  { key: 'private', label: 'Só eu', hint: 'Ninguém mais vê', icon: 'lock.fill' },
+];
 
 export type Gear = {
   id: number;
@@ -68,4 +77,11 @@ export type Profile = {
   voiceEveryKm: number;
   healthConnected: boolean;
   saveToHealth: boolean;
+  /** Zona de privacidade: some com a rota perto de casa para os outros. */
+  privacyZone: { lat: number; lon: number; radius: number } | null;
+  /** Esconde também os primeiros/últimos metros de toda rota. */
+  privacyTrimM: number;
+  defaultVisibility: Visibility;
+  username: string | null;
+  city: string | null;
 };

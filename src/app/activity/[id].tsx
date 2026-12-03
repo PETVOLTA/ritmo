@@ -1,10 +1,10 @@
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActionSheetIOS, ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
-import MapView, { Marker, Polyline } from 'react-native-maps';
 
 import { AreaChart, GradePaceChart, KmPaceBars, SplitBars, ZoneBars } from '@/components/charts';
+import { RouteMap } from '@/components/RouteMap';
 import { Button, Card, Icon, Label, Row, Stat } from '@/components/ui';
 import {
   activityEfforts,
@@ -35,6 +35,9 @@ import {
   thresholdPace,
 } from '@/lib/geo';
 import { connectHealth, syncActivityHeartRate } from '@/lib/health';
+import { deleteCloudActivity, segmentMatchesFor, syncActivity, useAsync } from '@/lib/social';
+import { sprint100 } from '@/lib/social-geo';
+import { VISIBILITY, type Visibility } from '@/lib/types';
 import { C, F, R, S } from '@/lib/theme';
 import { isPaceType, typeIcon, typeLabel } from '@/lib/types';
 import { fmtDate, useData } from '@/lib/useData';
@@ -48,18 +51,16 @@ export default function ActivityDetail() {
   const efforts = useData(() => activityEfforts(id), [id]);
   const gear = useData(listGear).find((g) => g.id === a?.gear_id);
   const profile = useData(getProfile);
-  const mapRef = useRef<MapView>(null);
-  const [satellite, setSatellite] = useState(false);
   const [loadingHr, setLoadingHr] = useState(false);
 
-  const coords = useMemo(() => track.map((p) => ({ latitude: p[1], longitude: p[2] })), [track]);
-  const segs = useMemo(() => {
-    const m = new Map<number, { latitude: number; longitude: number }[]>();
+  const sprint = useMemo(() => (a ? sprint100(track, a.type) : null), [track, a]);
+  const segLatLon = useMemo(() => {
+    const m = new Map<number, [number, number][]>();
     track.forEach((p) => {
       if (!m.has(p[5])) m.set(p[5], []);
-      m.get(p[5])!.push({ latitude: p[1], longitude: p[2] });
+      m.get(p[5])!.push([p[1], p[2]]);
     });
-    return [...m.values()];
+    return [...m.values()].filter((x) => x.length > 1);
   }, [track]);
   const sp = useMemo(() => (a ? splits(track, a.type) : []), [track, a]);
   const series = useMemo(() => (a ? chartSeries(track, a.type) : { pace: [], speed: [], elev: [] }), [track, a]);
@@ -123,6 +124,7 @@ export default function ActivityDetail() {
               text: 'Excluir',
               style: 'destructive',
               onPress: () => {
+                void deleteCloudActivity(a.cloud_id).catch(() => null);
                 deleteActivity(a.id);
                 router.back();
               },
@@ -148,30 +150,7 @@ export default function ActivityDetail() {
         }}
       />
       <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 60, gap: S.md }}>
-        {coords.length > 1 ? (
-          <View style={{ height: 320 }}>
-            <MapView
-              ref={mapRef}
-              style={{ flex: 1 }}
-              userInterfaceStyle="dark"
-              mapType={satellite ? 'hybrid' : 'standard'}
-              showsPointsOfInterests={false}
-              onMapReady={() =>
-                mapRef.current?.fitToCoordinates(coords, { edgePadding: { top: 40, right: 40, bottom: 40, left: 40 }, animated: false })
-              }>
-              {segs.map((s, i) => (
-                <Polyline key={i} coordinates={s} strokeColor={C.neon} strokeWidth={5} />
-              ))}
-              <Marker coordinate={coords[0]} pinColor="green" title="Início" />
-              <Marker coordinate={coords[coords.length - 1]} pinColor="red" title="Fim" />
-            </MapView>
-            <Pressable
-              onPress={() => setSatellite(!satellite)}
-              style={{ position: 'absolute', right: 12, bottom: 12, backgroundColor: C.bg, borderRadius: 99, padding: 10 }}>
-              <Icon name={satellite ? 'map' : 'globe.americas.fill'} size={20} color={C.neon} />
-            </Pressable>
-          </View>
-        ) : null}
+        {segLatLon.length ? <RouteMap segments={segLatLon} height={360} fullscreen={`/mapa/${a.id}`} /> : null}
 
         <View style={{ paddingHorizontal: S.md, gap: S.md }}>
           <View style={{ gap: 4 }}>
@@ -184,6 +163,8 @@ export default function ActivityDetail() {
             <Text style={[F.title, { color: C.white, fontSize: 26 }]}>{a.title}</Text>
             {a.description ? <Text style={[F.body, { color: C.white, opacity: 0.85 }]}>{a.description}</Text> : null}
           </View>
+
+          <MatilhaCard localId={a.id} cloudId={a.cloud_id} visibility={a.visibility} hasTrack={track.length > 1} sprint={sprint} />
 
           <Card style={{ gap: S.lg }}>
             <Row style={{ justifyContent: 'space-between' }}>
@@ -386,5 +367,63 @@ export default function ActivityDetail() {
         </View>
       </ScrollView>
     </>
+  );
+}
+
+function MatilhaCard({ localId, cloudId, visibility, hasTrack, sprint }: { localId: number; cloudId: string | null; visibility: Visibility | null; hasTrack: boolean; sprint: number | null }) {
+  const matches = useAsync(() => (hasTrack ? segmentMatchesFor(localId) : Promise.resolve([])), [localId, hasTrack]);
+  const [sending, setSending] = useState(false);
+  const vis = VISIBILITY.find((v) => v.key === (visibility ?? getProfile().defaultVisibility))!;
+  return (
+    <Card style={{ gap: S.md }}>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Label color={C.neon}>Matilha</Label>
+        <Row style={{ gap: 6 }}>
+          <Icon name={vis.icon} size={14} color={C.muted} />
+          <Text style={{ color: C.muted, fontWeight: '700' }}>{vis.label}</Text>
+        </Row>
+      </Row>
+      {cloudId ? (
+        <Button title="Uivos e comentários" icon="bubble.left.and.bubble.right.fill" variant="secondary" onPress={() => router.push(`/social/treino/${cloudId}`)} />
+      ) : (
+        <Button
+          title={sending ? 'Enviando…' : 'Publicar na Matilha'}
+          icon="paperplane.fill"
+          variant="secondary"
+          disabled={sending}
+          onPress={async () => {
+            setSending(true);
+            try {
+              await syncActivity(localId);
+              matches.reload();
+            } catch (e) {
+              Alert.alert('Sem conexão', (e as Error).message);
+            } finally {
+              setSending(false);
+            }
+          }}
+        />
+      )}
+      {sprint ? (
+        <Row style={{ gap: 6 }}>
+          <Icon name="bolt.fill" size={16} color={C.warn} />
+          <Text style={{ color: C.white, fontWeight: '700', flex: 1 }}>Caçada 100 m: ~{sprint.toFixed(1)} s (aproximado, trecho plano)</Text>
+        </Row>
+      ) : null}
+      {(matches.data ?? []).map((m) => (
+        <Pressable key={m.segment.id} onPress={() => router.push(`/social/territorio/${m.segment.id}`)}>
+          <Row style={{ gap: 8 }}>
+            <Icon name={m.result.valid ? 'crown.fill' : 'xmark.octagon.fill'} size={16} color={m.result.valid ? C.warn : C.danger} />
+            <Text style={{ color: C.white, fontWeight: '700', flex: 1 }} numberOfLines={1}>
+              {m.segment.name}
+            </Text>
+            <Text style={{ color: m.result.valid ? C.neon : C.muted, fontWeight: '700' }}>{m.result.valid ? fmtDuration(m.result.time) : m.result.reason}</Text>
+          </Row>
+        </Pressable>
+      ))}
+      {hasTrack ? (
+        <Button title="Criar trajeto do Território com este treino" icon="crown" variant="ghost" onPress={() => router.push(`/social/territorio/novo?from=${localId}`)} />
+      ) : null}
+    </Card>
   );
 }

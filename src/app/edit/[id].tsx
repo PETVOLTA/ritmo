@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { ActivityForm, type FormValue } from '@/components/ActivityForm';
 import { Button } from '@/components/ui';
 import { getActivity, getProfile, refreshEfforts, updateActivity } from '@/lib/db';
+import { syncActivity } from '@/lib/social';
 import { estimateCalories } from '@/lib/geo';
 import { C, S } from '@/lib/theme';
 import { ACTIVITY_TYPES } from '@/lib/types';
@@ -13,7 +14,7 @@ export default function Edit() {
   const id = Number(useLocalSearchParams<{ id: string }>().id);
   const a = getActivity(id);
   const [form, setForm] = useState<FormValue | null>(() =>
-    a ? { title: a.title, description: a.description, type: a.type, gear_id: a.gear_id, effort: a.effort, photo_uri: a.photo_uri } : null,
+    a ? { title: a.title, description: a.description, type: a.type, gear_id: a.gear_id, effort: a.effort, photo_uri: a.photo_uri, visibility: a.visibility } : null,
   );
   if (!a || !form) return null;
   const gps = !!a.preview;
@@ -26,6 +27,7 @@ export default function Edit() {
       calories: typeChanged ? estimateCalories(form.type, a.distance, a.moving_time, getProfile().weight) : a.calories,
     });
     if (typeChanged) refreshEfforts(id);
+    void syncActivity(id).catch(() => null);
     router.back();
   };
 

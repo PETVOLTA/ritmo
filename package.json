@@ -55,7 +55,7 @@
   "scripts": {
     "start": "expo start",
     "ios": "expo run:ios",
-    "test": "tsx tests/geo.test.ts",
+    "test": "tsx tests/geo.test.ts && tsx tests/social.test.ts",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint"
   },

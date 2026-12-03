@@ -10,8 +10,9 @@ import { useEffect } from 'react';
 import { Alert, AppState } from 'react-native';
 
 import { authErrorMessage, handleAuthLink, profileComplete, useAuth } from '@/lib/auth';
-import { getProfile } from '@/lib/db';
+import { getProfile, kvGet, kvSet } from '@/lib/db';
 import { importWatchWorkouts } from '@/lib/health';
+import { syncPending } from '@/lib/social';
 import { C } from '@/lib/theme';
 import { useData } from '@/lib/useData';
 
@@ -26,7 +27,15 @@ let lastImport = 0;
 function importFromWatch() {
   if (!getProfile().healthConnected || Date.now() - lastImport < 10 * 60_000) return;
   lastImport = Date.now();
-  void importWatchWorkouts(30);
+  // na primeira vez traz todo o histórico do app Saúde; depois só os últimos 30 dias
+  const full = !kvGet('watchFullImportDone', false);
+  void importWatchWorkouts(full ? 3650 : 30).then((r) => {
+    if (full && r.found >= 0) kvSet('watchFullImportDone', true);
+    if (r.added || r.updated) syncCloud();
+  });
+}
+function syncCloud() {
+  void syncPending().catch(() => null);
 }
 
 export default function RootLayout() {
@@ -37,11 +46,19 @@ export default function RootLayout() {
   const authed = !enabled || !!session;
   const needsOnboarding = authed && enabled && !recovering && !profileComplete(profile);
   const ready = fontsLoaded && loaded;
+  const uid = session?.user.id;
+  useEffect(() => {
+    if (uid) syncCloud();
+  }, [uid]);
 
   useEffect(() => {
     void restoreIfNeeded();
     importFromWatch();
-    const sub = AppState.addEventListener('change', (s) => s === 'active' && importFromWatch());
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s !== 'active') return;
+      importFromWatch();
+      syncCloud();
+    });
     // link do e-mail de "esqueci minha senha"
     const onUrl = async (url: string | null) => {
       if (!url) return;
@@ -98,6 +115,18 @@ export default function RootLayout() {
           <Stack.Screen name="gear" options={{ title: 'Equipamentos' }} />
           <Stack.Screen name="goals" options={{ title: 'Metas' }} />
           <Stack.Screen name="records" options={{ title: 'Recordes pessoais' }} />
+          <Stack.Screen name="mapa/[id]" options={{ title: 'Mapa', presentation: 'fullScreenModal' }} />
+          <Stack.Screen name="social/atletas" options={{ title: 'Atletas' }} />
+          <Stack.Screen name="social/atleta/[id]" options={{ title: '' }} />
+          <Stack.Screen name="social/treino/[id]" options={{ title: '' }} />
+          <Stack.Screen name="social/x1/index" options={{ title: 'X1' }} />
+          <Stack.Screen name="social/x1/novo" options={{ title: 'Novo X1', presentation: 'modal' }} />
+          <Stack.Screen name="social/x1/[id]" options={{ title: 'X1' }} />
+          <Stack.Screen name="social/territorio/index" options={{ title: 'Território' }} />
+          <Stack.Screen name="social/territorio/novo" options={{ title: 'Desenhar trajeto', presentation: 'fullScreenModal' }} />
+          <Stack.Screen name="social/territorio/[id]" options={{ title: '' }} />
+          <Stack.Screen name="social/cacada" options={{ title: 'Caçada 100 m' }} />
+          <Stack.Screen name="privacidade" options={{ title: 'Privacidade' }} />
         </Stack.Protected>
 
         <Stack.Protected guard={authed && recovering}>

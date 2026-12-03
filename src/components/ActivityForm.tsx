@@ -5,9 +5,9 @@ import { File, Paths } from 'expo-file-system';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Chip, Field, Icon, Label } from '@/components/ui';
-import { listGear } from '@/lib/db';
+import { getProfile, listGear } from '@/lib/db';
 import { C, R, S } from '@/lib/theme';
-import { ACTIVITY_TYPES, type ActivityType } from '@/lib/types';
+import { ACTIVITY_TYPES, type ActivityType, VISIBILITY, type Visibility } from '@/lib/types';
 import { useData } from '@/lib/useData';
 
 export type FormValue = {
@@ -17,6 +17,7 @@ export type FormValue = {
   gear_id: number | null;
   effort: number | null;
   photo_uri: string | null;
+  visibility?: Visibility | null;
 };
 
 const EFFORT = ['Leve', 'Leve', 'Moderado', 'Moderado', 'Moderado', 'Forte', 'Forte', 'Muito forte', 'Muito forte', 'Máximo'];
@@ -64,6 +65,21 @@ export function ActivityForm({
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm }}>
           {ACTIVITY_TYPES.filter((t) => types.includes(t.key)).map((t) => (
             <Chip key={t.key} label={t.label} icon={t.icon} active={value.type === t.key} onPress={() => set({ type: t.key })} />
+          ))}
+        </View>
+      </View>
+
+      <View style={{ gap: S.sm }}>
+        <Label>Quem vê na Matilha</Label>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm }}>
+          {VISIBILITY.map((v) => (
+            <Chip
+              key={v.key}
+              icon={v.icon}
+              label={v.label}
+              active={(value.visibility ?? getProfile().defaultVisibility) === v.key}
+              onPress={() => set({ visibility: v.key })}
+            />
           ))}
         </View>
       </View>

@@ -9,6 +9,7 @@ import { buildFromTrack } from '@/lib/compute';
 import { getActivity, insertActivity } from '@/lib/db';
 import { fmtDuration, fmtKm, fmtPace, fmtSpeed, paceFrom } from '@/lib/geo';
 import { saveToHealth, syncActivityHeartRate } from '@/lib/health';
+import { syncActivity } from '@/lib/social';
 import * as rec from '@/lib/recorder';
 import { C, S } from '@/lib/theme';
 import { ACTIVITY_TYPES, isPaceType } from '@/lib/types';
@@ -30,7 +31,7 @@ export default function Save() {
 
   const onSave = () => {
     const id = insertActivity(
-      { ...stats, title: form.title.trim() || autoTitle(form.type, r.startedAt), description: form.description, gear_id: form.gear_id, effort: form.effort, photo_uri: form.photo_uri },
+      { ...stats, title: form.title.trim() || autoTitle(form.type, r.startedAt), description: form.description, gear_id: form.gear_id, effort: form.effort, photo_uri: form.photo_uri, visibility: form.visibility ?? null, source: 'gps' },
       gps ? points : null,
     );
     rec.discard();
@@ -39,6 +40,7 @@ export default function Save() {
       await syncActivityHeartRate(id, r.startedAt, endTs);
       const saved = getActivity(id);
       if (saved) await saveToHealth(saved);
+      await syncActivity(id).catch(() => null); // Matilha: feed, Território, X1 e Caçada
     })();
     router.replace(`/activity/${id}`);
   };
