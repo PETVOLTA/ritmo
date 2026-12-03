@@ -3,7 +3,7 @@ import { api } from './asc.mjs';
 
 const APP_ID = '6842107724';
 const GROUP_ID = '79a8020f-e40c-4d97-af26-e606a63658be'; // "Equipe FLOWRITMO"
-const BUILD = process.env.GITHUB_RUN_NUMBER;
+const BUILD = process.env.BUILD_NUMBER || process.env.GITHUB_RUN_NUMBER;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let build = null;

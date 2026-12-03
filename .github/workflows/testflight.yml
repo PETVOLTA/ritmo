@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ['README.md', 'supabase/**', 'tests/**', '.github/workflows/build-ipa.yml']
+    paths-ignore: ['README.md', 'supabase/**', 'tests/**', 'scripts/release-to-testers.mjs', '.github/workflows/build-ipa.yml', '.github/workflows/release.yml']
 
 concurrency:
   group: testflight
