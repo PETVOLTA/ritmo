@@ -24,8 +24,11 @@ if (build?.attributes?.processingState !== 'VALID') {
   console.log('::warning::A Apple ainda está processando; libere o build no App Store Connect quando terminar.');
   process.exit(0);
 }
-const r = await api(`/v1/betaGroups/${GROUP_ID}/relationships/builds`, {
-  method: 'POST',
-  body: JSON.stringify({ data: [{ type: 'builds', id: build.id }] }),
-});
-console.log(r.status === 204 ? `Build ${BUILD} liberado para a Equipe FLOWRITMO ✅` : `::warning::Não consegui liberar (${r.status}): ${await r.text()}`);
+const body = (type, id) => JSON.stringify({ data: [{ type, id }] });
+let r = await api(`/v1/builds/${build.id}/relationships/betaGroups`, { method: 'POST', body: body('betaGroups', GROUP_ID) });
+if (r.status !== 204) {
+  const first = await r.text();
+  r = await api(`/v1/betaGroups/${GROUP_ID}/relationships/builds`, { method: 'POST', body: body('builds', build.id) });
+  if (r.status !== 204) console.log(`::warning::Não consegui liberar (${r.status}): ${first} / ${await r.text()}`);
+}
+if (r.status === 204) console.log(`Build ${BUILD} liberado para a Equipe FLOWRITMO ✅`);
