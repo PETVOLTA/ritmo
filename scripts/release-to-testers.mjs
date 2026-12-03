@@ -25,10 +25,36 @@ if (build?.attributes?.processingState !== 'VALID') {
   process.exit(0);
 }
 const body = (type, id) => JSON.stringify({ data: [{ type, id }] });
-let r = await api(`/v1/builds/${build.id}/relationships/betaGroups`, { method: 'POST', body: body('betaGroups', GROUP_ID) });
-if (r.status !== 204) {
-  const first = await r.text();
-  r = await api(`/v1/betaGroups/${GROUP_ID}/relationships/builds`, { method: 'POST', body: body('builds', build.id) });
-  if (r.status !== 204) console.log(`::warning::Não consegui liberar (${r.status}): ${first} / ${await r.text()}`);
+const ok = (r) => r.status === 204 || r.status === 201 || r.status === 200;
+
+// O grupo "Equipe FLOWRITMO" foi criado com "distribuição automática", e a Apple não deixa
+// pôr builds nele pela API. Então usamos um grupo interno sem automático, com os mesmos testadores.
+const NAME = 'FLOWRITMO Testes';
+const groups = await (await api(`/v1/apps/${APP_ID}/betaGroups?limit=50`)).json();
+let target = (groups.data ?? []).find((g) => g.attributes.name === NAME);
+if (!target) {
+  const r = await api('/v1/betaGroups', {
+    method: 'POST',
+    body: JSON.stringify({
+      data: {
+        type: 'betaGroups',
+        attributes: { name: NAME, isInternalGroup: true, hasAccessToAllBuilds: false },
+        relationships: { app: { data: { type: 'apps', id: APP_ID } } },
+      },
+    }),
+  });
+  const j = await r.json();
+  if (!ok(r)) {
+    console.log(`::warning::Não consegui criar o grupo de teste (${r.status}): ${JSON.stringify(j)}`);
+    process.exit(0);
+  }
+  target = j.data;
 }
-if (r.status === 204) console.log(`Build ${BUILD} liberado para a Equipe FLOWRITMO ✅`);
+// mesmos testadores do grupo principal
+const testers = await (await api(`/v1/betaGroups/${GROUP_ID}/betaTesters?limit=100`)).json();
+const ids = (testers.data ?? []).map((t) => ({ type: 'betaTesters', id: t.id }));
+if (ids.length) await api(`/v1/betaGroups/${target.id}/relationships/betaTesters`, { method: 'POST', body: JSON.stringify({ data: ids }) });
+
+const r = await api(`/v1/betaGroups/${target.id}/relationships/builds`, { method: 'POST', body: body('builds', build.id) });
+if (ok(r)) console.log(`Build ${BUILD} liberado para os testadores (${ids.length}) ✅`);
+else console.log(`::warning::Não consegui liberar (${r.status}): ${await r.text()}`);
