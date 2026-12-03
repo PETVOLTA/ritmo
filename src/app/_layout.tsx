@@ -11,8 +11,8 @@ import { Alert, AppState } from 'react-native';
 
 import { authErrorMessage, handleAuthLink, profileComplete, useAuth } from '@/lib/auth';
 import { getProfile, kvGet, kvSet } from '@/lib/db';
-import { importWatchWorkouts } from '@/lib/health';
-import { syncPending } from '@/lib/social';
+import { backfillRecentHeartRate, importWatchWorkouts } from '@/lib/health';
+import { syncActivity, syncPending } from '@/lib/social';
 import { C } from '@/lib/theme';
 import { useData } from '@/lib/useData';
 
@@ -23,8 +23,19 @@ const theme = {
   colors: { ...DarkTheme.colors, background: C.bg, card: C.bg, primary: C.neon, text: C.white, border: C.graphite },
 };
 
+let lastBackfill = 0;
+/** Completa sozinho os batimentos de treinos recentes (relógios como o Haylou mandam a FC para o Saúde depois). */
+function backfillHeartRate() {
+  if (!getProfile().healthConnected || Date.now() - lastBackfill < 30_000) return;
+  lastBackfill = Date.now();
+  void backfillRecentHeartRate().then((ids) => {
+    for (const id of ids) void syncActivity(id).catch(() => null);
+  });
+}
+
 let lastImport = 0;
 function importFromWatch() {
+  backfillHeartRate();
   if (!getProfile().healthConnected || Date.now() - lastImport < 10 * 60_000) return;
   lastImport = Date.now();
   // na primeira vez traz todo o histórico do app Saúde; depois só os últimos 30 dias

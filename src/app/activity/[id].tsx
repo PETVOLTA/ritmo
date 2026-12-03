@@ -94,7 +94,7 @@ export default function ActivityDetail() {
         if (!ok) {
           Alert.alert(
             'App Saúde indisponível',
-            'Não foi possível acessar o app Saúde. Confira em Ajustes > Saúde > Acesso a Dados > Ritmo se a leitura de batimentos está liberada.',
+            'Não foi possível acessar o app Saúde. Confira em Ajustes > Saúde > Acesso a Dados > FLOWRITMO se a leitura de batimentos está liberada.',
           );
           return;
         }
@@ -103,7 +103,7 @@ export default function ActivityDetail() {
       if (!n) {
         Alert.alert(
           'Nenhum batimento encontrado',
-          'Abra o app Haylou Fun, deixe o relógio sincronizar e tente de novo. Os dados precisam estar no app Saúde no horário deste treino.',
+          'Abra o app Haylou Fun e deixe o relógio sincronizar. Quando você voltar ao FLOWRITMO, os batimentos entram sozinhos neste treino.',
         );
       }
     } finally {

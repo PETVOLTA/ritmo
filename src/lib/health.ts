@@ -5,6 +5,7 @@ import * as HK from '@kingstinct/react-native-healthkit';
 import { Platform } from 'react-native';
 
 import {
+  activitiesBetween,
   activityByHealthUuid,
   getProfile,
   insertActivity,
@@ -354,6 +355,38 @@ export async function syncActivityHeartRate(id: number, startTs: number, endTs: 
   const kcal = await fetchActiveEnergy(startTs, endTs);
   if (kcal > 20) updateActivity(id, { calories: Math.round(kcal) });
   return s.length;
+}
+
+/**
+ * Relógios que não mandam o treino para o Saúde (ex.: Haylou) só mandam os batimentos — e às vezes
+ * minutos/horas depois, quando o app do relógio sincroniza. Aqui, toda vez que o FLOWRITMO volta a abrir,
+ * completamos sozinhos FC e calorias dos treinos recentes gravados no app que ainda estão sem batimentos.
+ * Devolve os ids que ganharam FC (para subir a atualização para a nuvem).
+ */
+let backfilling = false;
+export async function backfillRecentHeartRate(days = 3): Promise<number[]> {
+  if (backfilling || !(await ensure())) return [];
+  backfilling = true;
+  const done: number[] = [];
+  try {
+    const now = Date.now();
+    const recent = activitiesBetween(now - days * 86400000, now).filter((a) => !a.avg_hr && a.end_ts < now - 60_000);
+    for (const a of recent) {
+      try {
+        const hr = await fetchHeartRate(a.start_ts, a.end_ts);
+        if (hr.length < 2) continue;
+        saveHeartRate(a.id, hr);
+        const kcal = await fetchActiveEnergy(a.start_ts, a.end_ts);
+        if (kcal > 20) updateActivity(a.id, { calories: Math.round(kcal) });
+        done.push(a.id);
+      } catch {
+        // tenta de novo na próxima abertura
+      }
+    }
+  } finally {
+    backfilling = false;
+  }
+  return done;
 }
 
 /** Grava no app Saúde um treino feito no FLOWRITMO. */
