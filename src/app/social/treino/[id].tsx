@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, 
 
 import { KmPaceBars } from '@/components/charts';
 import { RouteMap } from '@/components/RouteMap';
+import { askBlock, askReport } from '@/components/moderation';
 import { Avatar, HowlButton } from '@/components/social';
 import { Card, Icon, Label, Row, Stat } from '@/components/ui';
 import { fmtDuration, fmtKm, fmtPace, fmtSpeed, paceFrom } from '@/lib/geo';
@@ -64,7 +65,20 @@ export default function TreinoMatilha() {
                   <Text style={{ color: C.neon, fontWeight: '800' }}>Análise completa</Text>
                 </Pressable>
               )
-            : undefined,
+            : () => (
+                <Pressable
+                  hitSlop={12}
+                  accessibilityLabel="Denunciar ou bloquear"
+                  onPress={() =>
+                    Alert.alert(a.athlete?.name ?? 'Atleta', undefined, [
+                      { text: 'Denunciar treino', onPress: () => askReport({ type: 'activity', id: a.id, userId: a.user_id }, () => router.back()) },
+                      { text: 'Bloquear atleta', style: 'destructive', onPress: () => askBlock(a.user_id, a.athlete?.name ?? 'este atleta', () => router.back()) },
+                      { text: 'Cancelar', style: 'cancel' },
+                    ])
+                  }>
+                  <Icon name="ellipsis.circle" size={22} color={C.white} />
+                </Pressable>
+              ),
         }}
       />
       <ScrollView contentContainerStyle={{ paddingBottom: 30, gap: S.md }} keyboardShouldPersistTaps="handled">
@@ -135,10 +149,15 @@ export default function TreinoMatilha() {
             <Pressable
               key={c.id}
               onLongPress={() =>
-                (c.user_id === me || mine) &&
-                Alert.alert('Apagar comentário?', undefined, [
-                  { text: 'Cancelar', style: 'cancel' },
-                  { text: 'Apagar', style: 'destructive', onPress: () => void deleteComment(c.id).then(comments.reload) },
+                Alert.alert('Comentário', undefined, [
+                  ...(c.user_id === me || mine ? [{ text: 'Apagar', style: 'destructive' as const, onPress: () => void deleteComment(c.id).then(comments.reload) }] : []),
+                  ...(c.user_id !== me
+                    ? [
+                        { text: 'Denunciar comentário', onPress: () => askReport({ type: 'comment', id: c.id, userId: c.user_id }, comments.reload) },
+                        { text: `Bloquear ${c.athlete?.name?.split(' ')[0] ?? 'atleta'}`, style: 'destructive' as const, onPress: () => askBlock(c.user_id, c.athlete?.name ?? 'este atleta', comments.reload) },
+                      ]
+                    : []),
+                  { text: 'Cancelar', style: 'cancel' as const },
                 ])
               }
               style={{ flexDirection: 'row', gap: S.sm }}>

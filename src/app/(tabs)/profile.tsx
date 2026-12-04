@@ -3,7 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { File, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Card, Chip, Field, Icon, Label, ListItem, Row } from '@/components/ui';
@@ -262,6 +262,11 @@ export default function Profile() {
             <Text style={{ color: C.muted }}>{currentEmail()}</Text>
             <Button title="Sair" icon="rectangle.portrait.and.arrow.right" variant="secondary" onPress={() => void signOut()} />
             <Button title="Excluir minha conta" variant="ghost" onPress={onDelete} />
+            <Row style={{ gap: S.lg, justifyContent: 'center' }}>
+              <Text onPress={() => Linking.openURL('https://easytime-henna.vercel.app/flowritmo/privacidade')} style={{ color: C.muted, fontSize: 13, padding: 4 }}>Privacidade</Text>
+              <Text onPress={() => Linking.openURL('https://easytime-henna.vercel.app/flowritmo/termos')} style={{ color: C.muted, fontSize: 13, padding: 4 }}>Termos de uso</Text>
+              <Text onPress={() => Linking.openURL('https://easytime-henna.vercel.app/flowritmo/suporte')} style={{ color: C.muted, fontSize: 13, padding: 4 }}>Suporte</Text>
+            </Row>
           </Card>
         </>
       ) : null}

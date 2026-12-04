@@ -5,13 +5,14 @@ import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { Avatar, FeedCard, FollowButton } from '@/components/social';
 import { Button, Card, Icon, Label, Row, Stat } from '@/components/ui';
 import { fmtDuration, fmtKm, fmtPace } from '@/lib/geo';
-import { alphaCount, athleteActivities, athletesByIds, followers, following, myId, useAsync } from '@/lib/social';
+import { askBlock, askReport } from '@/components/moderation';
+import { alphaCount, athleteActivities, athletesByIds, blockedIds, followers, following, myId, unblock, useAsync } from '@/lib/social';
 import { C, F, S } from '@/lib/theme';
 
 export default function Atleta() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const data = useAsync(async () => {
-    const [me, athletes, acts, fol, ing, myFollowing, alphas] = await Promise.all([
+    const [me, athletes, acts, fol, ing, myFollowing, alphas, blocked] = await Promise.all([
       myId(),
       athletesByIds([id]),
       athleteActivities(id, 40),
@@ -19,8 +20,10 @@ export default function Atleta() {
       following(id),
       following(),
       alphaCount(id),
+      blockedIds(),
     ]);
-    return { me, athlete: athletes.get(id) ?? null, acts, followers: fol.length, following: ing.length, iFollow: myFollowing.includes(id), alphas };
+    const isBlocked = blocked.includes(id);
+    return { me, athlete: athletes.get(id) ?? null, acts: isBlocked ? [] : acts, followers: fol.length, following: ing.length, iFollow: myFollowing.includes(id), alphas, isBlocked };
   }, [id]);
 
   if (data.loading && !data.data) return <ActivityIndicator color={C.neon} style={{ flex: 1, backgroundColor: C.bg }} />;
@@ -52,11 +55,22 @@ export default function Atleta() {
           </Text>
         </View>
       </Row>
-      {isMe ? null : (
-        <Row style={{ gap: S.sm }}>
-          <FollowButton id={id} initial={d.iFollow} onChange={() => data.reload()} />
-          <Button title="Desafiar no X1" icon="figure.run.square.stack.fill" variant="secondary" style={{ flex: 1 }} onPress={() => router.push(`/social/x1/novo?opponent=${id}`)} />
-        </Row>
+      {isMe ? null : d.isBlocked ? (
+        <Card style={{ gap: S.sm }}>
+          <Text style={{ color: C.white }}>Você bloqueou este atleta. Os treinos e comentários dele não aparecem para você.</Text>
+          <Button title="Desbloquear" variant="secondary" onPress={() => void unblock(id).then(data.reload)} />
+        </Card>
+      ) : (
+        <>
+          <Row style={{ gap: S.sm }}>
+            <FollowButton id={id} initial={d.iFollow} onChange={() => data.reload()} />
+            <Button title="Desafiar no X1" icon="figure.run.square.stack.fill" variant="secondary" style={{ flex: 1 }} onPress={() => router.push(`/social/x1/novo?opponent=${id}`)} />
+          </Row>
+          <Row style={{ gap: S.lg, justifyContent: 'center' }}>
+            <Text onPress={() => askReport({ type: 'athlete', id, userId: id })} style={{ color: C.muted, fontWeight: '700', padding: 6 }}>Denunciar</Text>
+            <Text onPress={() => askBlock(id, d.athlete?.name ?? 'este atleta', () => data.reload())} style={{ color: C.muted, fontWeight: '700', padding: 6 }}>Bloquear</Text>
+          </Row>
+        </>
       )}
 
       <Card style={{ gap: S.md }}>

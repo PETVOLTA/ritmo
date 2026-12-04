@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, ScrollView, Text } from 'react-native';
+import { Alert, KeyboardAvoidingView, Linking, ScrollView, Text } from 'react-native';
 
 import { Wordmark } from '@/components/Brand';
 import { Button, Field } from '@/components/ui';
@@ -43,6 +43,17 @@ export default function Cadastro() {
         <Field label="E-mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
         <Field label="Senha" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" textContentType="newPassword" />
         <Field label="Repita a senha" value={password2} onChangeText={setPassword2} secureTextEntry autoComplete="new-password" textContentType="newPassword" />
+        <Text style={{ color: C.muted, fontSize: 13, lineHeight: 19 }}>
+          Ao criar a conta você concorda com os{' '}
+          <Text style={{ color: C.neon, fontWeight: '700' }} onPress={() => Linking.openURL('https://easytime-henna.vercel.app/flowritmo/termos')}>
+            Termos de Uso
+          </Text>{' '}
+          e a{' '}
+          <Text style={{ color: C.neon, fontWeight: '700' }} onPress={() => Linking.openURL('https://easytime-henna.vercel.app/flowritmo/privacidade')}>
+            Política de Privacidade
+          </Text>
+          . Não toleramos conteúdo ofensivo ou abusivo: quem desrespeitar é removido.
+        </Text>
         <Button title={busy ? 'Criando…' : 'Criar conta'} onPress={onSubmit} disabled={busy} />
       </ScrollView>
     </KeyboardAvoidingView>

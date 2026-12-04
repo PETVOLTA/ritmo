@@ -207,15 +207,52 @@ async function decorate(acts: CloudActivity[]): Promise<FeedItem[]> {
   });
 }
 
+// ---------- denunciar e bloquear ----------
+export const REPORT_REASONS = ['Ofensivo ou abusivo', 'Spam ou propaganda', 'Conteúdo impróprio', 'Perfil falso', 'Outro'];
+
+/** Quem eu bloqueei. */
+export async function blockedIds(): Promise<string[]> {
+  const me = await myId();
+  if (!me) return [];
+  const { data } = await sb().from('fr_blocks').select('blocked').eq('blocker', me);
+  return (data ?? []).map((r: { blocked: string }) => r.blocked);
+}
+/** Conteúdos que eu já denunciei (somem para mim na hora). */
+async function reportedIds(): Promise<Set<string>> {
+  const me = await myId();
+  if (!me) return new Set();
+  const { data } = await sb().from('fr_reports').select('target_id').eq('reporter', me);
+  return new Set((data ?? []).map((r: { target_id: string }) => r.target_id));
+}
+export async function block(userId: string) {
+  const { error } = await sb().rpc('fr_block', { p_user: userId });
+  if (error) throw error;
+}
+export async function unblock(userId: string) {
+  const me = await myId();
+  await sb().from('fr_blocks').delete().eq('blocker', me).eq('blocked', userId);
+}
+export async function report(targetType: 'activity' | 'comment' | 'athlete', targetId: string, targetUser: string | null, reason: string) {
+  const { error } = await sb().from('fr_reports').insert({ target_type: targetType, target_id: targetId, target_user: targetUser, reason });
+  if (error) throw error;
+}
+async function hiddenFilter() {
+  const [blocked, reported] = await Promise.all([blockedIds(), reportedIds()]);
+  const b = new Set(blocked);
+  return (userId: string, id?: string) => !b.has(userId) && !(id && reported.has(id));
+}
+
 export async function feed(before?: number): Promise<FeedItem[]> {
   const me = await myId();
   if (!me) return [];
-  const ids = [me, ...(await following(me))];
+  const blocked = new Set(await blockedIds());
+  const ids = [me, ...(await following(me))].filter((x) => !blocked.has(x));
   let q = sb().from('fr_activities').select(ACT_COLS).in('user_id', ids).order('start_ts', { ascending: false }).limit(20);
   if (before) q = q.lt('start_ts', before);
   const { data, error } = await q;
   if (error) throw error;
-  return decorate((data ?? []) as CloudActivity[]);
+  const ok = await hiddenFilter();
+  return decorate(((data ?? []) as CloudActivity[]).filter((a) => ok(a.user_id, a.id)));
 }
 
 export async function athleteActivities(uid: string, limit = 30): Promise<FeedItem[]> {
@@ -246,8 +283,10 @@ export async function kudosOf(activityId: string): Promise<Athlete[]> {
   return [...map.values()];
 }
 export async function commentsOf(activityId: string): Promise<Comment[]> {
-  const { data, error } = await sb().from('fr_comments').select('id,activity_id,user_id,body,created_at').eq('activity_id', activityId).order('created_at');
+  const { data: raw, error } = await sb().from('fr_comments').select('id,activity_id,user_id,body,created_at').eq('activity_id', activityId).order('created_at');
   if (error) throw error;
+  const ok = await hiddenFilter();
+  const data = (raw ?? []).filter((c: { user_id: string; id: string }) => ok(c.user_id, c.id));
   const athletes = await athletesByIds((data ?? []).map((c: { user_id: string }) => c.user_id));
   return (data ?? []).map((c: Omit<Comment, 'athlete'>) => ({ ...c, athlete: athletes.get(c.user_id) ?? null }));
 }
