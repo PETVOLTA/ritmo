@@ -67,3 +67,12 @@ assert.equal(bestTimeFor(north(2000, 1000 / 300), 'run', 1000), 300);
 assert.equal(bestTimeFor(north(500, 3), 'run', 1000), null);
 
 console.log('social: todos os testes passaram ✅');
+
+// trajeto da nuvem: aceita lista simples, ignora pontos inválidos e nunca devolve formato que derrube o mapa
+import { cleanRoute } from '../src/lib/social-route';
+assert.deepEqual(cleanRoute([[-15.3, -49.1], [-15.31, -49.11]]), [[[-15.3, -49.1], [-15.31, -49.11]]]);
+assert.deepEqual(cleanRoute([[[-15.3, -49.1], [null, 2], [-15.31, -49.11]]]), [[[-15.3, -49.1], [-15.31, -49.11]]]);
+assert.equal(cleanRoute([1, 2, 3]), null);
+assert.equal(cleanRoute(null), null);
+assert.equal(cleanRoute('x'), null);
+console.log('rota limpa ok ✅');

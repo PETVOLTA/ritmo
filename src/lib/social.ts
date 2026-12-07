@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { activitiesBetween, activityByCloudId, activitiesToSync, getActivity, getProfile, getTrack, saveProfile, updateActivity } from './db';
 import { splits as computeSplits } from './geo';
+import { cleanRoute } from './social-route';
 import { bestTimeFor, matchSegment, privateRoute, sprint100 } from './social-geo';
 import type { LatLon } from './social-geo';
 import { supabase } from './supabase';
@@ -186,8 +187,9 @@ export async function deleteCloudActivity(cloudId: string | null) {
 }
 
 // ---------- feed ----------
-async function decorate(acts: CloudActivity[]): Promise<FeedItem[]> {
-  if (!acts.length) return [];
+async function decorate(rawActs: CloudActivity[]): Promise<FeedItem[]> {
+  if (!rawActs.length) return [];
+  const acts = rawActs.map((a) => ({ ...a, route: cleanRoute(a.route), splits: Array.isArray(a.splits) ? a.splits : null }));
   const ids = acts.map((a) => a.id);
   const me = await myId();
   const [athletes, kudos, comments] = await Promise.all([
