@@ -1,0 +1,176 @@
+// "Motor" do treino guiado: sabe em qual etapa você está, avisa por voz/vibração quando troca de etapa
+// e quando o pace sai do alvo, e calcula a barra de evolução. Guardado no banco para sobreviver se o app fechar.
+import * as Haptics from 'expo-haptics';
+import * as Speech from 'expo-speech';
+
+import { kvGet, kvSet } from './db';
+import { KIND_COLOR, distText, flatten, paceSpeech, paceText, stepSeconds, stepSpeech, type FlatStep, type Workout } from './workout-plan';
+
+type Guided = {
+  active: boolean;
+  name: string;
+  tolerance: number;
+  steps: FlatStep[];
+  index: number; // etapa atual; === steps.length quando terminou
+  stepStartDist: number;
+  stepStartT: number;
+  alert: 'ok' | 'fast' | 'slow' | null;
+  lastAlertT: number;
+};
+const NONE: Guided = { active: false, name: '', tolerance: 5, steps: [], index: 0, stepStartDist: 0, stepStartT: 0, alert: null, lastAlertT: -999 };
+
+let g: Guided = kvGet<Guided>('guided', NONE);
+const save = () => kvSet('guided', g);
+
+function say(text: string) {
+  Speech.stop();
+  Speech.speak(text, { language: 'pt-BR', rate: 1.02 });
+}
+function buzz(kind: 'step' | 'warn' | 'done') {
+  const type =
+    kind === 'warn' ? Haptics.NotificationFeedbackType.Warning : kind === 'done' ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Success;
+  void Haptics.notificationAsync(type).catch(() => null);
+}
+
+export function isGuided() {
+  return g.active;
+}
+export function guidedName() {
+  return g.active ? g.name : null;
+}
+
+export function beginGuided(w: Workout) {
+  const steps = flatten(w);
+  if (!steps.length) return;
+  g = { ...NONE, active: true, name: w.name, tolerance: w.tolerance || 5, steps };
+  save();
+  say(`Treino ${w.name}. ${stepSpeech(steps[0])}`);
+}
+
+export function endGuided() {
+  g = { ...NONE };
+  save();
+}
+
+function goTo(index: number, distance: number, t: number, spoken = true) {
+  g.index = index;
+  g.stepStartDist = distance;
+  g.stepStartT = t;
+  g.alert = null;
+  g.lastAlertT = t;
+  save();
+  if (!spoken) return;
+  if (index >= g.steps.length) {
+    buzz('done');
+    say('Treino concluído! Mandou bem. Pode finalizar quando quiser.');
+    return;
+  }
+  buzz('step');
+  const s = g.steps[index];
+  const next = g.steps[index + 1];
+  const tail = s.kind === 'rest' && next ? ` A seguir, ${next.label.toLowerCase()}.` : '';
+  say(stepSpeech(s) + tail);
+}
+
+export function skipStep(distance: number, t: number) {
+  if (!g.active || g.index >= g.steps.length) return;
+  goTo(g.index + 1, distance, t);
+}
+
+/** Chamado a cada atualização do GPS (e a cada segundo com a tela aberta). */
+export function tickGuided(distance: number, t: number, speed: number | null) {
+  if (!g.active || g.index >= g.steps.length) return;
+  const s = g.steps[g.index];
+  const doneDist = distance - g.stepStartDist;
+  const doneT = t - g.stepStartT;
+  if ((s.dist && doneDist >= s.dist) || (!s.dist && s.dur && doneT >= s.dur)) {
+    goTo(g.index + 1, distance, t);
+    return;
+  }
+  // alerta de pace: depois de 20 s e 50 m na etapa, no máximo a cada 25 s
+  if (!s.pace || !speed || speed <= 0.5 || doneT < 20 || doneDist < 50) return;
+  const pace = 1000 / speed;
+  const tol = g.tolerance;
+  const state = pace > s.pace + tol ? 'slow' : pace < s.pace - tol ? 'fast' : 'ok';
+  if (state === g.alert && state === 'ok') return;
+  if (state !== 'ok' && t - g.lastAlertT < 25) return;
+  if (state === 'ok' && g.alert !== null && g.alert !== 'ok') {
+    g.alert = 'ok';
+    save();
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => null);
+    say('No ritmo.');
+    return;
+  }
+  if (state === 'ok') {
+    g.alert = 'ok';
+    save();
+    return;
+  }
+  g.alert = state;
+  g.lastAlertT = t;
+  save();
+  buzz('warn');
+  const now = paceSpeech(Math.round(pace));
+  say(`${state === 'slow' ? 'Acelere' : 'Segura um pouco'}. Pace ${now}. Alvo ${paceSpeech(s.pace)}.`);
+}
+
+export type GuidedView = {
+  name: string;
+  finished: boolean;
+  label: string;
+  color: string;
+  remaining: string; // "180" / "2:30"
+  remainingUnit: string; // "m restantes" / "restantes"
+  stepProgress: number; // 0..1
+  target: number | null; // pace alvo s/km
+  range: string | null; // "3:45 a 3:55"
+  status: 'ok' | 'fast' | 'slow' | null;
+  next: string | null;
+  progress: number; // treino inteiro 0..1
+  segs: { flex: number; color: string; fill: number }[];
+  short: string; // "T3/7"
+};
+
+export function guidedView(distance: number, t: number): GuidedView | null {
+  if (!g.active) return null;
+  const weights = g.steps.map((s) => Math.max(1, stepSeconds(s)));
+  const total = weights.reduce((a, b) => a + b, 0);
+  const finished = g.index >= g.steps.length;
+  const s = finished ? null : g.steps[g.index];
+  let part = 0;
+  let remaining = '';
+  let unit = '';
+  if (s) {
+    const doneDist = distance - g.stepStartDist;
+    const doneT = t - g.stepStartT;
+    if (s.dist) {
+      part = Math.min(1, doneDist / s.dist);
+      const left = Math.max(0, s.dist - doneDist);
+      remaining = left >= 1000 ? distText(left).replace(' km', '') : String(Math.round(left));
+      unit = left >= 1000 ? 'km restantes' : 'm restantes';
+    } else if (s.dur) {
+      part = Math.min(1, doneT / s.dur);
+      const left = Math.max(0, s.dur - doneT);
+      remaining = `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`;
+      unit = 'restantes';
+    }
+  }
+  const doneW = weights.slice(0, g.index).reduce((a, b) => a + b, 0) + (s ? weights[g.index] * part : 0);
+  const next = finished ? null : g.steps[g.index + 1];
+  return {
+    name: g.name,
+    finished,
+    label: s ? s.label.toUpperCase() : 'TREINO CONCLUÍDO',
+    color: s ? KIND_COLOR[s.kind] : '#00F52A',
+    remaining: s ? remaining : '✓',
+    remainingUnit: s ? unit : '',
+    stepProgress: part,
+    target: s?.pace ?? null,
+    range: s?.pace ? `${paceText(s.pace - g.tolerance)} a ${paceText(s.pace + g.tolerance)}` : null,
+    status: s?.pace ? g.alert : null,
+    next: next ? `${next.label} · ${next.dist ? distText(next.dist) : `${Math.round((next.dur ?? 0) / 60)} min`}${next.pace ? ` a ${paceText(next.pace)}` : ''}` : finished ? null : 'Fim do treino',
+    progress: finished ? 1 : doneW / total,
+    segs: g.steps.map((st, i) => ({ flex: weights[i], color: KIND_COLOR[st.kind], fill: i < g.index ? 1 : i === g.index ? part : 0 })),
+    short: s ? s.short : 'Fim',
+  };
+}

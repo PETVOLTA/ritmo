@@ -2,7 +2,7 @@
   "expo": {
     "name": "FLOWRITMO",
     "slug": "flowritmo",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "flowritmo",
@@ -64,7 +64,9 @@
         }
       ],
       "expo-sqlite",
-      "expo-sharing"
+      "expo-sharing",
+      "expo-live-activity",
+      "./plugins/withFlowWidget"
     ],
     "experiments": {
       "typedRoutes": true,

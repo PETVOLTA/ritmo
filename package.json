@@ -19,6 +19,7 @@
     "expo-image-picker": "~58.0.10",
     "expo-keep-awake": "~58.0.4",
     "expo-linking": "~58.0.17",
+    "expo-live-activity": "0.4.2",
     "expo-location": "~58.0.23",
     "expo-media-library": "~58.0.14",
     "expo-router": "~58.0.33",
@@ -55,7 +56,7 @@
   "scripts": {
     "start": "expo start",
     "ios": "expo run:ios",
-    "test": "tsx tests/geo.test.ts && tsx tests/social.test.ts",
+    "test": "tsx tests/geo.test.ts && tsx tests/social.test.ts && tsx tests/workouts.test.ts",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint"
   },

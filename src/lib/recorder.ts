@@ -6,8 +6,11 @@ import * as TaskManager from 'expo-task-manager';
 import { useSyncExternalStore } from 'react';
 
 import { db, getProfile, kvGet, kvSet } from './db';
-import { fmtDuration, fmtPace, haversine, maxPlausibleSpeed } from './geo';
-import type { ActivityType, TrackPoint } from './types';
+import { fmtDuration, fmtKm, fmtPace, haversine, maxPlausibleSpeed } from './geo';
+import { beginGuided, endGuided, guidedView, isGuided, skipStep, tickGuided } from './guided';
+import { liveStart, liveStop, liveUpdate, type LiveData } from './live';
+import { isPaceType, typeLabel, type ActivityType, type TrackPoint } from './types';
+import { paceText, type Workout } from './workouts';
 
 export const LOCATION_TASK = 'ritmo-location';
 const MAX_ACCURACY_M = 30;
@@ -108,8 +111,64 @@ function handleLocations(locs: Location.LocationObject[]) {
     if (prev) distance += stepDistance(prev, p, vmax);
     points.push(p);
   }
-  maybeAnnounce();
+  if (isGuided()) tickGuided(distance, activeSeconds(), currentSpeed());
+  else maybeAnnounce();
+  pushLive();
   notify();
+}
+
+// ---------- tela bloqueada (Live Activity) ----------
+function liveData(): LiveData {
+  const t = activeSeconds();
+  const paused = state.status === 'paused';
+  const speed = currentSpeed();
+  const paceType = isPaceType(state.type);
+  const nowPace = speed && speed > 0.3 ? (paceType ? fmtPace(1000 / speed) : `${(speed * 3.6).toFixed(1)}`) : '--:--';
+  const timerFrom = paused ? null : Date.now() - t * 1000;
+  const gv = guidedView(distance, t);
+  if (gv) {
+    const unit = gv.remainingUnit.startsWith('m ') ? ' m' : gv.remainingUnit.startsWith('km') ? ' km' : '';
+    return {
+      title: paused ? `${gv.label} · PAUSADO` : gv.label,
+      metrics: [
+        [`${gv.remaining}${unit}`, gv.finished ? 'concluído' : 'restantes'],
+        [nowPace, gv.target ? `pace · alvo ${paceText(gv.target)}` : 'pace'],
+        [fmtDuration(t), 'tempo total'],
+      ],
+      footer: gv.next ? `A seguir: ${gv.next}` : gv.name,
+      progress: gv.progress,
+      timerFrom,
+    };
+  }
+  return {
+    title: paused ? `${typeLabel(state.type).toUpperCase()} · PAUSADO` : typeLabel(state.type).toUpperCase(),
+    metrics: [
+      [fmtKm(distance), 'km'],
+      [nowPace, paceType ? 'pace atual' : 'km/h'],
+      [fmtDuration(t), 'tempo'],
+    ],
+    footer: 'FLOWRITMO',
+    progress: null,
+    timerFrom,
+  };
+}
+function pushLive(force = false) {
+  if (state.status === 'recording' || state.status === 'paused') liveUpdate(liveData(), force);
+}
+
+/** Com a tela aberta, chamado a cada segundo: etapas por tempo e a tela bloqueada andam mesmo sem GPS. */
+export function guidedTick() {
+  if (state.status !== 'recording') return;
+  if (isGuided()) tickGuided(distance, activeSeconds(), currentSpeed());
+  pushLive();
+}
+export function skipGuidedStep() {
+  skipStep(distance, activeSeconds());
+  pushLive(true);
+  notify();
+}
+export function currentGuided() {
+  return guidedView(distance, activeSeconds());
 }
 
 TaskManager.defineTask<{ locations: Location.LocationObject[] }>(LOCATION_TASK, async ({ data, error }) => {
@@ -239,7 +298,12 @@ export async function coolDown() {
   }
 }
 
-export async function start(type: ActivityType, useGps = true): Promise<'ok' | 'denied' | 'foreground'> {
+/** Pede as permissões antes da contagem 3, 2, 1 (para o alerta não aparecer no meio dela). */
+export async function prepare(useGps = true): Promise<'always' | 'whenInUse' | 'denied'> {
+  return useGps ? ensurePermissions() : 'always';
+}
+
+export async function start(type: ActivityType, useGps = true, workout: Workout | null = null): Promise<'ok' | 'denied' | 'foreground'> {
   const perm = useGps ? await ensurePermissions() : 'always';
   if (perm === 'denied') return 'denied';
   db.runSync('DELETE FROM live_points');
@@ -248,6 +312,9 @@ export async function start(type: ActivityType, useGps = true): Promise<'ok' | '
   state = { ...IDLE, status: 'recording', type, startedAt: Date.now(), foregroundOnly: false };
   fgSub?.remove();
   fgSub = null;
+  if (workout) beginGuided(workout);
+  else endGuided();
+  liveStart(liveData());
   if (!useGps) {
     persist();
     notify();
@@ -265,6 +332,7 @@ export function pause() {
   state.status = 'paused';
   state.pauseStart = Date.now();
   persist();
+  pushLive(true);
   notify();
 }
 
@@ -275,6 +343,7 @@ export function resume() {
   state.seg += 1;
   state.status = 'recording';
   persist();
+  pushLive(true);
   notify();
 }
 
@@ -284,9 +353,12 @@ export async function finish() {
     state.pausedMs += Date.now() - (state.pauseStart ?? Date.now());
     state.pauseStart = null;
   }
+  const final = liveData();
   state.status = 'finished';
   state.endedAt = Date.now();
   persist();
+  liveStop({ ...final, title: 'TREINO FINALIZADO', footer: 'Salve no FLOWRITMO', timerFrom: null });
+  endGuided();
   await stopGps();
   notify();
 }
@@ -297,6 +369,8 @@ export function discard() {
   distance = 0;
   state = { ...IDLE };
   persist();
+  liveStop();
+  endGuided();
   void stopGps();
   notify();
 }

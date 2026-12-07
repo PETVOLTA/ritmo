@@ -1,12 +1,17 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, Text, View } from 'react-native';
-import MapView, { Marker, Polyline } from 'react-native-maps';
+import { Marker, Polyline } from 'react-native-maps';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Countdown } from '@/components/Countdown';
+import { GuidedPanel } from '@/components/GuidedPanel';
+import { LiveMap } from '@/components/LiveMap';
 import { Button, Chip, Icon, Label, Row } from '@/components/ui';
 import { getProfile, saveProfile } from '@/lib/db';
+import { useData } from '@/lib/useData';
+import { distText, getWorkout, selectWorkout, selectedWorkoutId, totals } from '@/lib/workouts';
 import { fmtDuration, fmtKm, fmtPace, fmtSpeed } from '@/lib/geo';
 import * as rec from '@/lib/recorder';
 import { C, F, S } from '@/lib/theme';
@@ -16,7 +21,10 @@ function useTick(active: boolean) {
   const [, set] = useState(0);
   useEffect(() => {
     if (!active) return;
-    const t = setInterval(() => set((x) => x + 1), 1000);
+    const t = setInterval(() => {
+      rec.guidedTick(); // etapas por tempo e tela bloqueada andam mesmo sem GPS
+      set((x) => x + 1);
+    }, 1000);
     return () => clearInterval(t);
   }, [active]);
 }
@@ -42,17 +50,34 @@ export default function Record() {
     if (r.status === 'finished') router.push('/save');
   }, [r.status]);
 
+  const workout = useData(() => getWorkout(selectedWorkoutId()));
+  const [counting, setCounting] = useState(false);
+
+  // 1) pede a permissão de localização; 2) contagem 3, 2, 1, Já!; 3) começa a gravar
   const onStart = async () => {
-    const res = await rec.start(r.type, gpsType);
+    const perm = await rec.prepare(gpsType);
+    if (perm === 'denied') {
+      Alert.alert('Localização bloqueada', 'Libere a localização para o FLOWRITMO em Ajustes > FLOWRITMO > Localização > "Sempre".', [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Abrir Ajustes', onPress: () => Linking.openURL('app-settings:') },
+      ]);
+      return;
+    }
+    setCounting(true);
+  };
+
+  const begin = async () => {
+    setCounting(false);
+    const res = await rec.start(r.type, gpsType, workout);
     if (res === 'denied') {
-      Alert.alert('Localização bloqueada', 'Libere a localização para o Ritmo em Ajustes > Ritmo > Localização > "Sempre".', [
+      Alert.alert('Localização bloqueada', 'Libere a localização para o FLOWRITMO em Ajustes > FLOWRITMO > Localização > "Sempre".', [
         { text: 'Cancelar', style: 'cancel' },
         { text: 'Abrir Ajustes', onPress: () => Linking.openURL('app-settings:') },
       ]);
     } else if (res === 'foreground') {
       Alert.alert(
         'Mantenha o app aberto',
-        'Sem a permissão "Sempre", o GPS pode parar com a tela apagada. Para gravar no bolso, vá em Ajustes > Ritmo > Localização > "Sempre".',
+        'Sem a permissão "Sempre", o GPS pode parar com a tela apagada. Para gravar no bolso, vá em Ajustes > FLOWRITMO > Localização > "Sempre".',
         [
           { text: 'Ok' },
           { text: 'Abrir Ajustes', onPress: () => Linking.openURL('app-settings:') },
@@ -96,24 +121,34 @@ export default function Record() {
         )}
 
         {gpsType ? (
-          <View style={{ height: 210, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: C.graphite }}>
-            <MapView
-              style={{ flex: 1 }}
-              userInterfaceStyle="dark"
-              mapType="mutedStandard"
-              showsUserLocation
-              followsUserLocation
-              showsCompass={false}
-              showsPointsOfInterests={false}
-              pitchEnabled={false}
-              scrollEnabled={false}
-              zoomEnabled={false}
-            />
+          <View style={{ height: 300, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: C.graphite }}>
+            <LiveMap />
           </View>
         ) : null}
 
         <Pressable
-          onPress={onStart}
+          onPress={() => router.push('/treinos')}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.card, borderRadius: 16, padding: 14, borderWidth: workout ? 2 : 0, borderColor: C.neon }}>
+          <Icon name={workout ? 'list.bullet.rectangle.fill' : 'figure.run.circle'} size={26} color={workout ? C.neon : C.muted} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: C.white, fontWeight: '800', fontSize: 16 }}>{workout ? workout.name : 'Treino livre'}</Text>
+            <Text style={{ color: C.muted, fontWeight: '600', fontSize: 13 }}>
+              {workout ? `Treino guiado · ${distText(totals(workout).meters)} · ${totals(workout).steps} etapas` : 'Toque para escolher ou criar um treino guiado'}
+            </Text>
+          </View>
+          {workout ? (
+            <Pressable onPress={() => selectWorkout(null)} hitSlop={10} accessibilityLabel="Voltar ao treino livre">
+              <Icon name="xmark.circle.fill" size={22} color={C.muted} />
+            </Pressable>
+          ) : (
+            <Icon name="chevron.right" size={14} color={C.gray} />
+          )}
+        </Pressable>
+
+        {counting ? <Countdown subtitle={workout ? workout.name : typeLabel(r.type)} onDone={() => void begin()} onCancel={() => setCounting(false)} /> : null}
+
+        <Pressable
+          onPress={() => void onStart()}
           style={({ pressed }) => ({
             alignSelf: 'center',
             width: 200,
@@ -128,7 +163,7 @@ export default function Record() {
             shadowRadius: 30,
           })}>
           <Text style={{ color: C.bg, fontSize: 34, fontWeight: '900', letterSpacing: 1 }}>INICIAR</Text>
-          <Text style={{ color: C.bg, fontWeight: '800', opacity: 0.7 }}>{typeLabel(r.type)}</Text>
+          <Text style={{ color: C.bg, fontWeight: '800', opacity: 0.7 }} numberOfLines={1}>{workout ? 'Treino guiado' : typeLabel(r.type)}</Text>
         </Pressable>
 
         <Pressable
@@ -138,7 +173,9 @@ export default function Record() {
           }}
           style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10 }}>
           <Icon name={voice ? 'speaker.wave.2.fill' : 'speaker.slash.fill'} size={20} color={voice ? C.neon : C.muted} />
-          <Text style={{ color: voice ? C.white : C.muted, fontWeight: '700' }}>Aviso por voz a cada km {voice ? 'ligado' : 'desligado'}</Text>
+          <Text style={{ color: voice ? C.white : C.muted, fontWeight: '700' }}>
+            {workout ? 'Treino guiado sempre avisa por voz' : `Aviso por voz a cada km ${voice ? 'ligado' : 'desligado'}`}
+          </Text>
         </Pressable>
       </ScrollView>
     );
@@ -157,6 +194,7 @@ function LiveView({ onFinish, gpsType }: { onFinish: () => void; gpsType: boolea
   const avgPace = r.distance > 20 ? t / (r.distance / 1000) : null;
   const paused = r.status === 'paused';
   const [bigMap, setBigMap] = useState(false);
+  const gv = rec.currentGuided();
 
   // a linha do mapa é atualizada a cada 5 pontos para economizar bateria
   const step = Math.floor(r.pointsCount / 5);
@@ -169,16 +207,8 @@ function LiveView({ onFinish, gpsType }: { onFinish: () => void; gpsType: boolea
   return (
     <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}>
       {gpsType ? (
-        <View style={{ height: bigMap ? '62%' : 230 }}>
-          <MapView
-            style={{ flex: 1 }}
-            userInterfaceStyle="dark"
-            mapType="mutedStandard"
-            showsUserLocation
-            followsUserLocation
-            showsCompass={false}
-            showsPointsOfInterests={false}
-            pitchEnabled={false}>
+        <View style={{ height: bigMap ? '62%' : gv ? 190 : 300 }}>
+          <LiveMap>
             {coords.length > 1 ? <Polyline coordinates={coords} strokeColor="rgba(0,0,0,0.75)" strokeWidth={9} lineJoin="round" lineCap="round" /> : null}
             {coords.length > 1 ? <Polyline coordinates={coords} strokeColor={C.neon} strokeWidth={5} lineJoin="round" lineCap="round" /> : null}
             {coords.length ? (
@@ -186,11 +216,11 @@ function LiveView({ onFinish, gpsType }: { onFinish: () => void; gpsType: boolea
                 <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: C.neon, borderWidth: 3, borderColor: C.white }} />
               </Marker>
             ) : null}
-          </MapView>
+          </LiveMap>
           <Pressable
             onPress={() => setBigMap(!bigMap)}
             hitSlop={8}
-            style={{ position: 'absolute', right: 12, bottom: 12, backgroundColor: 'rgba(8,8,8,0.85)', borderRadius: 99, padding: 10, borderWidth: 1, borderColor: C.graphite }}>
+            style={{ position: 'absolute', right: 12, top: 12, backgroundColor: 'rgba(8,8,8,0.85)', borderRadius: 99, padding: 10, borderWidth: 1, borderColor: C.graphite }}>
             <Icon name={bigMap ? 'arrow.down.right.and.arrow.up.left' : 'arrow.up.left.and.arrow.down.right'} size={18} color={C.neon} />
           </Pressable>
           {r.foregroundOnly ? (
@@ -201,6 +231,34 @@ function LiveView({ onFinish, gpsType }: { onFinish: () => void; gpsType: boolea
         </View>
       ) : null}
 
+      {gv && !bigMap ? (
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: S.md, gap: S.md }}>
+          {paused ? (
+            <View style={{ alignSelf: 'center', backgroundColor: C.warn, paddingHorizontal: 14, paddingVertical: 4, borderRadius: 99 }}>
+              <Text style={{ color: C.bg, fontWeight: '900', letterSpacing: 1 }}>PAUSADO</Text>
+            </View>
+          ) : null}
+          <GuidedPanel v={gv} pace={speed && speed > 0.3 ? 1000 / speed : null} onSkip={rec.skipGuidedStep} />
+          <Row style={{ justifyContent: 'space-around' }}>
+            <View style={{ alignItems: 'center' }}>
+              <Label>Tempo</Label>
+              <Text style={[F.num, { color: paused ? C.muted : C.neon }]}>{fmtDuration(t)}</Text>
+            </View>
+            {gpsType ? (
+              <View style={{ alignItems: 'center' }}>
+                <Label>Distância</Label>
+                <Text style={[F.num, { color: C.white }]}>{fmtKm(r.distance)} km</Text>
+              </View>
+            ) : null}
+            {gpsType ? (
+              <View style={{ alignItems: 'center' }}>
+                <Label>Pace médio</Label>
+                <Text style={[F.num, { color: C.white }]}>{fmtPace(avgPace)}</Text>
+              </View>
+            ) : null}
+          </Row>
+        </ScrollView>
+      ) : (
       <View style={{ flex: 1, padding: S.md, justifyContent: 'space-evenly' }}>
         {paused ? (
           <Animated.View entering={FadeIn} exiting={FadeOut} style={{ alignSelf: 'center', backgroundColor: C.warn, paddingHorizontal: 14, paddingVertical: 4, borderRadius: 99 }}>
@@ -240,6 +298,7 @@ function LiveView({ onFinish, gpsType }: { onFinish: () => void; gpsType: boolea
           </>
         ) : null}
       </View>
+      )}
 
       <View style={{ padding: S.md, paddingBottom: insets.bottom + 90, gap: S.sm }}>
         {paused ? (
