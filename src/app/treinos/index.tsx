@@ -79,6 +79,9 @@ export default function Treinos() {
                   {distText(tot.meters)} · ~{timeText(tot.seconds)} · {tot.steps} etapas
                 </Text>
               </View>
+              <Pressable onPress={() => router.push(`/share/treino/${w.id}`)} hitSlop={8} accessibilityLabel={`Compartilhar ${w.name}`}>
+                <Icon name="square.and.arrow.up" size={20} color={C.white} />
+              </Pressable>
               <Pressable
                 onPress={() => use(w)}
                 style={{ backgroundColor: on ? C.neonDim : C.neon, borderRadius: 99, paddingHorizontal: 16, paddingVertical: 9 }}

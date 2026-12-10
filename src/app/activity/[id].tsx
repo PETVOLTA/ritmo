@@ -38,6 +38,7 @@ import { connectHealth, syncActivityHeartRate } from '@/lib/health';
 import { deleteCloudActivity, segmentMatchesFor, syncActivity, useAsync } from '@/lib/social';
 import { sprint100 } from '@/lib/social-geo';
 import { VISIBILITY, type Visibility } from '@/lib/types';
+import { GOLD } from '@/components/ShareCards';
 import { C, F, R, S } from '@/lib/theme';
 import { isPaceType, typeIcon, typeLabel } from '@/lib/types';
 import { fmtDate, useData } from '@/lib/useData';
@@ -209,7 +210,27 @@ export default function ActivityDetail() {
 
           {a.photo_uri ? <Image source={{ uri: a.photo_uri }} style={{ width: '100%', height: 300, borderRadius: R.md }} contentFit="cover" /> : null}
 
-          <Button title="Criar imagem para o Instagram" icon="camera.fill" onPress={() => router.push(`/share/${a.id}`)} />
+          {efforts.some((e) => e.rank === 1) ? (
+            <Pressable
+              onPress={() => router.push(`/share/${a.id}?tpl=pr`)}
+              accessibilityLabel="Compartilhar recorde pessoal"
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(242,193,78,0.12)', borderWidth: 1.5, borderColor: GOLD, borderRadius: R.md, padding: 12 }}>
+              <Image source={require('../../../assets/images/wolf-gold.png')} style={{ width: 40, height: 38 }} contentFit="contain" />
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: GOLD, fontWeight: '900', fontSize: 15 }}>Novo recorde pessoal!</Text>
+                <Text style={{ color: C.white, fontWeight: '700', fontSize: 13 }}>
+                  {efforts
+                    .filter((e) => e.rank === 1)
+                    .map((e) => e.label)
+                    .join(' · ')}{' '}
+                  · toque para compartilhar
+                </Text>
+              </View>
+              <Icon name="square.and.arrow.up" size={18} color={GOLD} />
+            </Pressable>
+          ) : null}
+
+          <Button title="Compartilhar (story, parciais, marcas…)" icon="camera.fill" onPress={() => router.push(`/share/${a.id}`)} />
 
           {/* Frequência cardíaca */}
           <Card style={{ gap: S.md }}>

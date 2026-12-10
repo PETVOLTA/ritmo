@@ -6,7 +6,7 @@ import { ActivityForm, type FormValue } from '@/components/ActivityForm';
 import { RouteSvg } from '@/components/charts';
 import { Button, Card, Row, Stat } from '@/components/ui';
 import { buildFromTrack } from '@/lib/compute';
-import { getActivity, insertActivity } from '@/lib/db';
+import { getActivity, insertActivity, kvGet } from '@/lib/db';
 import { fmtDuration, fmtKm, fmtPace, fmtSpeed, paceFrom } from '@/lib/geo';
 import { saveToHealth, syncActivityHeartRate } from '@/lib/health';
 import { syncActivity } from '@/lib/social';
@@ -31,7 +31,20 @@ export default function Save() {
 
   const onSave = () => {
     const id = insertActivity(
-      { ...stats, title: form.title.trim() || autoTitle(form.type, r.startedAt), description: form.description, gear_id: form.gear_id, effort: form.effort, photo_uri: form.photo_uri, visibility: form.visibility ?? null, source: 'gps' },
+      {
+        ...stats,
+        title: form.title.trim() || autoTitle(form.type, r.startedAt),
+        description: form.description,
+        gear_id: form.gear_id,
+        effort: form.effort,
+        photo_uri: form.photo_uri,
+        visibility: form.visibility ?? null,
+        source: 'gps',
+        guided: (() => {
+          const g = kvGet<unknown>('pendingGuided', null);
+          return g ? JSON.stringify(g) : null;
+        })(),
+      },
       gps ? points : null,
     );
     rec.discard();

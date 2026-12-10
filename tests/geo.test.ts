@@ -112,3 +112,13 @@ const pr = predictRaces([{ meters: 5000, time: 1500, ts: Date.now() - 86400000 }
 assert.equal(pr.length, 4);
 assert.ok(Math.abs(pr[0].time - 1500) < 1 && pr[3].time > 12000, `previsão ${pr.map((p) => p.time)}`);
 console.log('✅ novos cálculos (inclinação, GAP, zonas, previsão) ok');
+
+// ---------- recorte de trecho (compartilhar sem aquecimento/desaquecimento) e 3 km ----------
+import { sliceTrack, trackTotals } from '../src/lib/geo';
+const long = run(6000, 1000 / 300);
+const mid = sliceTrack(long, 'run', 1000, 5000);
+const mt = trackTotals(mid, 'run');
+assert.ok(Math.abs(mt.distance - 4000) < 30, `trecho ${mt.distance}`);
+assert.ok(Math.abs(mt.time - 1200) < 15, `tempo trecho ${mt.time}`);
+assert.ok(bestEfforts(long, 'run').some((e) => e.label === '3 km' && Math.abs(e.time - 900) < 5), '3 km');
+console.log('✅ recorte de trecho e 3 km ok');

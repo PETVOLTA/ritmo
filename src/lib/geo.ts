@@ -165,6 +165,7 @@ export const BEST_EFFORT_TARGETS: { label: string; meters: number; types: Activi
   { label: '400 m', meters: 400, types: ['run'] },
   { label: '1 km', meters: 1000, types: ['run'] },
   { label: '1 milha', meters: 1609.34, types: ['run'] },
+  { label: '3 km', meters: 3000, types: ['run'] },
   { label: '5 km', meters: 5000, types: ['run', 'ride'] },
   { label: '10 km', meters: 10000, types: ['run', 'ride'] },
   { label: '15 km', meters: 15000, types: ['run'] },
@@ -176,6 +177,24 @@ export const BEST_EFFORT_TARGETS: { label: string; meters: number; types: Activi
   { label: '50 km', meters: 50000, types: ['ride'] },
   { label: '100 km', meters: 100000, types: ['ride'] },
 ];
+
+/** Recorta a rota entre duas distâncias (m), para compartilhar só o "meio" do treino. */
+export function sliceTrack(points: TrackPoint[], type: ActivityType, fromM: number, toM: number): TrackPoint[] {
+  if (points.length < 2) return points;
+  const c = cumulative(points, type);
+  let i0 = 0;
+  while (i0 < points.length - 1 && c.dist[i0] < fromM) i0++;
+  let i1 = points.length - 1;
+  while (i1 > i0 && c.dist[i1] > toM) i1--;
+  return points.slice(i0, i1 + 1);
+}
+
+/** Distância e tempo em movimento de um pedaço da rota. */
+export function trackTotals(points: TrackPoint[], type: ActivityType) {
+  const c = cumulative(points, type);
+  const n = points.length - 1;
+  return { distance: n > 0 ? c.dist[n] : 0, time: n > 0 ? c.time[n] : 0 };
+}
 
 /** Melhor tempo para cobrir cada distância-alvo dentro da atividade (janela deslizante). */
 export function bestEfforts(points: TrackPoint[], type: ActivityType): BestEffort[] {

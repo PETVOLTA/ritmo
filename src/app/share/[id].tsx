@@ -9,57 +9,114 @@ import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient as SvgLinearGradient, Rect, Stop } from 'react-native-svg';
 import { captureRef } from 'react-native-view-shot';
 
-import { BRAND_FONT } from '@/components/Brand';
 import { RouteSvg } from '@/components/charts';
+import { Brand, Checker, EffortsCard, PRCard, SplitsCard, WorkoutCard } from '@/components/ShareCards';
 import { Button, Chip, Label, Row } from '@/components/ui';
-import { getActivity, getTrack } from '@/lib/db';
-import { fmtDuration, fmtKm, fmtPace, fmtSpeed, paceFrom, previewCoords, splits } from '@/lib/geo';
+import { activityEfforts, getActivity, getGuided, getTrack } from '@/lib/db';
+import { bestEfforts, fmtDuration, fmtKm, fmtPace, fmtSpeed, paceFrom, previewCoords, sliceTrack, splits, trackTotals } from '@/lib/geo';
 import { C, S } from '@/lib/theme';
 import { isPaceType, typeLabel } from '@/lib/types';
 import { fmtDateShort } from '@/lib/useData';
 
-type Template = 'sticker' | 'dark' | 'photo' | 'splits';
+type Template = 'sticker' | 'dark' | 'photo' | 'splits' | 'pr' | 'marcas' | 'treino';
+type Trecho = 'all' | 'main' | 'custom';
 type Format = 'story' | 'feed';
 
 const W = 300; // largura da prévia; a exportação sai em 1080 px
 
 export default function Share() {
-  const id = Number(useLocalSearchParams<{ id: string }>().id);
+  const params = useLocalSearchParams<{ id: string; tpl?: string }>();
+  const id = Number(params.id);
   const a = getActivity(id);
   const track = useMemo(() => getTrack(id), [id]);
-  const coords = useMemo(() => previewCoords(track, 600), [track]);
-  const [tpl, setTpl] = useState<Template>(coords.length > 1 ? 'sticker' : 'dark');
+  const guided = useMemo(() => getGuided(id), [id]);
+  const prs = useMemo(() => activityEfforts(id).filter((e) => e.rank === 1), [id]);
+  const fullCoords = useMemo(() => previewCoords(track, 600), [track]);
+  const [tpl, setTpl] = useState<Template>(() =>
+    params.tpl === 'pr' && prs.length ? 'pr' : prs.length ? 'pr' : fullCoords.length > 1 ? 'sticker' : 'dark',
+  );
   const [format, setFormat] = useState<Format>('story');
+  const [clear, setClear] = useState(true); // fundo transparente (PNG recortado) nos cards de texto
   const [photo, setPhoto] = useState<string | null>(a?.photo_uri ?? null);
   const [busy, setBusy] = useState(false);
+  const [prIdx, setPrIdx] = useState(Math.max(0, prs.length - 1)); // por padrão, o PR de maior distância
+  const [splitBy, setSplitBy] = useState<'km' | 'etapa'>(guided?.laps.length ? 'etapa' : 'km');
   const ref = useRef<ComponentRef<typeof View>>(null);
+
+  // ---- trecho: treino todo, sem aquecimento/desaquecimento, ou escolhido
+  const total = useMemo(() => (track.length > 1 && a ? trackTotals(track, a.type).distance : 0), [track, a]);
+  const ends = useMemo(() => {
+    const laps = guided?.laps ?? [];
+    let i = 0;
+    while (i < laps.length && laps[i].kind === 'warmup') i++;
+    let j = laps.length - 1;
+    while (j >= i && laps[j].kind === 'cooldown') j--;
+    if (!laps.length || (i === 0 && j === laps.length - 1) || j < i) return null;
+    return { from: i > 0 ? laps[i - 1].endDist : 0, to: j < laps.length - 1 ? laps[j + 1].startDist : total };
+  }, [guided, total]);
+  const [trecho, setTrecho] = useState<Trecho>('all');
+  const [from, setFrom] = useState(0);
+  const [to, setTo] = useState(0);
+  const range = useMemo(() => (trecho === 'main' && ends ? ends : trecho === 'custom' ? { from, to } : null), [trecho, ends, from, to]);
+  const startCustom = () => {
+    const base = ends ?? { from: 0, to: total };
+    setFrom(Math.round(base.from / 100) * 100);
+    setTo(Math.round(base.to / 100) * 100);
+    setTrecho('custom');
+  };
+
+  const part = useMemo(() => (range && a ? sliceTrack(track, a.type, range.from, range.to) : track), [range, track, a]);
+  const coords = useMemo(() => (range ? previewCoords(part, 600) : fullCoords), [range, part, fullCoords]);
 
   if (!a) return null;
   const H = format === 'story' ? (W * 16) / 9 : (W * 5) / 4;
   const paceType = isPaceType(a.type);
-  const hasDist = a.distance > 0;
+  const pt = range ? trackTotals(part, a.type) : { distance: a.distance, time: a.moving_time };
+  const dist = pt.distance;
+  const time = pt.time;
+  const hasDist = dist > 0;
   const stats: [string, string][] = [
-    ...(hasDist ? ([['Distância', `${fmtKm(a.distance)} km`]] as [string, string][]) : []),
+    ...(hasDist ? ([['Distância', `${fmtKm(dist)} km`]] as [string, string][]) : []),
     ...(hasDist
-      ? ([[paceType ? 'Pace' : 'Velocidade', paceType ? `${fmtPace(paceFrom(a.distance, a.moving_time))} /km` : `${fmtSpeed(a.distance / a.moving_time)} km/h`]] as [string, string][])
+      ? ([[paceType ? 'Pace' : 'Velocidade', paceType ? `${fmtPace(paceFrom(dist, time))} /km` : `${fmtSpeed(dist / Math.max(1, time))} km/h`]] as [string, string][])
       : []),
-    ['Tempo', fmtDuration(a.moving_time)],
+    ['Tempo', fmtDuration(time)],
     ...(!hasDist && a.avg_hr ? ([['FC média', `${a.avg_hr} bpm`]] as [string, string][]) : []),
     ...(!hasDist ? ([['Calorias', `${Math.round(a.calories)} kcal`]] as [string, string][]) : []),
   ];
-  const sp = splits(track, a.type).filter((s) => s.distance >= 999);
+  const sp = splits(part, a.type).filter((x) => x.distance >= 999);
+
+  // parciais por etapa do treino guiado (dentro do trecho escolhido)
+  const lapRows = (guided?.laps ?? [])
+    .filter((l) => !range || (l.startDist >= range.from - 5 && l.endDist <= range.to + 5))
+    .map((l, i) => {
+      const km = (l.endDist - l.startDist) / 1000;
+      const secs = km > 0.02 ? l.time / km : 0;
+      return { key: String(i), label: l.label.replace(/^(\w)\w+ (\d+) de \d+$/, '$1$2').slice(0, 4), value: secs ? fmtPace(secs) : '--', secs, color: l.kind === 'work' ? C.neon : C.graphite };
+    })
+    .filter((r) => r.secs > 0);
+  const kmRows = sp.map((x) => ({ key: String(x.km), label: String(x.km), value: paceType ? fmtPace(x.time) : fmtSpeed(1000 / x.time), secs: x.time }));
+
+  // melhores marcas deste treino (no trecho escolhido); lobo dourado quando é PR
+  const prTime = new Map(prs.map((e) => [e.label, e.time]));
+  const marcas = (range ? bestEfforts(part, a.type) : activityEfforts(id)).map((e) => ({
+    ...e,
+    pr: prTime.has(e.label) && Math.abs((prTime.get(e.label) ?? 0) - e.time) < 1,
+  }));
+  const pr = prs[Math.min(prIdx, prs.length - 1)];
+  const transparent = tpl === 'sticker' || (clear && (tpl === 'splits' || tpl === 'pr' || tpl === 'marcas' || tpl === 'treino'));
 
   const capture = async () => {
     const width = 1080;
     const height = Math.round((1080 * H) / W);
-    return captureRef(ref, { format: tpl === 'sticker' ? 'png' : 'jpg', quality: 0.95, width, height, result: 'tmpfile' });
+    return captureRef(ref, { format: transparent ? 'png' : 'jpg', quality: 0.95, width, height, result: 'tmpfile' });
   };
 
   const onShare = async () => {
     setBusy(true);
     try {
       const uri = await capture();
-      await Sharing.shareAsync(uri, { mimeType: tpl === 'sticker' ? 'image/png' : 'image/jpeg', UTI: tpl === 'sticker' ? 'public.png' : 'public.jpeg' });
+      await Sharing.shareAsync(uri, { mimeType: transparent ? 'image/png' : 'image/jpeg', UTI: transparent ? 'public.png' : 'public.jpeg' });
     } catch (e) {
       Alert.alert('Erro', e instanceof Error ? e.message : 'Não foi possível gerar a imagem.');
     } finally {
@@ -79,8 +136,8 @@ export default function Share() {
       await MediaLibrary.Asset.create(uri);
       Alert.alert(
         'Salvo na galeria!',
-        tpl === 'sticker'
-          ? 'No Instagram, abra o story com uma foto sua e toque no ícone de figurinha > foto da galeria para colar o trajeto por cima.'
+        transparent
+          ? 'No Instagram, abra o story com uma foto sua e toque no ícone de figurinha > foto da galeria para colar por cima.'
           : 'Agora é só postar no Instagram.',
       );
     } catch (e) {
@@ -158,45 +215,36 @@ export default function Share() {
         );
       case 'splits':
         return (
-          <View style={{ flex: 1, backgroundColor: C.bg, padding: 22, gap: 14, justifyContent: 'center' }}>
-            <Text style={{ color: C.neon, fontSize: 11, fontWeight: '900', letterSpacing: 1.5 }}>PARCIAIS</Text>
-            <Text style={{ color: C.white, fontSize: 30, fontWeight: '900' }}>
-              {fmtKm(a.distance)} km · {fmtDuration(a.moving_time)}
-            </Text>
-            <View style={{ gap: 5 }}>
-              {(() => {
-                const shown = sp.slice(0, format === 'story' ? 21 : 12);
-                const vals = shown.map((s) => s.time);
-                const mx = Math.max(...vals);
-                const mn = Math.min(...vals);
-                return shown.map((s) => {
-                  const f = mx === mn ? 1 : 0.4 + 0.6 * ((mx - s.time) / (mx - mn));
-                  return (
-                    <Row key={s.km} style={{ gap: 8 }}>
-                      <Text style={{ width: 20, color: C.muted, fontWeight: '800', fontSize: 11 }}>{s.km}</Text>
-                      <View style={{ flex: 1 }}>
-                        <View style={{ width: `${f * 100}%`, height: 16, borderRadius: 4, backgroundColor: s.time === mn ? C.neon : C.graphite }} />
-                      </View>
-                      <Text style={{ width: 44, textAlign: 'right', color: C.white, fontWeight: '800', fontSize: 12, fontVariant: ['tabular-nums'] }}>
-                        {paceType ? fmtPace(s.time) : fmtSpeed(1000 / s.time)}
-                      </Text>
-                    </Row>
-                  );
-                });
-              })()}
-            </View>
-            <Brand />
-          </View>
+          <SplitsCard
+            title={splitBy === 'etapa' && lapRows.length ? 'PARCIAIS POR ETAPA' : 'PARCIAIS'}
+            subtitle={`${fmtKm(dist)} km · ${fmtDuration(time)}`}
+            rows={splitBy === 'etapa' && lapRows.length ? lapRows : kmRows}
+            max={format === 'story' ? 21 : 12}
+          />
         );
+      case 'pr':
+        return pr ? (
+          <PRCard
+            label={pr.label}
+            time={pr.time}
+            meters={pr.meters}
+            others={prs.filter((e) => e !== pr).map((e) => e.label)}
+            story={format === 'story'}
+          />
+        ) : null;
+      case 'marcas':
+        return <EffortsCard title={a.title} efforts={marcas.slice(0, format === 'story' ? 12 : 8)} />;
+      case 'treino':
+        return guided ? <WorkoutCard name={guided.name} blocks={guided.blocks} laps={guided.laps} hideEnds={trecho === 'main'} /> : null;
     }
   })();
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: S.md, gap: S.md, paddingBottom: 60, alignItems: 'center' }}>
       {/* fundo xadrez só na prévia do modelo transparente — não entra na imagem */}
-      <View style={{ width: W, height: H, borderRadius: 12, overflow: 'hidden', backgroundColor: tpl === 'sticker' ? '#3A3C40' : C.bg }}>
-        {tpl === 'sticker' ? <Checker w={W} h={H} /> : null}
-        <View ref={ref} collapsable={false} style={{ width: W, height: H, backgroundColor: tpl === 'sticker' ? 'transparent' : C.bg }}>
+      <View style={{ width: W, height: H, borderRadius: 12, overflow: 'hidden', backgroundColor: transparent ? '#3A3C40' : C.bg }}>
+        {transparent ? <Checker w={W} h={H} /> : null}
+        <View ref={ref} collapsable={false} style={{ width: W, height: H, backgroundColor: transparent ? 'transparent' : C.bg }}>
           {canvas}
         </View>
       </View>
@@ -207,8 +255,52 @@ export default function Share() {
           {coords.length > 1 ? <Chip label="Transparente" active={tpl === 'sticker'} onPress={() => setTpl('sticker')} /> : null}
           <Chip label="Escuro" active={tpl === 'dark'} onPress={() => setTpl('dark')} />
           <Chip label="Sobre foto" icon="photo" active={tpl === 'photo'} onPress={() => (photo ? setTpl('photo') : void pickPhoto())} />
-          {sp.length > 1 ? <Chip label="Parciais" active={tpl === 'splits'} onPress={() => setTpl('splits')} /> : null}
+          {prs.length ? <Chip label="🏆 Recorde" active={tpl === 'pr'} onPress={() => setTpl('pr')} /> : null}
+          {sp.length > 1 || lapRows.length > 1 ? <Chip label="Parciais" active={tpl === 'splits'} onPress={() => setTpl('splits')} /> : null}
+          {marcas.length ? <Chip label="Marcas" active={tpl === 'marcas'} onPress={() => setTpl('marcas')} /> : null}
+          {guided ? <Chip label="Treino" active={tpl === 'treino'} onPress={() => setTpl('treino')} /> : null}
         </ScrollView>
+        {tpl === 'pr' && prs.length > 1 ? (
+          <>
+            <Label>Qual recorde</Label>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: S.sm }}>
+              {prs.map((e, i) => (
+                <Chip key={e.label} label={e.label} active={i === Math.min(prIdx, prs.length - 1)} onPress={() => setPrIdx(i)} />
+              ))}
+            </ScrollView>
+          </>
+        ) : null}
+        {tpl === 'splits' && lapRows.length > 1 && sp.length > 1 ? (
+          <Row style={{ gap: S.sm }}>
+            <Chip label="Por etapa" active={splitBy === 'etapa'} onPress={() => setSplitBy('etapa')} />
+            <Chip label="Por km" active={splitBy === 'km'} onPress={() => setSplitBy('km')} />
+          </Row>
+        ) : null}
+        {tpl === 'splits' || tpl === 'pr' || tpl === 'marcas' || tpl === 'treino' ? (
+          <>
+            <Label>Fundo</Label>
+            <Row style={{ gap: S.sm }}>
+              <Chip label="Transparente (PNG)" active={clear} onPress={() => setClear(true)} />
+              <Chip label="Escuro" active={!clear} onPress={() => setClear(false)} />
+            </Row>
+          </>
+        ) : null}
+        {total > 0 && tpl !== 'pr' ? (
+          <>
+            <Label>Trecho</Label>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: S.sm }}>
+              <Chip label="Treino todo" active={trecho === 'all'} onPress={() => setTrecho('all')} />
+              {ends ? <Chip label="Sem aquecimento e desaquecimento" active={trecho === 'main'} onPress={() => setTrecho('main')} /> : null}
+              <Chip label="Escolher trecho" active={trecho === 'custom'} onPress={startCustom} />
+            </ScrollView>
+            {trecho === 'custom' ? (
+              <View style={{ gap: S.sm }}>
+                <KmStepper label="Começa no km" value={from} min={0} max={Math.max(0, to - 200)} onChange={setFrom} />
+                <KmStepper label="Termina no km" value={to} min={from + 200} max={total} onChange={setTo} />
+              </View>
+            ) : null}
+          </>
+        ) : null}
         <Label>Formato</Label>
         <Row style={{ gap: S.sm }}>
           <Chip label="Story 9:16" active={format === 'story'} onPress={() => setFormat('story')} />
@@ -239,24 +331,16 @@ function StatsBlock({ stats, big = true, align = 'center' }: { stats: [string, s
   );
 }
 
-function Brand() {
+function KmStepper({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
+  const set = (d: number) => onChange(Math.min(max, Math.max(min, Math.round((value + d) / 100) * 100)));
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <Image source={require('../../../assets/images/wolf-small.png')} style={{ width: 22, height: 21 }} contentFit="contain" />
-      <Text style={{ fontFamily: BRAND_FONT, color: C.white, fontSize: 15, fontStyle: 'italic' }}>
-        FLOW<Text style={{ color: C.neon }}>RITMO</Text>
-      </Text>
-    </View>
-  );
-}
-
-function Checker({ w, h }: { w: number; h: number }) {
-  const size = 12;
-  const cells = [];
-  for (let y = 0; y < h / size; y++) for (let x = 0; x < w / size; x++) if ((x + y) % 2) cells.push(<Rect key={`${x}-${y}`} x={x * size} y={y * size} width={size} height={size} fill="#2A2C30" />);
-  return (
-    <Svg width={w} height={h} style={{ position: 'absolute' }}>
-      {cells}
-    </Svg>
+    <Row style={{ gap: 6, alignItems: 'center' }}>
+      <Text style={{ color: C.muted, fontWeight: '700', width: 104 }}>{label}</Text>
+      <Chip label="−0,5" onPress={() => set(-500)} />
+      <Chip label="−0,1" onPress={() => set(-100)} />
+      <Text style={{ color: C.white, fontWeight: '900', fontSize: 18, minWidth: 54, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{(value / 1000).toFixed(1).replace('.', ',')}</Text>
+      <Chip label="+0,1" onPress={() => set(100)} />
+      <Chip label="+0,5" onPress={() => set(500)} />
+    </Row>
   );
 }

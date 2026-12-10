@@ -62,6 +62,7 @@ for (const sql of [
   'ALTER TABLE activities ADD COLUMN source TEXT',
   'ALTER TABLE activities ADD COLUMN cloud_id TEXT',
   'ALTER TABLE activities ADD COLUMN visibility TEXT',
+  'ALTER TABLE activities ADD COLUMN guided TEXT',
 ]) {
   try {
     db.execSync(sql);
@@ -143,8 +144,8 @@ export function insertActivity(a: NewActivity, track: TrackPoint[] | null): numb
   let id = 0;
   db.withTransactionSync(() => {
     const r = db.runSync(
-      `INSERT INTO activities (type,title,description,start_ts,end_ts,distance,moving_time,elapsed_time,elev_gain,max_speed,calories,gear_id,effort,photo_uri,avg_hr,max_hr,manual,preview,health_uuid,source)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      `INSERT INTO activities (type,title,description,start_ts,end_ts,distance,moving_time,elapsed_time,elev_gain,max_speed,calories,gear_id,effort,photo_uri,avg_hr,max_hr,manual,preview,health_uuid,source,guided)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       a.type,
       a.title,
       a.description,
@@ -165,6 +166,7 @@ export function insertActivity(a: NewActivity, track: TrackPoint[] | null): numb
       a.preview,
       a.health_uuid ?? null,
       a.source ?? null,
+      a.guided ?? null,
     );
     id = Number(r.lastInsertRowId);
     if (track && track.length) {
@@ -215,6 +217,28 @@ export function refreshEfforts(id: number) {
   const a = getActivity(id);
   if (!a) return;
   storeEfforts(id, a.type, getTrack(id));
+}
+
+/** Etapas do treino guiado salvas com a atividade (ou null). */
+export function getGuided(id: number): import('./guided').GuidedResult | null {
+  const r = db.getFirstSync<{ guided: string | null }>('SELECT guided FROM activities WHERE id = ?', id);
+  if (!r?.guided) return null;
+  try {
+    const g = JSON.parse(r.guided);
+    return g && Array.isArray(g.laps) ? g : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Uma vez só: recalcula os melhores esforços de tudo (entrou o 3 km). */
+export function migrateEfforts() {
+  if (kvGet<number>('effortsVersion', 1) >= 2) return;
+  const ids = db.getAllSync<{ id: number; type: ActivityType }>("SELECT a.id, a.type FROM activities a JOIN tracks t ON t.activity_id = a.id WHERE a.type IN ('run','ride')");
+  db.withTransactionSync(() => {
+    for (const r of ids) storeEfforts(r.id, r.type, getTrack(r.id));
+  });
+  kvSet('effortsVersion', 2);
 }
 
 export function activityEfforts(id: number): (BestEffort & { rank: number })[] {

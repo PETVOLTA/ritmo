@@ -43,6 +43,7 @@ export type Activity = {
   source: string | null; // 'gps' | 'manual' | nome do app de origem
   cloud_id: string | null; // id na Matilha (Supabase), se já foi enviado
   visibility: Visibility | null; // quem vê na Matilha (null = padrão do perfil)
+  guided?: string | null; // JSON das etapas quando foi treino guiado
 };
 
 export type Visibility = 'public' | 'followers' | 'private';

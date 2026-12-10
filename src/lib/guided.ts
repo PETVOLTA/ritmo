@@ -4,7 +4,12 @@ import * as Haptics from 'expo-haptics';
 import * as Speech from 'expo-speech';
 
 import { kvGet, kvSet } from './db';
-import { KIND_COLOR, distText, flatten, paceSpeech, paceText, stepSeconds, stepSpeech, type FlatStep, type Workout } from './workout-plan';
+import { KIND_COLOR, distText, flatten, paceSpeech, paceText, stepSeconds, stepSpeech, type Block, type FlatStep, type StepKind, type Workout } from './workout-plan';
+
+/** Etapa realizada (para compartilhar o treino e recortar aquecimento/desaquecimento). */
+export type Lap = { kind: StepKind; label: string; target: number | null; startDist: number; endDist: number; time: number };
+/** O que fica salvo junto com a atividade quando foi um treino guiado. */
+export type GuidedResult = { name: string; blocks: Block[]; laps: Lap[] };
 
 type Guided = {
   active: boolean;
@@ -16,8 +21,10 @@ type Guided = {
   stepStartT: number;
   alert: 'ok' | 'fast' | 'slow' | null;
   lastAlertT: number;
+  blocks?: Block[];
+  laps?: Lap[];
 };
-const NONE: Guided = { active: false, name: '', tolerance: 5, steps: [], index: 0, stepStartDist: 0, stepStartT: 0, alert: null, lastAlertT: -999 };
+const NONE: Guided = { active: false, name: '', tolerance: 5, steps: [], index: 0, stepStartDist: 0, stepStartT: 0, alert: null, lastAlertT: -999, blocks: [], laps: [] };
 
 let g: Guided = kvGet<Guided>('guided', NONE);
 const save = () => kvSet('guided', g);
@@ -42,7 +49,7 @@ export function guidedName() {
 export function beginGuided(w: Workout) {
   const steps = flatten(w);
   if (!steps.length) return;
-  g = { ...NONE, active: true, name: w.name, tolerance: w.tolerance || 5, steps };
+  g = { ...NONE, active: true, name: w.name, tolerance: w.tolerance || 5, steps, blocks: w.blocks, laps: [] };
   save();
   say(`Treino ${w.name}. ${stepSpeech(steps[0])}`);
 }
@@ -52,7 +59,23 @@ export function endGuided() {
   save();
 }
 
+function closeLap(distance: number, t: number) {
+  const s = g.steps[g.index];
+  if (!s) return;
+  (g.laps ||= []).push({ kind: s.kind, label: s.label, target: s.pace, startDist: g.stepStartDist, endDist: distance, time: Math.max(0, t - g.stepStartT) });
+}
+
+/** Resultado do treino guiado (etapas feitas), para salvar com a atividade. */
+export function guidedResult(distance: number, t: number): GuidedResult | null {
+  if (!g.active) return null;
+  const laps = [...(g.laps || [])];
+  const s = g.steps[g.index];
+  if (s && distance - g.stepStartDist > 10) laps.push({ kind: s.kind, label: s.label, target: s.pace, startDist: g.stepStartDist, endDist: distance, time: Math.max(0, t - g.stepStartT) });
+  return { name: g.name, blocks: g.blocks || [], laps };
+}
+
 function goTo(index: number, distance: number, t: number, spoken = true) {
+  if (index > g.index) closeLap(distance, t);
   g.index = index;
   g.stepStartDist = distance;
   g.stepStartT = t;

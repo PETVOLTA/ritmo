@@ -7,7 +7,7 @@ import { useSyncExternalStore } from 'react';
 
 import { db, getProfile, kvGet, kvSet } from './db';
 import { fmtDuration, fmtKm, fmtPace, haversine, maxPlausibleSpeed } from './geo';
-import { beginGuided, endGuided, guidedView, isGuided, skipStep, tickGuided } from './guided';
+import { beginGuided, endGuided, guidedResult, guidedView, isGuided, skipStep, tickGuided } from './guided';
 import { liveStart, liveStop, liveUpdate, type LiveData } from './live';
 import { isPaceType, typeLabel, type ActivityType, type TrackPoint } from './types';
 import { paceText, type Workout } from './workouts';
@@ -309,6 +309,7 @@ export async function start(type: ActivityType, useGps = true, workout: Workout 
   db.runSync('DELETE FROM live_points');
   points = [];
   distance = 0;
+  kvSet('pendingGuided', null);
   state = { ...IDLE, status: 'recording', type, startedAt: Date.now(), foregroundOnly: false };
   fgSub?.remove();
   fgSub = null;
@@ -358,6 +359,7 @@ export async function finish() {
   state.endedAt = Date.now();
   persist();
   liveStop({ ...final, title: 'TREINO FINALIZADO', footer: 'Salve no FLOWRITMO', timerFrom: null });
+  kvSet('pendingGuided', guidedResult(distance, activeSeconds()));
   endGuided();
   await stopGps();
   notify();
@@ -365,6 +367,7 @@ export async function finish() {
 
 export function discard() {
   db.runSync('DELETE FROM live_points');
+  kvSet('pendingGuided', null);
   points = [];
   distance = 0;
   state = { ...IDLE };

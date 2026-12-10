@@ -10,7 +10,7 @@ import { useEffect } from 'react';
 import { Alert, AppState } from 'react-native';
 
 import { authErrorMessage, handleAuthLink, profileComplete, useAuth } from '@/lib/auth';
-import { getProfile, kvGet, kvSet } from '@/lib/db';
+import { getProfile, kvGet, kvSet, migrateEfforts } from '@/lib/db';
 import { backfillRecentHeartRate, importWatchWorkouts } from '@/lib/health';
 import { syncActivity, syncPending } from '@/lib/social';
 import { C } from '@/lib/theme';
@@ -64,6 +64,13 @@ export default function RootLayout() {
 
   useEffect(() => {
     void restoreIfNeeded();
+    setTimeout(() => {
+      try {
+        migrateEfforts();
+      } catch {
+        // não impede o app de abrir
+      }
+    }, 1500);
     importFromWatch();
     const sub = AppState.addEventListener('change', (s) => {
       if (s !== 'active') return;
@@ -121,6 +128,7 @@ export default function RootLayout() {
           <Stack.Screen name="activity/[id]" options={{ title: '' }} />
           <Stack.Screen name="save" options={{ title: 'Salvar atividade', presentation: 'fullScreenModal', gestureEnabled: false }} />
           <Stack.Screen name="share/[id]" options={{ title: 'Compartilhar', presentation: 'modal' }} />
+          <Stack.Screen name="share/treino/[id]" options={{ title: 'Compartilhar treino', presentation: 'modal' }} />
           <Stack.Screen name="edit/[id]" options={{ title: 'Editar atividade', presentation: 'modal' }} />
           <Stack.Screen name="manual" options={{ title: 'Atividade manual', presentation: 'modal' }} />
           <Stack.Screen name="gear" options={{ title: 'Equipamentos' }} />
