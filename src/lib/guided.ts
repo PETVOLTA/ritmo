@@ -1,7 +1,7 @@
 // "Motor" do treino guiado: sabe em qual etapa você está, avisa por voz/vibração quando troca de etapa
 // e quando o pace sai do alvo, e calcula a barra de evolução. Guardado no banco para sobreviver se o app fechar.
 import * as Haptics from 'expo-haptics';
-import * as Speech from 'expo-speech';
+import { say as speak } from './voice';
 
 import { kvGet, kvSet } from './db';
 import { KIND_COLOR, distText, flatten, paceSpeech, paceText, stepSeconds, stepSpeech, type Block, type FlatStep, type StepKind, type Workout } from './workout-plan';
@@ -30,8 +30,7 @@ let g: Guided = kvGet<Guided>('guided', NONE);
 const save = () => kvSet('guided', g);
 
 function say(text: string) {
-  Speech.stop();
-  Speech.speak(text, { language: 'pt-BR', rate: 1.02 });
+  void speak(text, 1.02);
 }
 function buzz(kind: 'step' | 'warn' | 'done') {
   const type =

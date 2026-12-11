@@ -1,7 +1,7 @@
 // Gravação de atividade com GPS — funciona com a tela apagada (modo "location" em segundo plano).
 // Os pontos vão para o SQLite a cada atualização, então nada se perde se o app fechar no meio.
 import * as Location from 'expo-location';
-import * as Speech from 'expo-speech';
+import { prepareVoice, say } from './voice';
 import * as TaskManager from 'expo-task-manager';
 import { useSyncExternalStore } from 'react';
 
@@ -200,9 +200,7 @@ function maybeAnnounce() {
       ? `${Number(dur[0])} hora${dur[0] === '1' ? '' : 's'} e ${Number(dur[1])} minutos`
       : `${Number(dur[0])} minutos e ${Number(dur[1])} segundos`;
   const kmText = Number.isInteger(km) ? `${km}` : km.toFixed(1).replace('.', ' vírgula ');
-  Speech.speak(`${kmText} quilômetro${km === 1 ? '' : 's'}. Tempo, ${durText}. Pace médio, ${Number(m)} e ${Number(s)} por quilômetro.`, {
-    language: 'pt-BR',
-  });
+  void say(`${kmText} quilômetro${km === 1 ? '' : 's'}. Tempo, ${durText}. Pace médio, ${Number(m)} e ${Number(s)} por quilômetro.`);
 }
 
 // ---------- tempo ----------
@@ -300,6 +298,7 @@ export async function coolDown() {
 
 /** Pede as permissões antes da contagem 3, 2, 1 (para o alerta não aparecer no meio dela). */
 export async function prepare(useGps = true): Promise<'always' | 'whenInUse' | 'denied'> {
+  void prepareVoice(); // áudio pronto para a voz falar com a tela bloqueada
   return useGps ? ensurePermissions() : 'always';
 }
 

@@ -1,6 +1,6 @@
 // Contagem 3, 2, 1, Já! antes de começar a gravar (bipe/vibração e voz a cada número).
 import * as Haptics from 'expo-haptics';
-import * as Speech from 'expo-speech';
+import { say } from '@/lib/voice';
 import { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
@@ -22,8 +22,7 @@ export function Countdown({ subtitle, onDone, onCancel }: { subtitle?: string; o
     const tick = () => {
       const go = step === STEPS.length - 1;
       void Haptics.impactAsync(go ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Medium).catch(() => null);
-      Speech.stop();
-      Speech.speak(go ? 'Já!' : STEPS[step], { language: 'pt-BR', rate: 1.1 });
+      void say(go ? 'Já!' : STEPS[step], 1.1);
     };
     tick();
     const t = setInterval(() => {
