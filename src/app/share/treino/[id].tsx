@@ -7,7 +7,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Alert, ScrollView, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
-import { Checker, WorkoutCard } from '@/components/ShareCards';
+import { Checker, WorkoutCard, type HaloLevel } from '@/components/ShareCards';
 import { Button, Chip, Label, Row } from '@/components/ui';
 import { C, S } from '@/lib/theme';
 import { getWorkout } from '@/lib/workouts';
@@ -18,6 +18,7 @@ export default function ShareWorkout() {
   const w = getWorkout(useLocalSearchParams<{ id: string }>().id);
   const [format, setFormat] = useState<'story' | 'feed'>('story');
   const [clear, setClear] = useState(true);
+  const [halo, setHalo] = useState<HaloLevel>(0.35);
   const [busy, setBusy] = useState(false);
   const ref = useRef<ComponentRef<typeof View>>(null);
   if (!w) return null;
@@ -62,7 +63,7 @@ export default function ShareWorkout() {
       <View style={{ width: W, height: H, borderRadius: 12, overflow: 'hidden', backgroundColor: clear ? '#3A3C40' : C.bg }}>
         {clear ? <Checker w={W} h={H} /> : null}
         <View ref={ref} collapsable={false} style={{ width: W, height: H, backgroundColor: clear ? 'transparent' : C.bg }}>
-          <WorkoutCard name={w.name} blocks={w.blocks} />
+          <WorkoutCard name={w.name} blocks={w.blocks} halo={clear ? halo : 0} />
         </View>
       </View>
       <View style={{ alignSelf: 'stretch', gap: S.sm }}>
@@ -71,6 +72,16 @@ export default function ShareWorkout() {
           <Chip label="Transparente (PNG)" active={clear} onPress={() => setClear(true)} />
           <Chip label="Escuro" active={!clear} onPress={() => setClear(false)} />
         </Row>
+        {clear ? (
+          <>
+            <Label>Sombra atrás (para fotos claras)</Label>
+            <Row style={{ gap: S.sm }}>
+              <Chip label="Sem" active={halo === 0} onPress={() => setHalo(0)} />
+              <Chip label="Suave" active={halo === 0.35} onPress={() => setHalo(0.35)} />
+              <Chip label="Forte" active={halo === 0.6} onPress={() => setHalo(0.6)} />
+            </Row>
+          </>
+        ) : null}
         <Label>Formato</Label>
         <Row style={{ gap: S.sm }}>
           <Chip label="Story 9:16" active={format === 'story'} onPress={() => setFormat('story')} />

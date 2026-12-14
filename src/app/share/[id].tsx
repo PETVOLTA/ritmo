@@ -10,15 +10,16 @@ import Svg, { Defs, LinearGradient as SvgLinearGradient, Rect, Stop } from 'reac
 import { captureRef } from 'react-native-view-shot';
 
 import { RouteSvg } from '@/components/charts';
-import { Brand, Checker, EffortsCard, PRCard, SplitsCard, WorkoutCard } from '@/components/ShareCards';
+import { Brand, Checker, EffortsCard, Halo, PRCard, SplitsBlock, SplitsCard, WorkoutCard, type HaloLevel } from '@/components/ShareCards';
 import { Button, Chip, Label, Row } from '@/components/ui';
 import { activityEfforts, getActivity, getGuided, getTrack } from '@/lib/db';
+import { listWorkouts } from '@/lib/workouts';
 import { bestEfforts, fmtDuration, fmtKm, fmtPace, fmtSpeed, paceFrom, previewCoords, sliceTrack, splits, trackTotals } from '@/lib/geo';
 import { C, S } from '@/lib/theme';
 import { isPaceType, typeLabel } from '@/lib/types';
 import { fmtDateShort } from '@/lib/useData';
 
-type Template = 'sticker' | 'dark' | 'photo' | 'splits' | 'pr' | 'marcas' | 'treino';
+type Template = 'sticker' | 'combo' | 'dark' | 'photo' | 'splits' | 'pr' | 'marcas' | 'treino';
 type Trecho = 'all' | 'main' | 'custom';
 type Format = 'story' | 'feed';
 
@@ -37,6 +38,9 @@ export default function Share() {
   );
   const [format, setFormat] = useState<Format>('story');
   const [clear, setClear] = useState(true); // fundo transparente (PNG recortado) nos cards de texto
+  const [halo, setHalo] = useState<HaloLevel>(0.35); // sombra esfumada atrás do PNG (fotos claras)
+  const saved = useMemo(() => listWorkouts(), []);
+  const [wid, setWid] = useState<string | null>(null); // treino escolhido quando a corrida não foi guiada
   const [photo, setPhoto] = useState<string | null>(a?.photo_uri ?? null);
   const [busy, setBusy] = useState(false);
   const [prIdx, setPrIdx] = useState(Math.max(0, prs.length - 1)); // por padrão, o PR de maior distância
@@ -104,7 +108,10 @@ export default function Share() {
     pr: prTime.has(e.label) && Math.abs((prTime.get(e.label) ?? 0) - e.time) < 1,
   }));
   const pr = prs[Math.min(prIdx, prs.length - 1)];
-  const transparent = tpl === 'sticker' || (clear && (tpl === 'splits' || tpl === 'pr' || tpl === 'marcas' || tpl === 'treino'));
+  const transparent = tpl === 'sticker' || tpl === 'combo' || (clear && (tpl === 'splits' || tpl === 'pr' || tpl === 'marcas' || tpl === 'treino'));
+  const hl = transparent ? halo : 0;
+  const plan = guided ? null : saved.find((w) => w.id === wid) || saved[0] || null;
+  const splitRows = splitBy === 'etapa' && lapRows.length ? lapRows : kmRows;
 
   const capture = async () => {
     const width = 1080;
@@ -161,10 +168,26 @@ export default function Share() {
     switch (tpl) {
       case 'sticker':
         return (
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 18 }}>
-            <StatsBlock stats={stats} />
-            {coords.length > 1 ? <RouteSvg coords={coords} width={W * 0.75} height={routeH} strokeWidth={4} showEnds={false} /> : null}
-            <Brand />
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <Halo strength={hl} style={{ alignItems: 'center', gap: 18 }}>
+              <StatsBlock stats={stats} />
+              {coords.length > 1 ? <RouteSvg coords={coords} width={W * 0.75} height={routeH} strokeWidth={4} showEnds={false} /> : null}
+              <Brand />
+            </Halo>
+          </View>
+        );
+      case 'combo':
+        // igual ao Strava: parciais à esquerda, resumo + trajeto à direita (no alto, para a foto aparecer embaixo)
+        return (
+          <View style={{ flex: 1, paddingHorizontal: 12, paddingTop: format === 'story' ? 44 : 18, flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+            <Halo strength={hl} style={{ flex: 1.15 }}>
+              <SplitsBlock title={splitBy === 'etapa' && lapRows.length ? 'Parciais por etapa' : 'Parciais por km'} rows={splitRows} max={format === 'story' ? 12 : 8} />
+            </Halo>
+            <Halo strength={hl} style={{ flex: 1, alignItems: 'center', gap: 10 }}>
+              <StatsBlock stats={stats} big={false} />
+              {coords.length > 1 ? <RouteSvg coords={coords} width={W * 0.36} height={W * 0.32} strokeWidth={3} showEnds={false} /> : null}
+              <Brand />
+            </Halo>
           </View>
         );
       case 'dark':
@@ -216,10 +239,11 @@ export default function Share() {
       case 'splits':
         return (
           <SplitsCard
-            title={splitBy === 'etapa' && lapRows.length ? 'PARCIAIS POR ETAPA' : 'PARCIAIS'}
-            subtitle={`${fmtKm(dist)} km · ${fmtDuration(time)}`}
-            rows={splitBy === 'etapa' && lapRows.length ? lapRows : kmRows}
+            title={splitBy === 'etapa' && lapRows.length ? 'Parciais por etapa' : 'Parciais por km'}
+            subtitle={`${fmtKm(dist)} km · ${fmtDuration(time)}${hasDist && paceType ? ` · ${fmtPace(paceFrom(dist, time))} /km` : ''}`}
+            rows={splitRows}
             max={format === 'story' ? 21 : 12}
+            halo={hl}
           />
         );
       case 'pr':
@@ -230,12 +254,14 @@ export default function Share() {
             meters={pr.meters}
             others={prs.filter((e) => e !== pr).map((e) => e.label)}
             story={format === 'story'}
+            halo={hl}
           />
         ) : null;
       case 'marcas':
-        return <EffortsCard title={a.title} efforts={marcas.slice(0, format === 'story' ? 12 : 8)} />;
+        return <EffortsCard title={a.title} efforts={marcas.slice(0, format === 'story' ? 12 : 8)} halo={hl} />;
       case 'treino':
-        return guided ? <WorkoutCard name={guided.name} blocks={guided.blocks} laps={guided.laps} hideEnds={trecho === 'main'} /> : null;
+        if (guided) return <WorkoutCard name={guided.name} blocks={guided.blocks} laps={guided.laps} hideEnds={trecho === 'main'} halo={hl} />;
+        return plan ? <WorkoutCard name={plan.name} blocks={plan.blocks} halo={hl} /> : null;
     }
   })();
 
@@ -256,10 +282,31 @@ export default function Share() {
           <Chip label="Escuro" active={tpl === 'dark'} onPress={() => setTpl('dark')} />
           <Chip label="Sobre foto" icon="photo" active={tpl === 'photo'} onPress={() => (photo ? setTpl('photo') : void pickPhoto())} />
           {prs.length ? <Chip label="🏆 Recorde" active={tpl === 'pr'} onPress={() => setTpl('pr')} /> : null}
-          {sp.length > 1 || lapRows.length > 1 ? <Chip label="Parciais" active={tpl === 'splits'} onPress={() => setTpl('splits')} /> : null}
+          {(sp.length > 1 || lapRows.length > 1) && coords.length > 1 ? <Chip label="Parciais + resumo" active={tpl === 'combo'} onPress={() => setTpl('combo')} /> : null}
+          {sp.length > 1 || lapRows.length > 1 ? <Chip label="Parciais por km" active={tpl === 'splits'} onPress={() => setTpl('splits')} /> : null}
           {marcas.length ? <Chip label="Marcas" active={tpl === 'marcas'} onPress={() => setTpl('marcas')} /> : null}
-          {guided ? <Chip label="Treino" active={tpl === 'treino'} onPress={() => setTpl('treino')} /> : null}
+          {guided || saved.length ? <Chip label="Treino" active={tpl === 'treino'} onPress={() => setTpl('treino')} /> : null}
         </ScrollView>
+        {tpl === 'treino' && !guided && saved.length ? (
+          <>
+            <Label>Qual treino</Label>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: S.sm }}>
+              {saved.map((w) => (
+                <Chip key={w.id} label={w.name} active={plan?.id === w.id} onPress={() => setWid(w.id)} />
+              ))}
+            </ScrollView>
+          </>
+        ) : null}
+        {transparent ? (
+          <>
+            <Label>Sombra atrás (para fotos claras)</Label>
+            <Row style={{ gap: S.sm }}>
+              <Chip label="Sem" active={halo === 0} onPress={() => setHalo(0)} />
+              <Chip label="Suave" active={halo === 0.35} onPress={() => setHalo(0.35)} />
+              <Chip label="Forte" active={halo === 0.6} onPress={() => setHalo(0.6)} />
+            </Row>
+          </>
+        ) : null}
         {tpl === 'pr' && prs.length > 1 ? (
           <>
             <Label>Qual recorde</Label>
@@ -270,7 +317,7 @@ export default function Share() {
             </ScrollView>
           </>
         ) : null}
-        {tpl === 'splits' && lapRows.length > 1 && sp.length > 1 ? (
+        {(tpl === 'splits' || tpl === 'combo') && lapRows.length > 1 && sp.length > 1 ? (
           <Row style={{ gap: S.sm }}>
             <Chip label="Por etapa" active={splitBy === 'etapa'} onPress={() => setSplitBy('etapa')} />
             <Chip label="Por km" active={splitBy === 'km'} onPress={() => setSplitBy('km')} />
@@ -318,13 +365,15 @@ export default function Share() {
   );
 }
 
+const TS = { textShadowColor: 'rgba(0,0,0,0.6)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 } as const;
+
 function StatsBlock({ stats, big = true, align = 'center' }: { stats: [string, string][]; big?: boolean; align?: 'center' | 'flex-start' }) {
   return (
     <View style={{ gap: big ? 10 : 6, alignItems: align }}>
       {stats.map(([l, v]) => (
         <View key={l} style={{ alignItems: align }}>
-          <Text style={{ color: C.white, opacity: 0.8, fontSize: 10, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase' }}>{l}</Text>
-          <Text style={{ color: C.white, fontSize: big ? 30 : 22, fontWeight: '900', fontVariant: ['tabular-nums'], letterSpacing: -0.5 }}>{v}</Text>
+          <Text style={{ color: C.white, opacity: 0.9, fontSize: 10, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase', ...TS }}>{l}</Text>
+          <Text style={{ color: C.white, fontSize: big ? 30 : 22, fontWeight: '900', fontVariant: ['tabular-nums'], letterSpacing: -0.5, ...TS }}>{v}</Text>
         </View>
       ))}
     </View>

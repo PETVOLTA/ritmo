@@ -1,8 +1,9 @@
 // Peças dos cards de compartilhar (story/feed). Todas funcionam com fundo transparente (PNG recortado)
 // ou escuro. Usadas em share/[id] (atividade) e share/treino/[id] (treino planejado).
 import { Image } from 'expo-image';
-import { Text, View } from 'react-native';
-import Svg, { Rect } from 'react-native-svg';
+import { useState, type ReactNode } from 'react';
+import { Text, View, type ViewStyle } from 'react-native';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { BRAND_FONT } from '@/components/Brand';
 import type { Lap } from '@/lib/guided';
@@ -12,7 +13,34 @@ import { KIND_COLOR, KIND_LABEL, distText, durText, paceText, type Block, type S
 export const GOLD = '#F2C14E';
 export const GOLD_LIGHT = '#FAD678';
 
-const shadow = { textShadowColor: 'rgba(0,0,0,0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 } as const;
+const shadow = { textShadowColor: 'rgba(0,0,0,0.6)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 } as const;
+
+/** Força do "blur" (sombra esfumada) atrás do PNG recortado: deixa os números legíveis em fotos claras. */
+export type HaloLevel = 0 | 0.35 | 0.6;
+
+/** Sombra escura esfumada atrás do conteúdo (some nas bordas), só no PNG transparente. */
+export function Halo({ strength, children, style }: { strength: number; children: ReactNode; style?: ViewStyle }) {
+  const [sz, setSz] = useState({ w: 0, h: 0 });
+  const pad = 70;
+  return (
+    <View style={style} onLayout={(e) => setSz({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+      {strength > 0 && sz.w > 0 ? (
+        <Svg width={sz.w + pad * 2} height={sz.h + pad * 2} style={{ position: 'absolute', left: -pad, top: -pad }} pointerEvents="none">
+          <Defs>
+            <RadialGradient id="halo" cx="50%" cy="50%" rx="50%" ry="50%">
+              <Stop offset="0" stopColor="#000" stopOpacity={strength} />
+              <Stop offset="0.55" stopColor="#000" stopOpacity={strength * 0.85} />
+              <Stop offset="0.8" stopColor="#000" stopOpacity={strength * 0.4} />
+              <Stop offset="1" stopColor="#000" stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Rect width={sz.w + pad * 2} height={sz.h + pad * 2} fill="url(#halo)" />
+        </Svg>
+      ) : null}
+      {children}
+    </View>
+  );
+}
 
 export function Brand({ gold = false }: { gold?: boolean }) {
   return (
@@ -50,10 +78,11 @@ const fmtTime = (s: number) => {
 };
 
 /** Recorde pessoal: lobo dourado e o PR no meio, em dourado. */
-export function PRCard({ label, time, meters, others, story }: { label: string; time: number; meters: number; others: string[]; story: boolean }) {
+export function PRCard({ label, time, meters, others, story, halo = 0 }: { label: string; time: number; meters: number; others: string[]; story: boolean; halo?: number }) {
   const wolf = story ? 170 : 120;
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: story ? 16 : 10, padding: 18 }}>
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 18 }}>
+    <Halo strength={halo} style={{ alignItems: 'center', gap: story ? 16 : 10 }}>
       <Image source={require('../../assets/images/wolf-gold.png')} style={{ width: wolf, height: wolf * 0.957 }} contentFit="contain" />
       <Text style={{ color: GOLD_LIGHT, fontSize: 12, fontWeight: '900', letterSpacing: 3, ...shadow }}>NOVO RECORDE PESSOAL</Text>
       <View style={{ alignItems: 'center' }}>
@@ -65,14 +94,16 @@ export function PRCard({ label, time, meters, others, story }: { label: string; 
         <Text style={{ color: GOLD_LIGHT, fontSize: 11, fontWeight: '800', textAlign: 'center', ...shadow }}>Também bateu: {others.join(' · ')}</Text>
       ) : null}
       <Brand gold />
+    </Halo>
     </View>
   );
 }
 
 /** Melhores marcas deste treino (1 milha, 3 km, 5 km…), PR em dourado. */
-export function EffortsCard({ title, efforts }: { title: string; efforts: { label: string; meters: number; time: number; pr: boolean }[] }) {
+export function EffortsCard({ title, efforts, halo = 0 }: { title: string; efforts: { label: string; meters: number; time: number; pr: boolean }[]; halo?: number }) {
   return (
-    <View style={{ flex: 1, justifyContent: 'center', padding: 22, gap: 12 }}>
+    <View style={{ flex: 1, justifyContent: 'center', padding: 22 }}>
+    <Halo strength={halo} style={{ gap: 12 }}>
       <Text style={{ color: C.neon, fontSize: 11, fontWeight: '900', letterSpacing: 1.5, ...shadow }}>MELHORES MARCAS</Text>
       <Text style={{ color: C.white, fontSize: 20, fontWeight: '900', ...shadow }} numberOfLines={2}>
         {title}
@@ -95,48 +126,73 @@ export function EffortsCard({ title, efforts }: { title: string; efforts: { labe
         <Text style={{ color: GOLD_LIGHT, fontSize: 11, fontWeight: '800', ...shadow }}>Lobo dourado = recorde pessoal</Text>
       ) : null}
       <Brand gold={efforts.some((e) => e.pr)} />
+    </Halo>
     </View>
   );
 }
 
-/** Parciais (por km ou por etapa do treino guiado), barra maior = mais rápido. */
-export function SplitsCard({
+/** Parciais estilo Strava: "Parciais por km", barra maior = km mais rápido, pace à direita. */
+export function SplitsBlock({
   title,
-  subtitle,
   rows,
   max,
+  width,
 }: {
   title: string;
-  subtitle: string;
   rows: { key: string; label: string; value: string; secs: number; color?: string }[];
   max: number;
+  width?: number;
 }) {
   const shown = rows.slice(0, max);
   const vals = shown.map((r) => r.secs);
   const mx = Math.max(...vals);
   const mn = Math.min(...vals);
   return (
-    <View style={{ flex: 1, padding: 22, gap: 12, justifyContent: 'center' }}>
-      <Text style={{ color: C.neon, fontSize: 11, fontWeight: '900', letterSpacing: 1.5, ...shadow }}>{title}</Text>
-      <Text style={{ color: C.white, fontSize: 26, fontWeight: '900', ...shadow }}>{subtitle}</Text>
-      <View style={{ gap: 5 }}>
+    <View style={{ gap: 8, width }}>
+      <Text style={{ color: C.white, fontSize: 20, fontWeight: '900', ...shadow }}>{title}</Text>
+      <View style={{ gap: 6 }}>
         {shown.map((r) => {
-          const f = mx === mn ? 1 : 0.4 + 0.6 * ((mx - r.secs) / (mx - mn));
+          const f = mx === mn ? 1 : 0.45 + 0.55 * ((mx - r.secs) / (mx - mn));
           return (
             <View key={r.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text style={{ width: 34, color: C.white, opacity: 0.75, fontWeight: '800', fontSize: 11, ...shadow }} numberOfLines={1}>
+              <Text style={{ width: 24, color: C.white, fontWeight: '800', fontSize: 12, ...shadow }} numberOfLines={1}>
                 {r.label}
               </Text>
               <View style={{ flex: 1 }}>
-                <View style={{ width: `${f * 100}%`, height: 16, borderRadius: 4, backgroundColor: r.color ?? (r.secs === mn ? C.neon : C.graphite) }} />
+                <View style={{ width: `${f * 100}%`, height: 11, borderRadius: 6, backgroundColor: r.color ?? C.neon }} />
               </View>
-              <Text style={{ width: 48, textAlign: 'right', color: C.white, fontWeight: '800', fontSize: 12, fontVariant: ['tabular-nums'], ...shadow }}>{r.value}</Text>
+              <Text style={{ width: 42, textAlign: 'right', color: C.white, fontWeight: '800', fontSize: 12, fontVariant: ['tabular-nums'], ...shadow }}>{r.value}</Text>
             </View>
           );
         })}
-        {rows.length > shown.length ? <Text style={{ color: C.muted, fontSize: 11, fontWeight: '700' }}>+ {rows.length - shown.length}</Text> : null}
+        {rows.length > shown.length ? <Text style={{ color: C.white, fontSize: 11, fontWeight: '700', ...shadow }}>+ {rows.length - shown.length}</Text> : null}
       </View>
-      <Brand />
+      <View style={{ alignItems: 'center', marginTop: 4 }}>
+        <Brand />
+      </View>
+    </View>
+  );
+}
+
+export function SplitsCard({
+  title,
+  subtitle,
+  rows,
+  max,
+  halo = 0,
+}: {
+  title: string;
+  subtitle: string;
+  rows: { key: string; label: string; value: string; secs: number; color?: string }[];
+  max: number;
+  halo?: number;
+}) {
+  return (
+    <View style={{ flex: 1, padding: 26, justifyContent: 'center' }}>
+      <Halo strength={halo} style={{ gap: 6 }}>
+        <Text style={{ color: C.white, opacity: 0.9, fontSize: 12, fontWeight: '800', ...shadow }}>{subtitle}</Text>
+        <SplitsBlock title={title} rows={rows} max={max} />
+      </Halo>
     </View>
   );
 }
@@ -162,7 +218,7 @@ function StepLine({ s, done }: { s: Step; done?: number | null }) {
 }
 
 /** O treino em si: "Treino de tiros — Aquecimento 1 km pace 10:00 / 7× Tiro 400 m pace 3:30…". Com as etapas feitas, mostra o pace real. */
-export function WorkoutCard({ name, blocks, laps, hideEnds }: { name: string; blocks: Block[]; laps?: Lap[] | null; hideEnds?: boolean }) {
+export function WorkoutCard({ name, blocks, laps, hideEnds, halo = 0 }: { name: string; blocks: Block[]; laps?: Lap[] | null; hideEnds?: boolean; halo?: number }) {
   // pace real por tipo de etapa, na ordem em que aconteceu
   const queue: Record<string, Lap[]> = {};
   for (const l of laps || []) (queue[l.kind] ||= []).push(l);
@@ -176,7 +232,8 @@ export function WorkoutCard({ name, blocks, laps, hideEnds }: { name: string; bl
     return !(edge && (b.step.kind === 'warmup' || b.step.kind === 'cooldown'));
   });
   return (
-    <View style={{ flex: 1, justifyContent: 'center', padding: 22, gap: 14 }}>
+    <View style={{ flex: 1, justifyContent: 'center', padding: 22 }}>
+    <Halo strength={halo} style={{ gap: 14 }}>
       <View>
         <Text style={{ color: C.neon, fontSize: 11, fontWeight: '900', letterSpacing: 1.5, ...shadow }}>{laps?.length ? 'TREINO FEITO' : 'TREINO'}</Text>
         <Text style={{ color: C.white, fontSize: 26, fontWeight: '900', ...shadow }} numberOfLines={2}>
@@ -219,6 +276,7 @@ export function WorkoutCard({ name, blocks, laps, hideEnds }: { name: string; bl
         })}
       </View>
       <Brand />
+    </Halo>
     </View>
   );
 }
