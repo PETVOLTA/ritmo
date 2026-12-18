@@ -1,12 +1,13 @@
 // Metabolismo basal (TMB) e necessidade diária de calorias (NDC), no mesmo formato da calculadora
 // "Magros para sempre" da Unimed (Halpern & Paiva, revista Veja 2010): peso, altura, idade e sexo.
-// TMB pela equação de Harris-Benedict; NDC = TMB × fator de atividade.
+// TMB pela equação de Harris-Benedict na versão arredondada (a mesma da Unimed: homem 76 kg, 173 cm, 34 anos = 1.741,00);
+// NDC = TMB × 1,25 / 1,35 / 1,45 (conferido na calculadora: 2.176,25 / 2.350,35 / 2.524,45).
 
 export type Sexo = 'M' | 'F';
 export type Nivel = 'nenhuma' | 'moderada' | 'intensa';
 
 /** Fatores de atividade da NDC. */
-export const FATORES: Record<Nivel, number> = { nenhuma: 1.2, moderada: 1.55, intensa: 1.725 };
+export const FATORES: Record<Nivel, number> = { nenhuma: 1.25, moderada: 1.35, intensa: 1.45 };
 
 export const NIVEIS: { key: Nivel; titulo: string; exemplo: string }[] = [
   { key: 'nenhuma', titulo: 'Nenhuma atividade física', exemplo: 'Rotina sem treinos' },
@@ -18,8 +19,8 @@ export const NIVEIS: { key: Nivel; titulo: string; exemplo: string }[] = [
 export function tmb(sexo: Sexo, peso: number, alturaCm: number, idade: number): number {
   if (!(peso > 0) || !(alturaCm > 0) || !(idade > 0)) return 0;
   return sexo === 'M'
-    ? 66.47 + 13.75 * peso + 5.003 * alturaCm - 6.755 * idade
-    : 655.1 + 9.563 * peso + 1.85 * alturaCm - 4.676 * idade;
+    ? 66 + 13.7 * peso + 5 * alturaCm - 6.8 * idade
+    : 655 + 9.6 * peso + 1.8 * alturaCm - 4.7 * idade;
 }
 
 /** Necessidade diária de calorias para manter o peso. */
