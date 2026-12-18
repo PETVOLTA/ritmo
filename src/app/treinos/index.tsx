@@ -56,7 +56,7 @@ export default function Treinos() {
       {hx ? (
         <View style={{ backgroundColor: C.card, borderRadius: 18, padding: 14, gap: 10, borderWidth: 1, borderColor: '#FFC24D' }}>
           <Text style={{ color: C.white, fontWeight: '800' }}>
-            Corridas pelo GPS e estações por toque: ao terminar cada estação, toque em TERMINEI. No fim você vê o tempo de cada trecho e as calorias estimadas.
+            Grave como Corrida: o GPS conta cada km e as estações terminam no toque em TERMINEI. No fim você vê o tempo de cada trecho e as calorias estimadas. Na esteira ou indoor, use Pular para fechar cada corrida.
           </Text>
           <Label>Divisão</Label>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>

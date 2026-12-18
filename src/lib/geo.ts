@@ -24,6 +24,7 @@ const STOP_SPEED: Record<ActivityType, number> = {
   ride: 1.2,
   treadmill: 0,
   workout: 0,
+  gym: 0,
 };
 
 export type Cumulative = {
@@ -323,6 +324,8 @@ export function estimateCalories(type: ActivityType, distanceM: number, movingS:
     }
     case 'workout':
       return 8 * weightKg * h;
+    case 'gym':
+      return 5 * weightKg * h; // musculação (MET médio, com os descansos)
   }
 }
 

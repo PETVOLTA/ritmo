@@ -379,7 +379,7 @@ export function discard() {
 
 /** Chamado ao abrir o app: se havia gravação em andamento, religa o GPS. */
 export async function restoreIfNeeded() {
-  const gpsType = state.type !== 'treadmill' && state.type !== 'workout';
+  const gpsType = state.type !== 'treadmill' && state.type !== 'workout' && state.type !== 'gym';
   if (gpsType && (state.status === 'recording' || state.status === 'paused')) {
     await startGps(state.foregroundOnly);
   }

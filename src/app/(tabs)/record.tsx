@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Countdown } from '@/components/Countdown';
 import { GuidedPanel } from '@/components/GuidedPanel';
+import { RestTimer } from '@/components/RestTimer';
 import { LiveMap } from '@/components/LiveMap';
 import { Button, Chip, Icon, Label, Row } from '@/components/ui';
 import { getProfile, saveProfile } from '@/lib/db';
@@ -296,7 +297,9 @@ function LiveView({ onFinish, gpsType }: { onFinish: () => void; gpsType: boolea
               </View>
             </Row>
           </>
-        ) : null}
+        ) : (
+          <RestTimer />
+        )}
       </View>
       )}
 

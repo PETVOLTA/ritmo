@@ -94,6 +94,7 @@ const SPEED_LIMIT: Record<ActivityType, number> = {
   ride: 22,
   treadmill: 6.7,
   workout: 6.7,
+  gym: 0,
 };
 
 /** Maior velocidade sustentada por `windowS` segundos (m/s). Usa as posições, não o "speed" do GPS. */

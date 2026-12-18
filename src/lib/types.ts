@@ -1,4 +1,4 @@
-export type ActivityType = 'run' | 'walk' | 'ride' | 'hike' | 'treadmill' | 'workout';
+export type ActivityType = 'run' | 'walk' | 'ride' | 'hike' | 'treadmill' | 'workout' | 'gym';
 
 export const ACTIVITY_TYPES: { key: ActivityType; label: string; icon: string; gps: boolean }[] = [
   { key: 'run', label: 'Corrida', icon: 'figure.run', gps: true },
@@ -7,6 +7,7 @@ export const ACTIVITY_TYPES: { key: ActivityType; label: string; icon: string; g
   { key: 'hike', label: 'Trilha', icon: 'figure.hiking', gps: true },
   { key: 'treadmill', label: 'Esteira', icon: 'figure.run.treadmill', gps: false },
   { key: 'workout', label: 'Funcional / Hyrox', icon: 'figure.cross.training', gps: false },
+  { key: 'gym', label: 'Academia', icon: 'dumbbell.fill', gps: false },
 ];
 
 export const typeLabel = (t: ActivityType) => ACTIVITY_TYPES.find((x) => x.key === t)?.label ?? t;

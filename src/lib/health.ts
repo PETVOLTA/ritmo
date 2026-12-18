@@ -154,6 +154,9 @@ function mapWorkoutType(t: number): ActivityType {
       return 'ride';
     case A.hiking:
       return 'hike';
+    case A.traditionalStrengthTraining:
+    case A.functionalStrengthTraining:
+      return 'gym';
     default:
       return 'workout';
   }
@@ -169,6 +172,8 @@ function toWorkoutType(t: ActivityType) {
       return A.cycling;
     case 'hike':
       return A.hiking;
+    case 'gym':
+      return A.traditionalStrengthTraining;
     default:
       return A.crossTraining;
   }
@@ -181,6 +186,7 @@ const TITLES: Record<ActivityType, string> = {
   hike: 'Trilha do relógio',
   treadmill: 'Esteira do relógio',
   workout: 'Treino do relógio',
+  gym: 'Musculação do relógio',
 };
 
 type WorkoutJson = {
