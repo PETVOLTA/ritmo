@@ -232,6 +232,7 @@ export default function Profile() {
       <Label>Meus dados</Label>
       <ListItem icon="shoeprints.fill" title="Tênis e bikes" subtitle="Quilometragem de cada equipamento" onPress={() => router.push('/gear')} />
       <ListItem icon="target" title="Metas" onPress={() => router.push('/goals')} />
+      <ListItem icon="flame.fill" title="Metabolismo e calorias" subtitle="Metabolismo basal e quantas calorias comer para manter ou perder peso" onPress={() => router.push('/metabolismo')} />
       <ListItem icon="trophy.fill" title="Recordes pessoais" onPress={() => router.push('/records')} />
 
       <Label>Backup</Label>
