@@ -121,6 +121,8 @@ export async function signOut() {
 /** Exclusão de conta (exigência da Apple). Usa a função fr_delete_my_account do banco (não apaga o login de quem administra box no easytime). */
 export async function deleteAccount() {
   if (!supabase) return;
+  // Garmin: tira a autorização e apaga os treinos recebidos (exigência da Garmin ao excluir a conta)
+  await import('./garmin').then((g) => g.disconnectGarmin()).catch(() => null);
   const { error } = await supabase.rpc('fr_delete_my_account');
   if (error) throw error;
   await supabase.auth.signOut();

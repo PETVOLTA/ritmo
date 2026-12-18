@@ -7,7 +7,8 @@ import { Alert, Linking, Pressable, ScrollView, Switch, Text, View } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Card, Chip, Field, Icon, Label, ListItem, Row } from '@/components/ui';
-import { effectiveMaxHr, getProfile, listActivities, saveProfile } from '@/lib/db';
+import { effectiveMaxHr, getProfile, kvGet, listActivities, saveProfile } from '@/lib/db';
+import { connectGarmin, disconnectGarmin, importGarmin } from '@/lib/garmin';
 import { pickAndRestoreBackup, shareBackup } from '@/lib/files';
 import { fmtKm } from '@/lib/geo';
 import { Wordmark } from '@/components/Brand';
@@ -179,6 +180,7 @@ export default function Profile() {
           else Alert.alert('Não foi possível conectar', 'O acesso ao app Saúde não está disponível nesta instalação. O resto do app funciona normalmente.');
         }}
       />
+      <GarminItem />
       <ListItem icon="applewatch" title="Escolha seu relógio" subtitle="Passo a passo: Garmin, Amazfit (Zepp), Polar, Huawei, COROS, Haylou, Apple Watch" onPress={() => router.push('/relogios')} />
       {p.healthConnected ? (
         <Card style={{ gap: S.md }}>
@@ -274,5 +276,40 @@ export default function Profile() {
         <Text style={{ color: C.gray, fontWeight: '600' }}>versão 1.0</Text>
       </View>
     </ScrollView>
+  );
+}
+
+/** Garmin: conexão direta (os treinos do relógio chegam sozinhos, com mapa, FC e cadência). */
+function GarminItem() {
+  const connected = useData(() => kvGet<boolean>('garminConnected', false));
+  const [busy, setBusy] = useState(false);
+  const onPress = async () => {
+    if (busy) return;
+    if (connected) {
+      Alert.alert('Garmin conectado', 'Os treinos novos do seu relógio chegam sozinhos. Quer desconectar?', [
+        { text: 'Buscar treinos agora', onPress: () => void importGarmin().then((n) => Alert.alert(n ? `${n} treino(s) novo(s) do Garmin` : 'Nenhum treino novo do Garmin')) },
+        { text: 'Desconectar', style: 'destructive', onPress: () => void disconnectGarmin().catch((e) => Alert.alert('Erro', String(e?.message ?? e))) },
+        { text: 'Fechar', style: 'cancel' },
+      ]);
+      return;
+    }
+    setBusy(true);
+    try {
+      const ok = await connectGarmin();
+      if (ok) Alert.alert('Garmin conectado!', 'A partir de agora, cada treino que o relógio sincronizar com o Garmin Connect aparece aqui sozinho (com mapa, FC e cadência). Treinos antigos: use "Importar todo o histórico dos relógios".');
+    } catch (e) {
+      Alert.alert('Não foi possível conectar', String((e as Error)?.message ?? e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <ListItem
+      icon="link"
+      title={busy ? 'Abrindo a Garmin…' : connected ? 'Garmin conectado' : 'Conectar Garmin'}
+      subtitle={connected ? 'Treinos do relógio chegam sozinhos · toque para opções' : 'Conexão direta com o Garmin Connect: mapa, FC e cadência'}
+      right={connected ? <Icon name="checkmark.circle.fill" size={22} color={C.neon} /> : undefined}
+      onPress={() => void onPress()}
+    />
   );
 }

@@ -11,6 +11,7 @@ import { Alert, AppState } from 'react-native';
 
 import { authErrorMessage, handleAuthLink, profileComplete, useAuth } from '@/lib/auth';
 import { getProfile, kvGet, kvSet, migrateEfforts } from '@/lib/db';
+import { garminStatus, importGarmin, setConnected } from '@/lib/garmin';
 import { backfillRecentHeartRate, importWatchWorkouts } from '@/lib/health';
 import { syncActivity, syncPending } from '@/lib/social';
 import { C } from '@/lib/theme';
@@ -47,6 +48,12 @@ function importFromWatch() {
 }
 function syncCloud() {
   void syncPending().catch(() => null);
+  // Garmin: confere se está conectado (pode ter sido em outro aparelho) e puxa os treinos novos
+  void (async () => {
+    const st = await garminStatus();
+    setConnected(st.connected);
+    if (st.connected) await importGarmin();
+  })().catch(() => null);
 }
 
 export default function RootLayout() {
