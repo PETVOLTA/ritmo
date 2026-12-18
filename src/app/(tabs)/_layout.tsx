@@ -13,6 +13,10 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Icon sf={{ default: 'record.circle', selected: 'record.circle.fill' }} />
         <NativeTabs.Trigger.Label>Gravar</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="academia">
+        <NativeTabs.Trigger.Icon sf={{ default: 'dumbbell', selected: 'dumbbell.fill' }} />
+        <NativeTabs.Trigger.Label>Academia</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="matilha">
         <NativeTabs.Trigger.Icon sf={{ default: 'person.3', selected: 'person.3.fill' }} />
         <NativeTabs.Trigger.Label>Matilha</NativeTabs.Trigger.Label>

@@ -157,6 +157,8 @@ export default function RootLayout() {
           <Stack.Screen name="privacidade" options={{ title: 'Privacidade' }} />
           <Stack.Screen name="treinos/index" options={{ title: 'Treinos guiados' }} />
           <Stack.Screen name="treinos/[id]" options={{ title: 'Treino', presentation: 'modal' }} />
+          <Stack.Screen name="academia/ficha/[id]" options={{ title: 'Ficha', presentation: 'modal' }} />
+          <Stack.Screen name="academia/treino" options={{ title: 'Treino', presentation: 'modal' }} />
         </Stack.Protected>
 
         <Stack.Protected guard={authed && recovering}>
