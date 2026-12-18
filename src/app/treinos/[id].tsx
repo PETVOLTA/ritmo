@@ -66,10 +66,32 @@ function StepEditor({ step, onChange, onRemove }: { step: Step; onChange: (s: St
     setPace(paceText(p));
   };
 
+  if (step.kind === 'station') {
+    return (
+      <View style={{ backgroundColor: C.card, borderRadius: 16, padding: 12, gap: 8, borderLeftWidth: 5, borderLeftColor: KIND_COLOR.station }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Text style={{ color: KIND_COLOR.station, fontWeight: '900', fontSize: 16, flex: 1 }}>{step.name || 'Estação'}</Text>
+          <Pressable onPress={onRemove} hitSlop={10} accessibilityLabel="Remover estação">
+            <Icon name="trash" size={16} color={C.muted} />
+          </Pressable>
+        </View>
+        <Label>O que fazer (termina quando tocar em Terminei)</Label>
+        <TextInput
+          defaultValue={step.amount ?? ''}
+          onEndEditing={(e) => onChange({ ...step, amount: e.nativeEvent.text.trim() })}
+          keyboardAppearance="dark"
+          placeholder="ex.: 100 reps · 6 kg"
+          placeholderTextColor={C.gray}
+          style={{ height: 44, borderRadius: 10, backgroundColor: C.bg, color: C.white, paddingHorizontal: 10, fontWeight: '800', fontSize: 17 }}
+        />
+      </View>
+    );
+  }
+
   return (
     <View style={{ backgroundColor: C.card, borderRadius: 16, padding: 12, gap: 10, borderLeftWidth: 5, borderLeftColor: KIND_COLOR[step.kind] }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-        {KINDS.map((k) => (
+        {(step.kind === 'run' ? [...KINDS, 'run' as const] : KINDS).map((k) => (
           <Pressable
             key={k}
             onPress={() => onChange({ ...step, kind: k })}

@@ -11,6 +11,7 @@ import {
   deleteActivity,
   effectiveMaxHr,
   getActivity,
+  getGuided,
   getHeartRate,
   getProfile,
   getTrack,
@@ -39,6 +40,8 @@ import { deleteCloudActivity, segmentMatchesFor, syncActivity, useAsync } from '
 import { sprint100 } from '@/lib/social-geo';
 import { VISIBILITY, type Visibility } from '@/lib/types';
 import { GOLD } from '@/components/ShareCards';
+import { hyroxCalories, hyroxSplit } from '@/lib/hyrox';
+import type { GuidedResult } from '@/lib/guided';
 import { C, F, R, S } from '@/lib/theme';
 import { isPaceType, typeIcon, typeLabel } from '@/lib/types';
 import { fmtDate, useData } from '@/lib/useData';
@@ -52,6 +55,7 @@ export default function ActivityDetail() {
   const efforts = useData(() => activityEfforts(id), [id]);
   const gear = useData(listGear).find((g) => g.id === a?.gear_id);
   const profile = useData(getProfile);
+  const guided = useMemo(() => getGuided(id), [id]);
   const [loadingHr, setLoadingHr] = useState(false);
 
   const sprint = useMemo(() => (a ? sprint100(track, a.type) : null), [track, a]);
@@ -207,6 +211,8 @@ export default function ActivityDetail() {
               </Row>
             ) : null}
           </Card>
+
+          {guided?.laps.some((l) => l.kind === 'station') ? <HyroxResult g={guided} weight={profile.weight} /> : null}
 
           {a.photo_uri ? <Image source={{ uri: a.photo_uri }} style={{ width: '100%', height: 300, borderRadius: R.md }} contentFit="cover" /> : null}
 
@@ -445,6 +451,35 @@ function MatilhaCard({ localId, cloudId, visibility, hasTrack, sprint }: { local
       {hasTrack ? (
         <Button title="Criar trajeto do Território com este treino" icon="crown" variant="ghost" onPress={() => router.push(`/social/territorio/novo?from=${localId}`)} />
       ) : null}
+    </Card>
+  );
+}
+
+/** HYROX: tempo e calorias (estimadas) de cada corrida e estação. */
+function HyroxResult({ g, weight }: { g: GuidedResult; weight: number }) {
+  const kc = hyroxCalories(g.laps, weight);
+  const sp = hyroxSplit(g.laps);
+  return (
+    <Card style={{ gap: S.sm, borderWidth: 1, borderColor: GOLD }}>
+      <Label color={GOLD}>HYROX · trechos</Label>
+      <Row style={{ gap: S.lg }}>
+        <Stat label="Corrida" value={fmtDuration(sp.run)} />
+        <Stat label="Estações" value={fmtDuration(sp.stations)} />
+        <Stat label="Calorias" value={`~${Math.round(kc.total)}`} unit="kcal" color={GOLD} />
+      </Row>
+      {kc.trechos.map((t, i) => (
+        <Row key={i} style={{ justifyContent: 'space-between', paddingVertical: 6, borderTopWidth: 1, borderTopColor: C.graphite }}>
+          <Text style={{ color: t.kind === 'station' ? GOLD : C.white, fontWeight: '800', flex: 1 }} numberOfLines={1}>
+            {t.label}
+          </Text>
+          <Text style={{ color: C.white, fontWeight: '800', width: 70, textAlign: 'right', fontVariant: ['tabular-nums'] }}>{fmtDuration(t.time)}</Text>
+          <Text style={{ color: C.muted, fontWeight: '700', width: 80, textAlign: 'right' }}>~{Math.round(t.kcal)} kcal</Text>
+        </Row>
+      ))}
+      <Text style={{ color: C.gray, fontSize: 12 }}>
+        Calorias aproximadas: corrida pela distância e pelo seu peso; estações pelo gasto médio de cada exercício (MET) × peso × tempo. O tempo de cada estação inclui a
+        transição (Roxzone).
+      </Text>
     </Card>
   );
 }

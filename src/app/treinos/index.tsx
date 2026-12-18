@@ -1,8 +1,11 @@
 import { router, Stack } from 'expo-router';
+import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Empty, Icon } from '@/components/ui';
+import { Button, Chip, Empty, Icon, Label } from '@/components/ui';
+import { DIVISIONS, FORMATOS, hyroxWorkout, type Division, type Formato } from '@/lib/hyrox';
+import { getProfile } from '@/lib/db';
 import { C, S } from '@/lib/theme';
 import { useData } from '@/lib/useData';
 import {
@@ -28,6 +31,9 @@ export default function Treinos() {
   const insets = useSafeAreaInsets();
   const list = useData(listWorkouts);
   const selected = useData(selectedWorkoutId);
+  const [hx, setHx] = useState(false);
+  const [division, setDivision] = useState<Division>(getProfile().sex === 'F' ? 'open-f' : 'open-m');
+  const [formato, setFormato] = useState<Formato>('completo');
 
   const use = (w: Workout) => {
     selectWorkout(w.id);
@@ -46,6 +52,42 @@ export default function Treinos() {
         Monte o treino (ex.: 7 tiros de 400 m a 3:50 com descanso de 1 km a 7:00). Na corrida o app avisa por voz cada etapa, se você está fora do pace e mostra a evolução do treino.
       </Text>
       <Button title="Criar treino" icon="plus" onPress={() => router.push('/treinos/novo')} />
+      <Button title="Montar treino HYROX" icon="figure.strengthtraining.functional" variant="secondary" onPress={() => setHx((v) => !v)} />
+      {hx ? (
+        <View style={{ backgroundColor: C.card, borderRadius: 18, padding: 14, gap: 10, borderWidth: 1, borderColor: '#FFC24D' }}>
+          <Text style={{ color: C.white, fontWeight: '800' }}>
+            Corridas pelo GPS e estações por toque: ao terminar cada estação, toque em TERMINEI. No fim você vê o tempo de cada trecho e as calorias estimadas.
+          </Text>
+          <Label>Divisão</Label>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {DIVISIONS.map((d) => (
+              <Chip key={d.key} label={d.label} active={division === d.key} onPress={() => setDivision(d.key)} />
+            ))}
+          </View>
+          <Label>Formato</Label>
+          {FORMATOS.map((f) => (
+            <Pressable
+              key={f.key}
+              onPress={() => setFormato(f.key)}
+              style={{ borderRadius: 12, padding: 10, borderWidth: 1, borderColor: formato === f.key ? '#FFC24D' : C.graphite, backgroundColor: formato === f.key ? 'rgba(255,194,77,0.10)' : 'transparent' }}>
+              <Text style={{ color: C.white, fontWeight: '800' }}>{f.label}</Text>
+              <Text style={{ color: C.muted, fontSize: 13 }}>{f.desc}</Text>
+            </Pressable>
+          ))}
+          <Button
+            title="Criar e usar na próxima gravação"
+            icon="checkmark"
+            onPress={() => {
+              const w = hyroxWorkout(division, formato);
+              saveWorkout(w);
+              selectWorkout(w.id);
+              setHx(false);
+              router.back();
+            }}
+          />
+          <Text style={{ color: C.gray, fontSize: 12 }}>Pesos das estações da prova oficial. Dá para ajustar tocando no treino depois de criado.</Text>
+        </View>
+      ) : null}
 
       {list.length === 0 ? (
         <View style={{ gap: S.sm }}>
@@ -91,7 +133,7 @@ export default function Treinos() {
             </View>
             <View style={{ flexDirection: 'row', gap: 2, height: 8 }}>
               {steps.map((s, i) => (
-                <View key={i} style={{ flex: Math.max(1, (s.dist ?? 0) / 100 + (s.dur ?? 0) / 30), backgroundColor: KIND_COLOR[s.kind], borderRadius: 3 }} />
+                <View key={i} style={{ flex: Math.max(1, (s.dist ?? 0) / 100 + (s.dur ?? s.est ?? 0) / 30), backgroundColor: KIND_COLOR[s.kind], borderRadius: 3 }} />
               ))}
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>

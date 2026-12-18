@@ -48,7 +48,17 @@ export function GuidedPanel({ v, pace, onSkip }: { v: GuidedView; pace: number |
           <Text style={{ color: C.white, fontSize: 64, fontWeight: '900', letterSpacing: -2, fontVariant: ['tabular-nums'] }}>{v.remaining}</Text>
           <Text style={{ color: C.muted, fontSize: 18, fontWeight: '800' }}>{v.remainingUnit}</Text>
         </View>
-        {!v.finished ? (
+        {v.detail ? <Text style={{ color: v.color, fontSize: 22, fontWeight: '900' }}>{v.detail}</Text> : null}
+        {v.manual ? (
+          <Pressable
+            onPress={onSkip}
+            accessibilityLabel="Terminei a estação"
+            style={{ backgroundColor: v.color, borderRadius: 18, paddingVertical: 20, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 10 }}>
+            <Icon name="checkmark.circle.fill" size={26} color={C.bg} />
+            <Text style={{ color: C.bg, fontSize: 22, fontWeight: '900', letterSpacing: 0.5 }}>TERMINEI</Text>
+          </Pressable>
+        ) : null}
+        {!v.finished && !v.manual ? (
           <View style={{ height: 8, borderRadius: 4, backgroundColor: C.graphite, overflow: 'hidden' }}>
             <View style={{ width: `${Math.round(v.stepProgress * 100)}%`, height: '100%', backgroundColor: v.color }} />
           </View>

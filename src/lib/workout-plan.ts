@@ -1,18 +1,49 @@
 // Treinos personalizados — funções puras (sem banco), testadas em tests/workouts.test.ts.
 
-export type StepKind = 'warmup' | 'work' | 'rest' | 'cooldown';
-/** Uma etapa: termina por distância (m) OU por tempo (s). Pace alvo em s/km (opcional). */
-export type Step = { id: string; kind: StepKind; dist: number | null; dur: number | null; pace: number | null };
+export type StepKind = 'warmup' | 'work' | 'rest' | 'cooldown' | 'run' | 'station';
+/**
+ * Uma etapa: termina por distância (m) OU por tempo (s). Pace alvo em s/km (opcional).
+ * Estação (HYROX/CrossFit): sem distância nem tempo — termina quando o atleta toca em "Terminei".
+ */
+export type Step = {
+  id: string;
+  kind: StepKind;
+  dist: number | null;
+  dur: number | null;
+  pace: number | null;
+  /** nome próprio da etapa (ex.: "Corrida 3", "SkiErg") */
+  name?: string;
+  /** chave da estação HYROX (ver hyrox.ts) */
+  st?: string;
+  /** o que fazer na estação (ex.: "1.000 m", "100 reps · 6 kg") */
+  amount?: string;
+  /** tempo estimado da estação, para a barra de evolução */
+  est?: number;
+};
 export type Block =
   | { id: string; type: 'step'; step: Step }
   | { id: string; type: 'repeat'; times: number; steps: Step[]; skipLastRest: boolean };
-export type Workout = { id: string; name: string; blocks: Block[]; tolerance: number; createdAt: number };
+export type Workout = { id: string; name: string; blocks: Block[]; tolerance: number; createdAt: number; hyrox?: { division: string } };
 
 /** Etapa já "desenrolada" na ordem em que acontece. */
 export type FlatStep = Step & { label: string; short: string; rep: number | null; reps: number | null };
 
-export const KIND_LABEL: Record<StepKind, string> = { warmup: 'Aquecimento', work: 'Tiro', rest: 'Descanso', cooldown: 'Desaquecimento' };
-export const KIND_COLOR: Record<StepKind, string> = { warmup: '#8B8E94', work: '#00F52A', rest: '#3B82F6', cooldown: '#8B8E94' };
+export const KIND_LABEL: Record<StepKind, string> = {
+  warmup: 'Aquecimento',
+  work: 'Tiro',
+  rest: 'Descanso',
+  cooldown: 'Desaquecimento',
+  run: 'Corrida',
+  station: 'Estação',
+};
+export const KIND_COLOR: Record<StepKind, string> = {
+  warmup: '#8B8E94',
+  work: '#00F52A',
+  rest: '#3B82F6',
+  cooldown: '#8B8E94',
+  run: '#00F52A',
+  station: '#FFC24D',
+};
 const FREE_PACE = 360; // 6:00/km para estimar etapas sem pace alvo
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
@@ -23,6 +54,8 @@ export function newStep(kind: StepKind, patch: Partial<Step> = {}): Step {
     work: { dist: 400, pace: 230 },
     rest: { dist: 1000, pace: 420 },
     cooldown: { dist: 1000, pace: null },
+    run: { dist: 1000, pace: null },
+    station: { est: 300 },
   };
   return { id: uid(), kind, dist: null, dur: null, pace: null, ...base[kind], ...patch };
 }
@@ -46,7 +79,8 @@ export function flatten(w: Workout): FlatStep[] {
   const out: FlatStep[] = [];
   for (const b of w.blocks) {
     if (b.type === 'step') {
-      out.push({ ...b.step, label: KIND_LABEL[b.step.kind], short: KIND_LABEL[b.step.kind], rep: null, reps: null });
+      const name = b.step.name || KIND_LABEL[b.step.kind];
+      out.push({ ...b.step, label: name, short: name, rep: null, reps: null });
       continue;
     }
     for (let i = 1; i <= b.times; i++) {
@@ -62,11 +96,16 @@ export function flatten(w: Workout): FlatStep[] {
 }
 
 /** Duração estimada de uma etapa em segundos (para a barra de evolução e o resumo). */
+export function isStation(s: Step) {
+  return s.kind === 'station';
+}
 export function stepSeconds(s: Step): number {
+  if (isStation(s)) return s.est ?? 300;
   if (s.dur) return s.dur;
   return ((s.dist ?? 0) / 1000) * (s.pace ?? FREE_PACE);
 }
 export function stepMeters(s: Step): number {
+  if (isStation(s)) return 0;
   if (s.dist) return s.dist;
   return s.dur && s.pace ? (s.dur / s.pace) * 1000 : s.dur ? (s.dur / FREE_PACE) * 1000 : 0;
 }
@@ -89,11 +128,13 @@ export function durText(s: number) {
   return r ? `${m}:${String(r).padStart(2, '0')}` : `${m} min`;
 }
 export function stepText(s: Step) {
+  if (isStation(s)) return s.amount || 'termina quando você tocar em Terminei';
   const amount = s.dist ? distText(s.dist) : durText(s.dur ?? 0);
   return s.pace ? `${amount} · pace ${paceText(s.pace)} /km` : `${amount} · ritmo livre`;
 }
 /** Fala em português: "400 metros a 3 e 50 por quilômetro". */
 export function stepSpeech(s: FlatStep) {
+  if (isStation(s)) return `${s.label}. ${(s.amount || '').replace(/·/g, ',')}. Quando terminar, toque em terminei.`;
   const amount = s.dist
     ? s.dist >= 1000
       ? `${String(+(s.dist / 1000).toFixed(1)).replace('.', ' vírgula ')} quilômetro${s.dist === 1000 ? '' : 's'}`

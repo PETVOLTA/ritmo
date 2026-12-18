@@ -7,7 +7,7 @@ import { kvGet, kvSet } from './db';
 import { KIND_COLOR, distText, flatten, paceSpeech, paceText, stepSeconds, stepSpeech, type Block, type FlatStep, type StepKind, type Workout } from './workout-plan';
 
 /** Etapa realizada (para compartilhar o treino e recortar aquecimento/desaquecimento). */
-export type Lap = { kind: StepKind; label: string; target: number | null; startDist: number; endDist: number; time: number };
+export type Lap = { kind: StepKind; label: string; target: number | null; startDist: number; endDist: number; time: number; st?: string };
 /** O que fica salvo junto com a atividade quando foi um treino guiado. */
 export type GuidedResult = { name: string; blocks: Block[]; laps: Lap[] };
 
@@ -61,7 +61,7 @@ export function endGuided() {
 function closeLap(distance: number, t: number) {
   const s = g.steps[g.index];
   if (!s) return;
-  (g.laps ||= []).push({ kind: s.kind, label: s.label, target: s.pace, startDist: g.stepStartDist, endDist: distance, time: Math.max(0, t - g.stepStartT) });
+  (g.laps ||= []).push({ kind: s.kind, label: s.label, target: s.pace, startDist: g.stepStartDist, endDist: distance, time: Math.max(0, t - g.stepStartT), st: s.st });
 }
 
 /** Resultado do treino guiado (etapas feitas), para salvar com a atividade. */
@@ -69,7 +69,8 @@ export function guidedResult(distance: number, t: number): GuidedResult | null {
   if (!g.active) return null;
   const laps = [...(g.laps || [])];
   const s = g.steps[g.index];
-  if (s && distance - g.stepStartDist > 10) laps.push({ kind: s.kind, label: s.label, target: s.pace, startDist: g.stepStartDist, endDist: distance, time: Math.max(0, t - g.stepStartT) });
+  if (s && (distance - g.stepStartDist > 10 || (s.kind === 'station' && t - g.stepStartT > 5)))
+    laps.push({ kind: s.kind, label: s.label, target: s.pace, startDist: g.stepStartDist, endDist: distance, time: Math.max(0, t - g.stepStartT), st: s.st });
   return { name: g.name, blocks: g.blocks || [], laps };
 }
 
@@ -151,6 +152,9 @@ export type GuidedView = {
   progress: number; // treino inteiro 0..1
   segs: { flex: number; color: string; fill: number }[];
   short: string; // "T3/7"
+  /** estação: termina no toque em "Terminei" */
+  manual: boolean;
+  detail: string | null; // "100 reps · 6 kg"
 };
 
 export function guidedView(distance: number, t: number): GuidedView | null {
@@ -165,7 +169,11 @@ export function guidedView(distance: number, t: number): GuidedView | null {
   if (s) {
     const doneDist = distance - g.stepStartDist;
     const doneT = t - g.stepStartT;
-    if (s.dist) {
+    if (s.kind === 'station') {
+      part = Math.min(0.95, doneT / Math.max(30, stepSeconds(s)));
+      remaining = `${Math.floor(doneT / 60)}:${String(Math.floor(doneT % 60)).padStart(2, '0')}`;
+      unit = 'na estação';
+    } else if (s.dist) {
       part = Math.min(1, doneDist / s.dist);
       const left = Math.max(0, s.dist - doneDist);
       remaining = left >= 1000 ? distText(left).replace(' km', '') : String(Math.round(left));
@@ -190,9 +198,17 @@ export function guidedView(distance: number, t: number): GuidedView | null {
     target: s?.pace ?? null,
     range: s?.pace ? `${paceText(s.pace - g.tolerance)} a ${paceText(s.pace + g.tolerance)}` : null,
     status: s?.pace ? g.alert : null,
-    next: next ? `${next.label} · ${next.dist ? distText(next.dist) : `${Math.round((next.dur ?? 0) / 60)} min`}${next.pace ? ` a ${paceText(next.pace)}` : ''}` : finished ? null : 'Fim do treino',
+    next: next
+      ? next.kind === 'station'
+        ? `${next.label}${next.amount ? ` · ${next.amount}` : ''}`
+        : `${next.label} · ${next.dist ? distText(next.dist) : `${Math.round((next.dur ?? 0) / 60)} min`}${next.pace ? ` a ${paceText(next.pace)}` : ''}`
+      : finished
+        ? null
+        : 'Fim do treino',
     progress: finished ? 1 : doneW / total,
     segs: g.steps.map((st, i) => ({ flex: weights[i], color: KIND_COLOR[st.kind], fill: i < g.index ? 1 : i === g.index ? part : 0 })),
     short: s ? s.short : 'Fim',
+    manual: s?.kind === 'station',
+    detail: s?.kind === 'station' ? (s.amount ?? null) : null,
   };
 }

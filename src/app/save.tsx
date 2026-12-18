@@ -6,7 +6,9 @@ import { ActivityForm, type FormValue } from '@/components/ActivityForm';
 import { RouteSvg } from '@/components/charts';
 import { Button, Card, Row, Stat } from '@/components/ui';
 import { buildFromTrack } from '@/lib/compute';
-import { getActivity, insertActivity, kvGet } from '@/lib/db';
+import { getActivity, getProfile, insertActivity, kvGet } from '@/lib/db';
+import type { GuidedResult } from '@/lib/guided';
+import { hyroxCalories } from '@/lib/hyrox';
 import { fmtDuration, fmtKm, fmtPace, fmtSpeed, paceFrom } from '@/lib/geo';
 import { saveToHealth, syncActivityHeartRate } from '@/lib/health';
 import { syncActivity } from '@/lib/social';
@@ -27,7 +29,13 @@ export default function Save() {
     const base = buildFromTrack(points, r.type, r.startedAt, endTs, active);
     return { title: autoTitle(r.type, r.startedAt), description: '', type: r.type, gear_id: base.gear_id, effort: null, photo_uri: null };
   });
-  const stats = useMemo(() => buildFromTrack(points, form.type, r.startedAt, endTs, active), [points, form.type, r.startedAt, endTs, active]);
+  const pending = useMemo(() => kvGet<GuidedResult | null>('pendingGuided', null), []);
+  const stats = useMemo(() => {
+    const base = buildFromTrack(points, form.type, r.startedAt, endTs, active);
+    // HYROX: as estações não têm distância — soma corrida + estações (MET × peso × tempo)
+    if (pending?.laps?.some((l) => l.kind === 'station')) return { ...base, calories: hyroxCalories(pending.laps, getProfile().weight).total };
+    return base;
+  }, [points, form.type, r.startedAt, endTs, active, pending]);
 
   const onSave = () => {
     const id = insertActivity(
@@ -40,10 +48,7 @@ export default function Save() {
         photo_uri: form.photo_uri,
         visibility: form.visibility ?? null,
         source: 'gps',
-        guided: (() => {
-          const g = kvGet<unknown>('pendingGuided', null);
-          return g ? JSON.stringify(g) : null;
-        })(),
+        guided: pending ? JSON.stringify(pending) : null,
       },
       gps ? points : null,
     );
