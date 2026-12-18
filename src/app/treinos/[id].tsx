@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Field, Icon, Label } from '@/components/ui';
 import { C, S } from '@/lib/theme';
+import { EXTRA_EXERCISES, STATIONS, stationByName } from '@/lib/hyrox';
 import {
   KIND_COLOR,
   KIND_LABEL,
@@ -70,13 +71,37 @@ function StepEditor({ step, onChange, onRemove }: { step: Step; onChange: (s: St
     return (
       <View style={{ backgroundColor: C.card, borderRadius: 16, padding: 12, gap: 8, borderLeftWidth: 5, borderLeftColor: KIND_COLOR.station }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Text style={{ color: KIND_COLOR.station, fontWeight: '900', fontSize: 16, flex: 1 }}>{step.name || 'Estação'}</Text>
+          <Text style={{ color: KIND_COLOR.station, fontWeight: '900', fontSize: 12, letterSpacing: 1, flex: 1 }}>ESTAÇÃO</Text>
           <Pressable onPress={onRemove} hitSlop={10} accessibilityLabel="Remover estação">
             <Icon name="trash" size={16} color={C.muted} />
           </Pressable>
         </View>
-        <Label>O que fazer (termina quando tocar em Terminei)</Label>
+        <Label>Exercício</Label>
         <TextInput
+          key={`n-${step.name}`}
+          defaultValue={step.name ?? ''}
+          onEndEditing={(e) => {
+            const name = e.nativeEvent.text.trim() || 'Estação';
+            onChange({ ...step, name, st: stationByName(name)?.key });
+          }}
+          keyboardAppearance="dark"
+          placeholder="ex.: Bike Erg, Thruster…"
+          placeholderTextColor={C.gray}
+          style={{ height: 44, borderRadius: 10, backgroundColor: C.bg, color: KIND_COLOR.station, paddingHorizontal: 10, fontWeight: '900', fontSize: 17 }}
+        />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+          {[...STATIONS.map((x) => x.name), ...EXTRA_EXERCISES.map((x) => x.name)].map((n) => (
+            <Pressable
+              key={n}
+              onPress={() => onChange({ ...step, name: n, st: stationByName(n)?.key })}
+              style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 99, backgroundColor: step.name === n ? KIND_COLOR.station : C.graphite }}>
+              <Text style={{ color: step.name === n ? C.bg : C.white, fontWeight: '700', fontSize: 13 }}>{n}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+        <Label>Quantidade / carga (termina quando tocar em Terminei)</Label>
+        <TextInput
+          key={`a-${step.id}`}
           defaultValue={step.amount ?? ''}
           onEndEditing={(e) => onChange({ ...step, amount: e.nativeEvent.text.trim() })}
           keyboardAppearance="dark"
@@ -239,6 +264,29 @@ export default function EditWorkout() {
           ),
         )}
 
+        {w.hyrox || w.blocks.some((b) => b.type === 'step' && b.step.kind === 'station') ? (
+          <View style={{ flexDirection: 'row', gap: S.sm }}>
+            <Button
+              title="Corrida"
+              icon="plus"
+              variant="ghost"
+              style={{ flex: 1 }}
+              onPress={() =>
+                setW((x) => ({
+                  ...x,
+                  blocks: [...x.blocks, { id: uid(), type: 'step', step: newStep('run', { name: `Corrida ${x.blocks.filter((b) => b.type === 'step' && b.step.kind === 'run').length + 1}` }) }],
+                }))
+              }
+            />
+            <Button
+              title="Estação"
+              icon="plus"
+              variant="ghost"
+              style={{ flex: 1 }}
+              onPress={() => setW((x) => ({ ...x, blocks: [...x.blocks, { id: uid(), type: 'step', step: newStep('station', { name: 'Nova estação', amount: '' }) }] }))}
+            />
+          </View>
+        ) : null}
         <View style={{ flexDirection: 'row', gap: S.sm }}>
           <Button
             title="Etapa"

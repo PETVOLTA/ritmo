@@ -45,6 +45,25 @@ export const STATIONS: Station[] = [
   { key: 'wallballs', name: 'Wall Balls', qty: 100, unit: 'reps', met: 8, est: 330, load: { 'open-m': '6 kg', 'open-f': '4 kg', 'pro-m': '9 kg', 'pro-f': '6 kg' } },
 ];
 export const stationByKey = (k?: string) => STATIONS.find((s) => s.key === k) ?? null;
+export const stationByName = (n?: string) => STATIONS.find((s) => s.name.toLowerCase() === (n || '').trim().toLowerCase()) ?? null;
+
+/** Exercícios comuns em provas e treinos não oficiais (para escolher rápido ao editar uma estação). */
+export const EXTRA_EXERCISES: { name: string; met: number }[] = [
+  { name: 'Bike Erg', met: 8.5 },
+  { name: 'Assault Bike', met: 10 },
+  { name: 'Burpees', met: 8 },
+  { name: 'Box Jump', met: 8 },
+  { name: 'Thruster', met: 8 },
+  { name: 'Kettlebell Swing', met: 9 },
+  { name: 'Pular corda', met: 11 },
+  { name: 'Agachamento', met: 6 },
+  { name: 'Flexão', met: 8 },
+  { name: 'Abdominal', met: 4 },
+  { name: 'Corrida na esteira', met: 9 },
+  { name: 'Shuttle run', met: 9 },
+];
+export const metOf = (st?: string, name?: string) =>
+  stationByKey(st)?.met ?? stationByName(name)?.met ?? EXTRA_EXERCISES.find((e) => e.name.toLowerCase() === (name || '').trim().toLowerCase())?.met ?? 8;
 
 const fmtQty = (q: number, unit: 'm' | 'reps') => (unit === 'm' ? `${q.toLocaleString('pt-BR')} m` : `${q} reps`);
 
@@ -80,8 +99,7 @@ export function hyroxCalories(laps: Lap[], weightKg: number): { trechos: TrechoK
   const trechos = laps.map((l): TrechoKcal => {
     const dist = Math.max(0, l.endDist - l.startDist);
     if (l.kind === 'station') {
-      const st = stationByKey(l.st);
-      return { label: l.label, kind: 'station', time: l.time, dist: 0, kcal: (st?.met ?? 8) * w * (l.time / 3600) };
+      return { label: l.label, kind: 'station', time: l.time, dist: 0, kcal: metOf(l.st, l.label) * w * (l.time / 3600) };
     }
     if (l.kind === 'run') return { label: l.label, kind: 'run', time: l.time, dist, kcal: estimateCalories('run', dist, l.time, w) };
     return { label: l.label, kind: 'other', time: l.time, dist, kcal: estimateCalories('run', dist, l.time, w) };

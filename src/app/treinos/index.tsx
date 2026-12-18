@@ -85,7 +85,7 @@ export default function Treinos() {
               router.back();
             }}
           />
-          <Text style={{ color: C.gray, fontSize: 12 }}>Pesos das estações da prova oficial. Dá para ajustar tocando no treino depois de criado.</Text>
+          <Text style={{ color: C.gray, fontSize: 12 }}>Vem com as estações e pesos da prova oficial. Para prova não oficial ou treino diferente, toque no treino criado: dá para trocar o exercício, a quantidade, e adicionar ou tirar corridas e estações.</Text>
         </View>
       ) : null}
 

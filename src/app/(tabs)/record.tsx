@@ -130,15 +130,17 @@ export default function Record() {
         <Pressable
           onPress={() => router.push('/treinos')}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.card, borderRadius: 16, padding: 14, borderWidth: workout ? 2 : 0, borderColor: C.neon }}>
-          <Icon name={workout ? 'list.bullet.rectangle.fill' : 'figure.run.circle'} size={26} color={workout ? C.neon : C.muted} />
+          <Icon name={workout ? 'list.bullet.rectangle.fill' : 'plus.circle.fill'} size={26} color={workout ? C.neon : C.neon} />
           <View style={{ flex: 1 }}>
-            <Text style={{ color: C.white, fontWeight: '800', fontSize: 16 }}>{workout ? workout.name : 'Treino livre'}</Text>
+            <Text style={{ color: C.white, fontWeight: '800', fontSize: 16 }}>{workout ? workout.name : 'Criar treino'}</Text>
             <Text style={{ color: C.muted, fontWeight: '600', fontSize: 13 }}>
-              {workout ? `Treino guiado · ${distText(totals(workout).meters)} · ${totals(workout).steps} etapas` : 'Toque para escolher ou criar um treino guiado'}
+              {workout
+                ? `Treino guiado · ${distText(totals(workout).meters)} · ${totals(workout).steps} etapas`
+                : 'Monte um treino (tiros, HYROX…) ou escolha um salvo. Sem treino, grava livre.'}
             </Text>
           </View>
           {workout ? (
-            <Pressable onPress={() => selectWorkout(null)} hitSlop={10} accessibilityLabel="Voltar ao treino livre">
+            <Pressable onPress={() => selectWorkout(null)} hitSlop={10} accessibilityLabel="Tirar o treino e gravar livre">
               <Icon name="xmark.circle.fill" size={22} color={C.muted} />
             </Pressable>
           ) : (
