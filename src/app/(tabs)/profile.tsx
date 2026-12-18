@@ -175,14 +175,11 @@ export default function Profile() {
         right={p.healthConnected ? <Icon name="checkmark.circle.fill" size={22} color={C.neon} /> : undefined}
         onPress={async () => {
           const ok = await connectHealth();
-          Alert.alert(
-            ok ? 'Pronto!' : 'Não foi possível conectar',
-            ok
-              ? 'No app Haylou Fun, ative a sincronização com o app Saúde. Depois de cada treino, sincronize o relógio e a FC aparece na atividade.'
-              : 'O acesso ao app Saúde não está disponível nesta instalação. O resto do app funciona normalmente.',
-          );
+          if (ok) router.push('/relogios');
+          else Alert.alert('Não foi possível conectar', 'O acesso ao app Saúde não está disponível nesta instalação. O resto do app funciona normalmente.');
         }}
       />
+      <ListItem icon="applewatch" title="Escolha seu relógio" subtitle="Passo a passo: Garmin, Amazfit (Zepp), Polar, Huawei, COROS, Haylou, Apple Watch" onPress={() => router.push('/relogios')} />
       {p.healthConnected ? (
         <Card style={{ gap: S.md }}>
           {fitness.vo2max || fitness.restingHr ? (

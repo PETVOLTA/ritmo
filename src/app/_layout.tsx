@@ -134,6 +134,7 @@ export default function RootLayout() {
           <Stack.Screen name="gear" options={{ title: 'Equipamentos' }} />
           <Stack.Screen name="goals" options={{ title: 'Metas' }} />
           <Stack.Screen name="metabolismo" options={{ title: 'Metabolismo e calorias' }} />
+          <Stack.Screen name="relogios" options={{ title: 'Escolha seu relógio' }} />
           <Stack.Screen name="records" options={{ title: 'Recordes pessoais' }} />
           <Stack.Screen name="mapa/[id]" options={{ title: 'Mapa', presentation: 'fullScreenModal' }} />
           <Stack.Screen name="social/atletas" options={{ title: 'Atletas' }} />
