@@ -1,6 +1,7 @@
 // O import abaixo registra a tarefa de GPS em segundo plano — precisa acontecer logo na abertura do app.
 import { restoreIfNeeded } from '@/lib/recorder';
 
+import { BarlowCondensed_800ExtraBold_Italic, BarlowCondensed_900Black_Italic } from '@expo-google-fonts/barlow-condensed';
 import { RussoOne_400Regular, useFonts } from '@expo-google-fonts/russo-one';
 import * as Linking from 'expo-linking';
 import { DarkTheme, router, Stack, ThemeProvider } from 'expo-router';
@@ -57,7 +58,7 @@ function syncCloud() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ RussoOne_400Regular });
+  const [fontsLoaded] = useFonts({ RussoOne_400Regular, BarlowCondensed_900Black_Italic, BarlowCondensed_800ExtraBold_Italic });
   const { session, loaded, enabled, recovering } = useAuth();
   const profile = useData(getProfile);
 

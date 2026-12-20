@@ -9,8 +9,23 @@ import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient as SvgLinearGradient, Rect, Stop } from 'react-native-svg';
 import { captureRef } from 'react-native-view-shot';
 
-import { RouteSvg } from '@/components/charts';
-import { Brand, Checker, EffortsCard, Halo, PRCard, SplitsBlock, SplitsCard, WorkoutCard, type HaloLevel } from '@/components/ShareCards';
+import { NeonRoute } from '@/components/NeonRoute';
+import {
+  Brand,
+  ChaoCard,
+  Checker,
+  EffortsCard,
+  GiganteCard,
+  Halo,
+  PeitoCard,
+  PRCard,
+  SplitsBlock,
+  SplitsCard,
+  TrajetoCard,
+  WorkoutCard,
+  type HaloLevel,
+  type ShareNumbers,
+} from '@/components/ShareCards';
 import { Button, Chip, Label, Row } from '@/components/ui';
 import { activityEfforts, getActivity, getGuided, getTrack } from '@/lib/db';
 import { listWorkouts } from '@/lib/workouts';
@@ -19,7 +34,7 @@ import { C, S } from '@/lib/theme';
 import { isPaceType, typeLabel } from '@/lib/types';
 import { fmtDateShort } from '@/lib/useData';
 
-type Template = 'sticker' | 'combo' | 'dark' | 'photo' | 'splits' | 'pr' | 'marcas' | 'treino';
+type Template = 'chao' | 'trajeto' | 'gigante' | 'peito' | 'sticker' | 'combo' | 'dark' | 'photo' | 'splits' | 'pr' | 'marcas' | 'treino';
 type Trecho = 'all' | 'main' | 'custom';
 type Format = 'story' | 'feed';
 
@@ -34,7 +49,7 @@ export default function Share() {
   const prs = useMemo(() => activityEfforts(id).filter((e) => e.rank === 1), [id]);
   const fullCoords = useMemo(() => previewCoords(track, 600), [track]);
   const [tpl, setTpl] = useState<Template>(() =>
-    params.tpl === 'pr' && prs.length ? 'pr' : prs.length ? 'pr' : fullCoords.length > 1 ? 'sticker' : 'dark',
+    params.tpl === 'pr' && prs.length ? 'pr' : prs.length ? 'pr' : fullCoords.length > 1 ? 'chao' : 'peito',
   );
   const [format, setFormat] = useState<Format>('story');
   const [clear, setClear] = useState(true); // fundo transparente (PNG recortado) nos cards de texto
@@ -108,7 +123,16 @@ export default function Share() {
     pr: prTime.has(e.label) && Math.abs((prTime.get(e.label) ?? 0) - e.time) < 1,
   }));
   const pr = prs[Math.min(prIdx, prs.length - 1)];
-  const transparent = tpl === 'sticker' || tpl === 'combo' || (clear && (tpl === 'splits' || tpl === 'pr' || tpl === 'marcas' || tpl === 'treino'));
+  const n: ShareNumbers = {
+    kind: typeLabel(a.type),
+    time: fmtDuration(time),
+    dist: hasDist ? fmtKm(dist) : null,
+    pace: hasDist ? (paceType ? `${fmtPace(paceFrom(dist, time))} /km` : `${fmtSpeed(dist / Math.max(1, time))} km/h`) : null,
+    paceLabel: paceType ? 'Pace' : 'Km/h',
+    paceShort: hasDist ? (paceType ? fmtPace(paceFrom(dist, time)) : fmtSpeed(dist / Math.max(1, time))) : null,
+  };
+  const story = format === 'story';
+  const transparent = tpl === 'chao' || tpl === 'trajeto' || tpl === 'gigante' || tpl === 'peito' || tpl === 'sticker' || tpl === 'combo' || (clear && (tpl === 'splits' || tpl === 'pr' || tpl === 'marcas' || tpl === 'treino'));
   const hl = transparent ? halo : 0;
   const plan = guided ? null : saved.find((w) => w.id === wid) || saved[0] || null;
   const splitRows = splitBy === 'etapa' && lapRows.length ? lapRows : kmRows;
@@ -166,12 +190,20 @@ export default function Share() {
 
   const canvas = (() => {
     switch (tpl) {
+      case 'chao':
+        return <ChaoCard n={n} coords={coords} story={story} halo={hl} W={W} />;
+      case 'trajeto':
+        return <TrajetoCard n={n} coords={coords} story={story} halo={hl} W={W} />;
+      case 'gigante':
+        return <GiganteCard n={n} story={story} halo={hl} W={W} />;
+      case 'peito':
+        return <PeitoCard n={n} W={W} />;
       case 'sticker':
         return (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
             <Halo strength={hl} style={{ alignItems: 'center', gap: 18 }}>
               <StatsBlock stats={stats} />
-              {coords.length > 1 ? <RouteSvg coords={coords} width={W * 0.75} height={routeH} strokeWidth={4} showEnds={false} /> : null}
+              {coords.length > 1 ? <NeonRoute coords={coords} width={W * 0.75} height={routeH} strokeWidth={3.2} /> : null}
               <Brand />
             </Halo>
           </View>
@@ -185,7 +217,7 @@ export default function Share() {
             </Halo>
             <Halo strength={hl} style={{ flex: 1, alignItems: 'center', gap: 10 }}>
               <StatsBlock stats={stats} big={false} />
-              {coords.length > 1 ? <RouteSvg coords={coords} width={W * 0.36} height={W * 0.32} strokeWidth={3} showEnds={false} /> : null}
+              {coords.length > 1 ? <NeonRoute coords={coords} width={W * 0.36} height={W * 0.32} strokeWidth={2.2} /> : null}
               <Brand />
             </Halo>
           </View>
@@ -202,7 +234,7 @@ export default function Share() {
             </View>
             {coords.length > 1 ? (
               <View style={{ alignItems: 'center' }}>
-                <RouteSvg coords={coords} width={W - 44} height={routeH + 20} strokeWidth={4} />
+                <NeonRoute coords={coords} width={W - 44} height={routeH + 20} strokeWidth={3.4} />
               </View>
             ) : null}
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -230,7 +262,7 @@ export default function Share() {
               <Rect width={W} height={H} fill="url(#fade)" />
             </Svg>
             <View style={{ flex: 1, justifyContent: 'flex-end', padding: 20, gap: 12 }}>
-              {coords.length > 1 ? <RouteSvg coords={coords} width={120} height={80} strokeWidth={3} padding={2} showEnds={false} /> : null}
+              {coords.length > 1 ? <NeonRoute coords={coords} width={120} height={80} strokeWidth={2.2} padding={8} /> : null}
               <StatsBlock stats={stats} big={false} align="flex-start" />
               <Brand />
             </View>
@@ -278,6 +310,10 @@ export default function Share() {
       <View style={{ alignSelf: 'stretch', gap: S.sm }}>
         <Label>Modelo</Label>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: S.sm }}>
+          {coords.length > 1 ? <Chip label="Chão 3D" active={tpl === 'chao'} onPress={() => setTpl('chao')} /> : null}
+          {coords.length > 1 ? <Chip label="Trajeto neon" active={tpl === 'trajeto'} onPress={() => setTpl('trajeto')} /> : null}
+          <Chip label="Número gigante" active={tpl === 'gigante'} onPress={() => setTpl('gigante')} />
+          <Chip label="Número de peito" active={tpl === 'peito'} onPress={() => setTpl('peito')} />
           {coords.length > 1 ? <Chip label="Transparente" active={tpl === 'sticker'} onPress={() => setTpl('sticker')} /> : null}
           <Chip label="Escuro" active={tpl === 'dark'} onPress={() => setTpl('dark')} />
           <Chip label="Sobre foto" icon="photo" active={tpl === 'photo'} onPress={() => (photo ? setTpl('photo') : void pickPhoto())} />
@@ -297,7 +333,7 @@ export default function Share() {
             </ScrollView>
           </>
         ) : null}
-        {transparent ? (
+        {transparent && tpl !== 'peito' ? (
           <>
             <Label>Sombra atrás (para fotos claras)</Label>
             <Row style={{ gap: S.sm }}>

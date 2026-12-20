@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo-google-fonts/barlow-condensed": "^0.4.1",
     "@expo-google-fonts/russo-one": "^0.4.1",
     "@expo/ui": "~58.0.30",
     "@kingstinct/react-native-healthkit": "^16.2.0",
@@ -57,7 +58,7 @@
   "scripts": {
     "start": "expo start",
     "ios": "expo run:ios",
-    "test": "tsx tests/geo.test.ts && tsx tests/social.test.ts && tsx tests/workouts.test.ts && tsx tests/metabolismo.test.ts && tsx tests/hyrox.test.ts && tsx tests/garmin.test.ts && tsx tests/academia.test.ts",
+    "test": "tsx tests/geo.test.ts && tsx tests/social.test.ts && tsx tests/workouts.test.ts && tsx tests/metabolismo.test.ts && tsx tests/hyrox.test.ts && tsx tests/garmin.test.ts && tsx tests/academia.test.ts && tsx tests/route-art.test.ts",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint"
   },

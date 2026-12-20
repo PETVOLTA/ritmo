@@ -3,9 +3,10 @@
 import { Image } from 'expo-image';
 import { useState, type ReactNode } from 'react';
 import { Text, View, type ViewStyle } from 'react-native';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 import { BRAND_FONT } from '@/components/Brand';
+import { NeonRoute } from '@/components/NeonRoute';
 import type { Lap } from '@/lib/guided';
 import { C } from '@/lib/theme';
 import { KIND_COLOR, KIND_LABEL, distText, durText, paceText, type Block, type Step } from '@/lib/workout-plan';
@@ -280,3 +281,157 @@ export function WorkoutCard({ name, blocks, laps, hideEnds, halo = 0 }: { name: 
     </View>
   );
 }
+
+// ---------- Modelos novos (PNG recortado no estilo FLOWRITMO) ----------
+
+export const NUM_FONT = 'BarlowCondensed_900Black_Italic';
+
+export type ShareNumbers = {
+  kind: string; // "Corrida", "Pedal"...
+  time: string; // 24:20
+  dist: string | null; // 5,14 (sem unidade); null quando não tem distância
+  pace: string | null; // "4:44 /km" ou "28,4 km/h"
+  paceLabel: string; // Pace | Velocidade
+  paceShort: string | null; // 4:44 (sem unidade, para a coluna)
+};
+
+function Sep({ color = C.neon, h = 14 }: { color?: string; h?: number }) {
+  return <View style={{ width: 2, height: h, backgroundColor: color, marginHorizontal: 8, opacity: 0.9 }} />;
+}
+
+/** J · Chão 3D: marca e tempo em cima, trajeto neon deitado no chão. */
+export function ChaoCard({ n, coords, story, halo = 0, W }: { n: ShareNumbers; coords: [number, number][]; story: boolean; halo?: number; W: number }) {
+  const routeH = story ? 230 : 160;
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: story ? 26 : 14 }}>
+      <Halo strength={halo} style={{ alignItems: 'center', gap: 2 }}>
+        <Brand />
+        <Text style={{ fontFamily: NUM_FONT, color: C.neon, fontSize: story ? 66 : 54, lineHeight: story ? 72 : 60, marginTop: 4, ...shadow }}>{n.time}</Text>
+        {n.dist || n.pace ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            {n.dist ? <Text style={numSmall}>{n.dist} KM</Text> : null}
+            {n.dist && n.pace ? <Sep color={C.white} /> : null}
+            {n.pace ? <Text style={numSmall}>{n.pace.toUpperCase()}</Text> : null}
+          </View>
+        ) : null}
+      </Halo>
+      <NeonRoute coords={coords} width={W - 8} height={routeH} strokeWidth={3.2} padding={12} tilt={58} />
+    </View>
+  );
+}
+
+const numSmall = { color: C.white, fontSize: 14, fontWeight: '900' as const, letterSpacing: 1, fontVariant: ['tabular-nums' as const], ...shadow };
+
+/** D · Trajeto: percurso neon grande e três números embaixo. */
+export function TrajetoCard({ n, coords, story, halo = 0, W }: { n: ShareNumbers; coords: [number, number][]; story: boolean; halo?: number; W: number }) {
+  const cols: [string, string, string | null, boolean][] = [
+    ...(n.dist ? ([['Distância', n.dist, 'km', false]] as [string, string, string | null, boolean][]) : []),
+    ['Tempo', n.time, null, true],
+    ...(n.paceShort ? ([[n.paceLabel, n.paceShort, null, false]] as [string, string, string | null, boolean][]) : []),
+  ];
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: story ? 22 : 12 }}>
+      <NeonRoute coords={coords} width={W * 0.8} height={story ? 250 : 170} strokeWidth={3.4} />
+      <Halo strength={halo} style={{ alignItems: 'center', gap: 10 }}>
+        <View style={{ flexDirection: 'row', gap: 22 }}>
+          {cols.map(([l, v, u, hot]) => (
+            <View key={l} style={{ alignItems: 'center' }}>
+              <Text style={{ color: C.white, fontSize: 8, fontWeight: '900', letterSpacing: 1.5, textTransform: 'uppercase', ...shadow }}>{l}</Text>
+              <Text style={{ fontFamily: NUM_FONT, color: hot ? C.neon : C.white, fontSize: 32, lineHeight: 36, ...shadow }}>
+                {v}
+                {u ? <Text style={{ fontSize: 15 }}> {u.toUpperCase()}</Text> : null}
+              </Text>
+            </View>
+          ))}
+        </View>
+        <Brand />
+      </Halo>
+    </View>
+  );
+}
+
+/** E · Número gigante: a distância vazada em neon. */
+export function GiganteCard({ n, story, halo = 0, W }: { n: ShareNumbers; story: boolean; halo?: number; W: number }) {
+  const big = n.dist ?? n.time;
+  const unit = n.dist ? 'QUILÔMETROS' : 'DE TREINO';
+  const fs = Math.min(story ? 140 : 118, (W - 24) / (big.length * 0.5));
+  const h = fs * 0.92;
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <Halo strength={halo} style={{ alignItems: 'center' }}>
+        <Text style={{ color: C.white, fontSize: 10, fontWeight: '900', letterSpacing: 4, marginBottom: 4, ...shadow }}>{n.kind.toUpperCase()}</Text>
+        <Svg width={W - 10} height={h}>
+          <SvgText
+            x={(W - 10) / 2}
+            y={h * 0.9}
+            textAnchor="middle"
+            fontFamily={NUM_FONT}
+            fontSize={fs}
+            fill="none"
+            stroke={C.neon}
+            strokeWidth={1.6}
+            strokeLinejoin="round"
+          >
+            {big}
+          </SvgText>
+        </Svg>
+        <Text style={{ fontFamily: NUM_FONT, color: C.white, fontSize: story ? 40 : 34, lineHeight: story ? 44 : 38, marginTop: -6, ...shadow }}>{unit}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
+          {n.dist ? <Text style={{ ...numSmall, fontSize: 16, letterSpacing: 0 }}>{n.time}</Text> : null}
+          {n.dist && n.pace ? <Sep /> : null}
+          {n.pace && n.dist ? <Text style={{ ...numSmall, fontSize: 16, letterSpacing: 0 }}>{n.pace}</Text> : null}
+        </View>
+        <View style={{ marginTop: 16 }}>
+          <Brand />
+        </View>
+      </Halo>
+    </View>
+  );
+}
+
+/** F · Número de peito: tempo no lugar do número de prova. */
+export function PeitoCard({ n, W }: { n: ShareNumbers; W: number }) {
+  const cw = W * 0.84;
+  const hole = (pos: ViewStyle) => <View style={{ position: 'absolute', width: 7, height: 7, borderRadius: 4, backgroundColor: '#26272B', ...pos }} />;
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <View
+        style={{
+          width: cw,
+          borderRadius: 10,
+          backgroundColor: '#F4F5F6',
+          overflow: 'hidden',
+          transform: [{ rotate: '-4deg' }],
+          shadowColor: '#000',
+          shadowOpacity: 0.45,
+          shadowRadius: 14,
+          shadowOffset: { width: 0, height: 6 },
+        }}
+      >
+        <View style={{ backgroundColor: C.neon, height: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+          <Image source={require('../../assets/images/wolf-small.png')} style={{ width: 20, height: 19 }} contentFit="contain" tintColor="#0A0A0A" />
+          <Text style={{ fontFamily: BRAND_FONT, color: '#0A0A0A', fontSize: 15, fontStyle: 'italic' }}>FLOWRITMO</Text>
+        </View>
+        <View style={{ alignItems: 'center', paddingTop: 6, paddingBottom: 14 }}>
+          <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontFamily: NUM_FONT, color: '#0A0A0A', fontSize: 92, lineHeight: 98, paddingHorizontal: 18 }}>
+            {n.time}
+          </Text>
+          {n.dist || n.pace ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: -2 }}>
+              {n.dist ? <Text style={bibSmall}>{n.dist} KM</Text> : null}
+              {n.dist && n.pace ? <Sep color="#A9ABB0" h={16} /> : null}
+              {n.pace ? <Text style={bibSmall}>{n.pace.toUpperCase()}</Text> : null}
+            </View>
+          ) : null}
+          <Text style={{ color: '#7A7D83', fontSize: 8, fontWeight: '900', letterSpacing: 3, marginTop: 8 }}>{`${n.kind} DA MATILHA`.toUpperCase()}</Text>
+        </View>
+        {hole({ top: 13, left: 10 })}
+        {hole({ top: 13, right: 10 })}
+        {hole({ bottom: 10, left: 10 })}
+        {hole({ bottom: 10, right: 10 })}
+      </View>
+    </View>
+  );
+}
+
+const bibSmall = { color: '#0A0A0A', fontSize: 14, fontWeight: '900' as const, letterSpacing: 0.5, fontVariant: ['tabular-nums' as const] };
