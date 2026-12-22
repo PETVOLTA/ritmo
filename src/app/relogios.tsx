@@ -50,7 +50,7 @@ const MARCAS: Marca[] = [
       'Ligue Apple Health, toque em ativar todas as categorias e depois em Permitir.',
       'Depois de cada treino, sincronize o relógio no Polar Flow.',
     ],
-    obs: 'Pelo app Saúde a Polar não manda o mapa do treino: chegam tempo, distância, calorias e FC média.',
+    obs: 'Pelo app Saúde a Polar não manda o mapa. Para ter o mapa, use Perfil → Conectar Polar (conexão direta com o Polar Flow).',
   },
   {
     key: 'huawei',

@@ -13,6 +13,7 @@ import { Alert, AppState } from 'react-native';
 import { authErrorMessage, handleAuthLink, profileComplete, useAuth } from '@/lib/auth';
 import { getProfile, kvGet, kvSet, migrateEfforts } from '@/lib/db';
 import { garminStatus, importGarmin, setConnected } from '@/lib/garmin';
+import { importPolar, polarStatus, setPolarConnected } from '@/lib/polar';
 import { backfillRecentHeartRate, importWatchWorkouts } from '@/lib/health';
 import { syncActivity, syncPending } from '@/lib/social';
 import { C } from '@/lib/theme';
@@ -54,6 +55,12 @@ function syncCloud() {
     const st = await garminStatus();
     setConnected(st.connected);
     if (st.connected) await importGarmin();
+  })().catch(() => null);
+  // Polar: mesma coisa
+  void (async () => {
+    const st = await polarStatus();
+    setPolarConnected(st.connected);
+    if (st.connected) await importPolar();
   })().catch(() => null);
 }
 

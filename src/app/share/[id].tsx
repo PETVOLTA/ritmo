@@ -237,14 +237,30 @@ export default function Share() {
                 <NeonRoute coords={coords} width={W - 44} height={routeH + 20} strokeWidth={3.4} />
               </View>
             ) : null}
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              {stats.slice(0, 3).map(([l, v], i) => (
-                <View key={l}>
-                  <Text style={{ color: C.muted, fontSize: 9, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase' }}>{l}</Text>
-                  <Text style={{ color: i === 0 ? C.neon : C.white, fontSize: 20, fontWeight: '900', fontVariant: ['tabular-nums'] }}>{v}</Text>
-                </View>
-              ))}
-            </View>
+            {coords.length > 1 ? (
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                {stats.slice(0, 3).map(([l, v], i) => (
+                  <View key={l} style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={{ color: C.muted, fontSize: 9, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase' }}>{l}</Text>
+                    <Text adjustsFontSizeToFit numberOfLines={1} style={{ color: i === 0 ? C.neon : C.white, fontSize: 20, fontWeight: '900', fontVariant: ['tabular-nums'] }}>
+                      {v}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              // sem mapa: números grandes, um embaixo do outro, no centro
+              <View style={{ gap: 14 }}>
+                {stats.slice(0, 3).map(([l, v], i) => (
+                  <View key={l}>
+                    <Text style={{ color: C.muted, fontSize: 10, fontWeight: '800', letterSpacing: 1.5, textTransform: 'uppercase' }}>{l}</Text>
+                    <Text adjustsFontSizeToFit numberOfLines={1} style={{ color: i === 0 ? C.neon : C.white, fontSize: 46, lineHeight: 50, fontWeight: '900', fontVariant: ['tabular-nums'] }}>
+                      {v}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            )}
             <Brand />
           </View>
         );

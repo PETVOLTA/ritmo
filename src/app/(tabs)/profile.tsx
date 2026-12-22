@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Card, Chip, Field, Icon, Label, ListItem, Row } from '@/components/ui';
 import { effectiveMaxHr, getProfile, kvGet, listActivities, saveProfile } from '@/lib/db';
 import { connectGarmin, disconnectGarmin, importGarmin } from '@/lib/garmin';
+import { connectPolar, disconnectPolar, importPolar } from '@/lib/polar';
 import { pickAndRestoreBackup, shareBackup } from '@/lib/files';
 import { fmtKm } from '@/lib/geo';
 import { Wordmark } from '@/components/Brand';
@@ -181,6 +182,7 @@ export default function Profile() {
         }}
       />
       <GarminItem />
+      <PolarItem />
       <ListItem icon="applewatch" title="Escolha seu relógio" subtitle="Passo a passo: Garmin, Amazfit (Zepp), Polar, Huawei, COROS, Haylou, Apple Watch" onPress={() => router.push('/relogios')} />
       {p.healthConnected ? (
         <Card style={{ gap: S.md }}>
@@ -308,6 +310,41 @@ function GarminItem() {
       icon="link"
       title={busy ? 'Abrindo a Garmin…' : connected ? 'Garmin conectado' : 'Conectar Garmin'}
       subtitle={connected ? 'Treinos do relógio chegam sozinhos · toque para opções' : 'Conexão direta com o Garmin Connect: mapa, FC e cadência'}
+      right={connected ? <Icon name="checkmark.circle.fill" size={22} color={C.neon} /> : undefined}
+      onPress={() => void onPress()}
+    />
+  );
+}
+
+/** Polar: conexão direta (os treinos novos do relógio chegam sozinhos, com mapa e FC). */
+function PolarItem() {
+  const connected = useData(() => kvGet<boolean>('polarConnected', false));
+  const [busy, setBusy] = useState(false);
+  const onPress = async () => {
+    if (busy) return;
+    if (connected) {
+      Alert.alert('Polar conectado', 'Os treinos novos do seu relógio chegam sozinhos. Quer desconectar?', [
+        { text: 'Buscar treinos agora', onPress: () => void importPolar().then((n) => Alert.alert(n ? `${n} treino(s) novo(s) da Polar` : 'Nenhum treino novo da Polar')) },
+        { text: 'Desconectar', style: 'destructive', onPress: () => void disconnectPolar().catch((e) => Alert.alert('Erro', String(e?.message ?? e))) },
+        { text: 'Fechar', style: 'cancel' },
+      ]);
+      return;
+    }
+    setBusy(true);
+    try {
+      const ok = await connectPolar();
+      if (ok) Alert.alert('Polar conectado!', 'A partir de agora, cada treino que o relógio sincronizar com o Polar Flow aparece aqui sozinho, com mapa e FC. A Polar só manda treinos feitos depois da conexão.');
+    } catch (e) {
+      Alert.alert('Não foi possível conectar', String((e as Error)?.message ?? e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <ListItem
+      icon="link"
+      title={busy ? 'Abrindo a Polar…' : connected ? 'Polar conectado' : 'Conectar Polar'}
+      subtitle={connected ? 'Treinos do relógio chegam sozinhos · toque para opções' : 'Conexão direta com o Polar Flow: mapa e FC'}
       right={connected ? <Icon name="checkmark.circle.fill" size={22} color={C.neon} /> : undefined}
       onPress={() => void onPress()}
     />
