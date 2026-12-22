@@ -190,7 +190,7 @@ export default function ActivityDetail() {
               {[
                 a.distance > 0 && ['Tempo em mov.', fmtDuration(a.moving_time), ''],
                 ['Tempo total', fmtDuration(a.elapsed_time), ''],
-                a.distance > 0 && ['Elevação', String(Math.round(a.elev_gain)), 'm'],
+                a.distance > 0 && (a.elev_gain > 0 || track.some((p) => p[3] != null)) && ['Elevação', String(Math.round(a.elev_gain)), 'm'],
                 ['Calorias', String(Math.round(a.calories)), 'kcal'],
                 a.max_speed > 0 && (paceType ? ['Pace máx.', fmtPace(1000 / a.max_speed), '/km'] : ['Vel. máx.', fmtSpeed(a.max_speed), 'km/h']),
                 a.avg_hr && ['FC média', String(a.avg_hr), 'bpm'],

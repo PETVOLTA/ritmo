@@ -2,7 +2,7 @@
   "expo": {
     "name": "FLOWRITMO",
     "slug": "flowritmo",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "flowritmo",
@@ -20,8 +20,35 @@
         ],
         "ITSAppUsesNonExemptEncryption": false,
         "UIFileSharingEnabled": true,
-        "LSSupportsOpeningDocumentsInPlace": true,
-        "CFBundleDisplayName": "FLOWRITMO"
+        "LSSupportsOpeningDocumentsInPlace": false,
+        "CFBundleDisplayName": "FLOWRITMO",
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeName": "Treino GPX",
+            "CFBundleTypeRole": "Viewer",
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": [
+              "com.topografix.gpx"
+            ]
+          }
+        ],
+        "UTImportedTypeDeclarations": [
+          {
+            "UTTypeIdentifier": "com.topografix.gpx",
+            "UTTypeDescription": "GPS Exchange Format (GPX)",
+            "UTTypeConformsTo": [
+              "public.xml"
+            ],
+            "UTTypeTagSpecification": {
+              "public.filename-extension": [
+                "gpx"
+              ],
+              "public.mime-type": [
+                "application/gpx+xml"
+              ]
+            }
+          }
+        ]
       }
     },
     "plugins": [

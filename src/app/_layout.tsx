@@ -7,12 +7,13 @@ import * as Linking from 'expo-linking';
 import { DarkTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, AppState } from 'react-native';
 
 import { authErrorMessage, handleAuthLink, profileComplete, useAuth } from '@/lib/auth';
 import { getProfile, kvGet, kvSet, migrateEfforts } from '@/lib/db';
 import { garminStatus, importGarmin, setConnected } from '@/lib/garmin';
+import { GPX_MSG, importGpxFile, isGpxUrl } from '@/lib/gpx-import';
 import { importPolar, polarStatus, setPolarConnected } from '@/lib/polar';
 import { backfillRecentHeartRate, importWatchWorkouts } from '@/lib/health';
 import { syncActivity, syncPending } from '@/lib/social';
@@ -73,6 +74,7 @@ export default function RootLayout() {
   const needsOnboarding = authed && enabled && !recovering && !profileComplete(profile);
   const ready = fontsLoaded && loaded;
   const uid = session?.user.id;
+  const [gpxUrl, setGpxUrl] = useState<string | null>(null);
   useEffect(() => {
     if (uid) syncCloud();
   }, [uid]);
@@ -95,6 +97,10 @@ export default function RootLayout() {
     // link do e-mail de "esqueci minha senha"
     const onUrl = async (url: string | null) => {
       if (!url) return;
+      if (isGpxUrl(url)) {
+        setGpxUrl(url); // importa assim que o app terminar de abrir (e a pessoa estiver logada)
+        return;
+      }
       try {
         if (await handleAuthLink(url)) router.push('/nova-senha');
       } catch (e) {
@@ -108,6 +114,21 @@ export default function RootLayout() {
       linkSub.remove();
     };
   }, []);
+
+  const canImport = ready && authed && !needsOnboarding && !recovering;
+  useEffect(() => {
+    if (!gpxUrl || !canImport) return;
+    const t = setTimeout(() => {
+      setGpxUrl(null);
+      void importGpxFile(gpxUrl)
+        .then((r) => {
+          router.push(`/activity/${r.id}`);
+          Alert.alert(...GPX_MSG[r.result]);
+        })
+        .catch((e) => Alert.alert('Não deu para importar', String((e as Error)?.message ?? e)));
+    }, 400);
+    return () => clearTimeout(t);
+  }, [gpxUrl, canImport]);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});

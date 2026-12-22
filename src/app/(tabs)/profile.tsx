@@ -12,6 +12,7 @@ import { connectGarmin, disconnectGarmin, importGarmin } from '@/lib/garmin';
 import { connectPolar, disconnectPolar, importPolar } from '@/lib/polar';
 import { pickAndRestoreBackup, shareBackup } from '@/lib/files';
 import { fmtKm } from '@/lib/geo';
+import { GPX_MSG, pickGpx } from '@/lib/gpx-import';
 import { Wordmark } from '@/components/Brand';
 import { currentEmail, deleteAccount, pushProfile, signOut, useAuth } from '@/lib/auth';
 import { connectHealth, fetchFitness, importWatchWorkouts } from '@/lib/health';
@@ -183,6 +184,20 @@ export default function Profile() {
       />
       <GarminItem />
       <PolarItem />
+      <ListItem
+        icon="square.and.arrow.down"
+        title="Importar arquivo GPX"
+        subtitle="Treino com mapa exportado de outro app (ex.: Haylou Fun)"
+        onPress={() =>
+          void pickGpx()
+            .then((r) => {
+              if (!r) return;
+              router.push(`/activity/${r.id}`);
+              Alert.alert(...GPX_MSG[r.result]);
+            })
+            .catch((e) => Alert.alert('Não deu para importar', String((e as Error)?.message ?? e)))
+        }
+      />
       <ListItem icon="applewatch" title="Escolha seu relógio" subtitle="Passo a passo: Garmin, Amazfit (Zepp), Polar, Huawei, COROS, Haylou, Apple Watch" onPress={() => router.push('/relogios')} />
       {p.healthConnected ? (
         <Card style={{ gap: S.md }}>

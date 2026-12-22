@@ -75,8 +75,13 @@ const MARCAS: Marca[] = [
     key: 'haylou',
     nome: 'Haylou',
     app: 'Haylou Fun',
-    mapa: false,
-    passos: ['No Haylou Fun, ative a sincronização com o app Saúde.', 'Depois de cada treino, sincronize o relógio: a FC aparece na atividade.'],
+    mapa: true,
+    passos: [
+      'No Haylou Fun, ative a sincronização com o app Saúde.',
+      'Depois de cada treino, sincronize o relógio: a FC aparece na atividade.',
+      'Para ter o mapa: abra o treino no Haylou Fun, exporte o GPX e escolha FLOWRITMO na lista de apps.',
+    ],
+    obs: 'O mapa é por treino, pelo arquivo GPX. Se o FLOWRITMO não aparecer na lista, salve o arquivo no app Arquivos e use Perfil → Importar arquivo GPX.',
   },
 ];
 
