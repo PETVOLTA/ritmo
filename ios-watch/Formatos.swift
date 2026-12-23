@@ -12,12 +12,13 @@ enum Cor {
 
 /// Tipos de treino do relógio. Os nomes batem com os do app do iPhone.
 enum Modalidade: String, CaseIterable, Identifiable {
-    case corrida, caminhada, pedal, trilha, esteira
+    case corrida, hyrox, caminhada, pedal, trilha, esteira
     var id: String { rawValue }
 
     var nome: String {
         switch self {
         case .corrida: return "Corrida"
+        case .hyrox: return "HYROX"
         case .caminhada: return "Caminhada"
         case .pedal: return "Pedal"
         case .trilha: return "Trilha"
@@ -28,6 +29,7 @@ enum Modalidade: String, CaseIterable, Identifiable {
     var icone: String {
         switch self {
         case .corrida: return "figure.run"
+        case .hyrox: return "figure.cross.training"
         case .caminhada: return "figure.walk"
         case .pedal: return "figure.outdoor.cycle"
         case .trilha: return "figure.hiking"
@@ -38,13 +40,15 @@ enum Modalidade: String, CaseIterable, Identifiable {
     var tipoSaude: HKWorkoutActivityType {
         switch self {
         case .corrida, .esteira: return .running
+        case .hyrox: return .crossTraining // o iPhone lê como "Funcional / Hyrox"
         case .caminhada: return .walking
         case .pedal: return .cycling
         case .trilha: return .hiking
         }
     }
 
-    var usaGPS: Bool { self != .esteira }
+    /// HYROX é dentro do ginásio: sem GPS, a distância vem da passada.
+    var usaGPS: Bool { self != .esteira && self != .hyrox }
     var usaPace: Bool { self != .pedal }
     var tipoDistancia: HKQuantityType { HKQuantityType(self == .pedal ? .distanceCycling : .distanceWalkingRunning) }
 
@@ -54,6 +58,7 @@ enum Modalidade: String, CaseIterable, Identifiable {
         case .walking: self = .caminhada
         case .cycling: self = .pedal
         case .hiking: self = .trilha
+        case .crossTraining: self = .hyrox
         default: self = config.locationType == .indoor ? .esteira : .corrida
         }
     }

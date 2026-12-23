@@ -9,7 +9,7 @@ struct Raiz: View {
             switch t.fase {
             case .parado: Inicio()
             case .contagem: Contagem()
-            case .ativo, .pausado: AoVivo()
+            case .ativo, .pausado: if t.prova != nil { AoVivoHyrox() } else { AoVivo() }
             case .salvando: Espera()
             case .resumo: Resumo()
             }
@@ -30,15 +30,12 @@ struct Inicio: View {
         NavigationStack {
             List {
                 ForEach(Modalidade.allCases) { m in
-                    Button { t.preparar(m) } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: m.icone)
-                                .font(.title2)
-                                .foregroundStyle(Cor.neon)
-                                .frame(width: 34)
-                            Text(m.nome).font(.headline)
+                    Group {
+                        if m == .hyrox {
+                            NavigationLink { HyroxOpcoes() } label: { linha(m) }
+                        } else {
+                            Button { t.preparar(m) } label: { linha(m) }
                         }
-                        .padding(.vertical, 8)
                     }
                     .listRowBackground(RoundedRectangle(cornerRadius: 14).fill(Cor.cartao))
                 }
@@ -51,6 +48,17 @@ struct Inicio: View {
             }
         }
     }
+}
+
+private func linha(_ m: Modalidade) -> some View {
+    HStack(spacing: 12) {
+        Image(systemName: m.icone)
+            .font(.title2)
+            .foregroundStyle(Cor.neon)
+            .frame(width: 34)
+        Text(m.nome).font(.headline)
+    }
+    .padding(.vertical, 8)
 }
 
 struct Espera: View {
@@ -210,6 +218,15 @@ struct Controles: View {
             }
             .buttonStyle(.bordered)
             .tint(.red)
+            if let p = t.prova, !p.trechos.isEmpty {
+                Button {
+                    t.voltarEtapa()
+                    aba = 1
+                } label: {
+                    Label("Voltar etapa", systemImage: "arrow.uturn.backward").font(.footnote).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+            }
         }
         .padding(.horizontal, 6)
         .confirmationDialog("Finalizar treino?", isPresented: $perguntando) {
@@ -267,12 +284,14 @@ struct Resumo: View {
                 Label("Treino salvo", systemImage: "checkmark.circle.fill")
                     .font(.headline)
                     .foregroundStyle(Cor.neon)
+                if let p = t.prova { ResumoHyrox(p: p) } else {
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
                     Text(Formato.km(t.distancia)).font(.system(size: 44, weight: .black, design: .rounded).monospacedDigit())
                     Text("km").font(.headline)
                 }
                 Dado(valor: Formato.tempo(t.tempoFinal), nome: "tempo")
                 Dado(valor: Formato.ritmo(t.velocidadeMedia, t.modalidade), nome: t.modalidade.usaPace ? "pace /km" : "km/h")
+                }
                 if t.batimentoMedio > 0 {
                     Dado(valor: "\(Int(t.batimentoMedio))", nome: "bpm médio", cor: Cor.batimento)
                 }

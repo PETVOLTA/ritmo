@@ -29,6 +29,8 @@ final class Treino: NSObject, ObservableObject {
     @Published var parciais: [Parcial] = []
     @Published var avisoKm: Parcial?
     @Published var tempoFinal: TimeInterval = 0
+    /// Só no HYROX
+    @Published var prova: Prova?
     @Published var erro: String?
 
     private let saude = HKHealthStore()
@@ -40,6 +42,7 @@ final class Treino: NSObject, ObservableObject {
     private var tempoUltimoKm: TimeInterval = 0
     private var detalhe = ""
     private var jaSalvando = false
+    private var ultimoToque = Date.distantPast
     /// Muda a cada treino: evita que uma contagem cancelada comece um treino atrasado.
     private var ficha = UUID()
 
@@ -63,10 +66,11 @@ final class Treino: NSObject, ObservableObject {
 
     // MARK: começar
 
-    func preparar(_ m: Modalidade) {
+    func preparar(_ m: Modalidade, prova nova: Prova? = nil) {
         guard fase == .parado else { return }
         limpar()
         modalidade = m
+        prova = nova
         fase = .salvando // tela de espera enquanto pede as permissões
         let minha = ficha
         Task { @MainActor in
@@ -137,11 +141,12 @@ final class Treino: NSObject, ObservableObject {
         do {
             let s = try HKWorkoutSession(healthStore: saude, configuration: config)
             let b = s.associatedWorkoutBuilder()
-            b.dataSource = HKLiveWorkoutDataSource(healthStore: saude, workoutConfiguration: config)
+            b.dataSource = fonte(config)
             ligar(s, b)
             let agora = Date()
             s.startActivity(with: agora)
             fase = .ativo
+            prova?.guardar()
             WKInterfaceDevice.current().play(.start)
             b.beginCollection(withStart: agora) { ok, e in
                 guard !ok else { return }
@@ -150,6 +155,13 @@ final class Treino: NSObject, ObservableObject {
         } catch {
             falhou(error)
         }
+    }
+
+    private func fonte(_ config: HKWorkoutConfiguration) -> HKLiveWorkoutDataSource {
+        let f = HKLiveWorkoutDataSource(healthStore: saude, workoutConfiguration: config)
+        // no treino funcional o sistema não mede distância sozinho; as corridas do HYROX precisam dela
+        if config.activityType == .crossTraining { f.enableCollection(for: HKQuantityType(.distanceWalkingRunning), predicate: nil) }
+        return f
     }
 
     private func ligar(_ s: HKWorkoutSession, _ b: HKLiveWorkoutBuilder) {
@@ -167,10 +179,15 @@ final class Treino: NSObject, ObservableObject {
         saude.recoverActiveWorkoutSession { s, _ in
             guard let s else { return }
             DispatchQueue.main.async {
+                let guardada = Prova.guardada()
                 self.limpar()
                 self.modalidade = Modalidade(config: s.workoutConfiguration)
                 let b = s.associatedWorkoutBuilder()
-                b.dataSource = HKLiveWorkoutDataSource(healthStore: self.saude, workoutConfiguration: s.workoutConfiguration)
+                b.dataSource = self.fonte(s.workoutConfiguration)
+                if self.modalidade == .hyrox {
+                    self.prova = guardada ?? Prova(divisao: .openM, formato: .completo)
+                    self.prova?.guardar()
+                }
                 self.ligar(s, b)
                 self.atualizar(b)
                 // sem as voltas antigas: conta a partir do próximo quilômetro cheio
@@ -186,9 +203,34 @@ final class Treino: NSObject, ObservableObject {
         if fase == .ativo { sessao?.pause() } else if fase == .pausado { sessao?.resume() }
     }
 
+    func proximaEtapa() {
+        // 2 s de folga: suor e toque duplo não pulam duas etapas
+        guard fase == .ativo, prova?.atual != nil, Date().timeIntervalSince(ultimoToque) > 2 else { return }
+        ultimoToque = Date()
+        prova?.avancar(tempo: tempo(), distancia: distancia)
+        prova?.guardar()
+        if prova?.terminou == true {
+            WKInterfaceDevice.current().play(.success)
+            sessao?.pause() // o tempo da prova para aqui; falta só confirmar
+        } else {
+            WKInterfaceDevice.current().play(.notification)
+        }
+    }
+
+    /// Desfaz o último toque: a etapa anterior continua de onde estava.
+    func voltarEtapa() {
+        guard let p = prova, !p.trechos.isEmpty else { return }
+        let acabou = p.terminou
+        prova?.desfazer()
+        prova?.guardar()
+        WKInterfaceDevice.current().play(.click)
+        if acabou, fase == .pausado { sessao?.resume() }
+    }
+
     func finalizar() {
         guard let sessao, fase == .ativo || fase == .pausado else { return }
         tempoFinal = tempo()
+        prova?.fecharParcial(tempo: tempoFinal, distancia: distancia)
         fase = .salvando
         let fim = Date()
         sessao.stopActivity(with: fim) // continua em .stopped, no delegate
@@ -223,11 +265,13 @@ final class Treino: NSObject, ObservableObject {
             atualizar(b)
             tempoFinal = b.elapsedTime(at: fim)
             // sem a marca o treino ainda aparece no Saúde: não vale perder o treino por ela
-            try? await b.addMetadata([
+            var marcas: [String: Any] = [
                 HKMetadataKeyIndoorWorkout: !modalidade.usaGPS,
                 "FlowritmoRelogio": "1",
                 "FlowritmoPausas": pausas(b.workoutEvents, fim),
-            ])
+            ]
+            if let prova { marcas["FlowritmoHyrox"] = prova.paraSaude }
+            try? await b.addMetadata(marcas)
             let salvo = try await b.finishWorkout()
             #if targetEnvironment(simulator)
             if let salvo { conferir(salvo) }
@@ -301,7 +345,7 @@ final class Treino: NSObject, ObservableObject {
             if km > 0 { parciais = [Parcial(km: km, segundos: 0)] }
             return
         }
-        guard km > (parciais.last?.km ?? 0) else { return }
+        guard prova == nil, km > (parciais.last?.km ?? 0) else { return } // no HYROX quem conta são as etapas
         let p = Parcial(km: km, segundos: t - tempoUltimoKm)
         tempoUltimoKm = t
         parciais.append(p)
@@ -339,6 +383,9 @@ final class Treino: NSObject, ObservableObject {
         tempoUltimoKm = 0
         jaSalvando = false
         semLocalizacao = false
+        prova = nil
+        ultimoToque = .distantPast
+        Prova.esquecer()
     }
 }
 

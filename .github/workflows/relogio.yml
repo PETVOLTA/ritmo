@@ -12,7 +12,7 @@ permissions:
 jobs:
   relogio:
     runs-on: macos-26-intel
-    timeout-minutes: 70
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -45,7 +45,7 @@ jobs:
             SYMROOT="$PWD/build/sym" CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES ARCHS=$(uname -m) build > sim.log 2>&1 || {
             grep -n -E "error:|BUILD" sim.log | sort -u | head -40; tail -30 sim.log; exit 1; }
       - name: Imagens das telas
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[telas]')
         run: |
           mkdir -p telas
           APP=build/sym/Debug-watchsimulator/FlowritmoWatch.app
@@ -55,7 +55,7 @@ jobs:
             xcrun simctl boot "$ID" || true
             xcrun simctl bootstatus "$ID" -b
             xcrun simctl install "$ID" "$APP"
-            for T in inicio vivo controles parciais km resumo; do
+            for T in inicio vivo controles parciais km resumo hyrox hyroxcorrida hyroxlista hyroxcontroles hyroxfim hyroxresumo hyroxopcoes; do
               xcrun simctl launch --terminate-running-process "$ID" com.flowritmo.app.watchkitapp -demo "$T"
               sleep 6
               xcrun simctl io "$ID" screenshot "telas/$2-$T.png"

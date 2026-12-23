@@ -20,6 +20,7 @@ import {
 import { cumulative, elevationGain, estimateCalories, maxSpeed, previewCoords } from './geo';
 import type { Activity, ActivityType, TrackPoint } from './types';
 import { autoTitle } from './useData';
+import { hyroxFromWatch } from './watch-hyrox';
 import { applyPauses, isOwnWatchWorkout, parsePauses } from './watch-route';
 
 const ok = Platform.OS === 'ios';
@@ -283,6 +284,7 @@ async function doImport(days: number): Promise<ImportReport> {
       const own = isOwnWatchWorkout(bundle, json.metadata); // gravado no nosso app do Apple Watch
       if (bundle.startsWith('com.flowritmo') && !own) continue; // treino que o app do iPhone salvou no Saúde
       const pauses = own ? parsePauses(json.metadata?.FlowritmoPausas) : [];
+      const hyrox = own ? hyroxFromWatch(json.metadata?.FlowritmoHyrox) : null;
       rep.found++;
       const sourceName = json.sourceRevision?.source?.name ?? 'Saúde';
       rep.sources[sourceName] = (rep.sources[sourceName] ?? 0) + 1;
@@ -312,7 +314,7 @@ async function doImport(days: number): Promise<ImportReport> {
       const kcal = json.totalEnergyBurned?.quantity ?? (await fetchActiveEnergy(start, end));
       const hr = await fetchHeartRate(start, end);
       const track = gpsType ? applyPauses(await routeOf(w), pauses) : [];
-      const distM = toMeters(json.totalDistance) || (track.length > 1 ? cumulative(track, type).dist.at(-1) ?? 0 : 0);
+      const distM = hyrox ? hyrox.distance : toMeters(json.totalDistance) || (track.length > 1 ? cumulative(track, type).dist.at(-1) ?? 0 : 0);
 
       const existing = overlappingActivity(start, end);
       if (existing) {
@@ -325,7 +327,7 @@ async function doImport(days: number): Promise<ImportReport> {
       const id = insertActivity(
         {
           type,
-          title: own ? autoTitle(type, start) : special ? `${special} do relógio` : TITLES[type],
+          title: hyrox ? hyrox.name : own ? autoTitle(type, start) : special ? `${special} do relógio` : TITLES[type],
           description: own ? '' : `Importado de ${sourceName}`,
           start_ts: start,
           end_ts: end,
@@ -343,6 +345,7 @@ async function doImport(days: number): Promise<ImportReport> {
           manual: own || track.length > 1 ? 0 : 1,
           preview: track.length > 1 ? JSON.stringify(previewCoords(track)) : null,
           health_uuid: json.uuid,
+          guided: hyrox ? JSON.stringify({ name: hyrox.name, blocks: hyrox.blocks, laps: hyrox.laps }) : null,
           source: own ? 'gps' : sourceName, // 'gps' = gravado por nós: vale para Território e X1
         },
         track.length > 1 ? track : null,

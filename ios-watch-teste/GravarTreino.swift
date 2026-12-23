@@ -11,13 +11,14 @@ final class GravarTreino: XCTestCase {
         add(a)
     }
 
-    func testCorrida() throws {
+    /// Toca no treino e responde aos pedidos de permissão até a gravação começar.
+    func comecar(_ toques: [String]) {
         continueAfterFailure = false
         app.launch()
-        app.buttons["Corrida"].firstMatch.tap()
+        for x in toques { app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", x)).firstMatch.tap() }
 
         let vivo = app.staticTexts["bpm"]
-        let nomes = ["Revisar", "Review", "Avançar", "Seguinte", "Next", "Permitir Durante o Uso do App", "Allow While Using App", "Permitir", "Allow", "Concluído", "Done", "OK", "Corrida"]
+        let nomes = ["Revisar", "Review", "Avançar", "Seguinte", "Next", "Permitir Durante o Uso do App", "Allow While Using App", "Permitir", "Allow", "Concluído", "Done", "OK"] + toques
         let carousel = XCUIApplication(bundleIdentifier: "com.apple.Carousel")
         for volta in 0..<25 where !vivo.exists {
             sleep(2)
@@ -48,6 +49,44 @@ final class GravarTreino: XCTestCase {
             }
         }
         XCTAssertTrue(vivo.waitForExistence(timeout: 10), "a gravação não começou")
+    }
+
+    /// HYROX só com as estações: passa etapa por etapa, desfaz um toque e termina a prova.
+    func testHyrox() throws {
+        comecar(["HYROX", "Só as estações"])
+        let proximo = app.buttons.containing(NSPredicate(format: "label BEGINSWITH 'Próximo'")).firstMatch
+        XCTAssertTrue(app.staticTexts["SkiErg"].exists)
+        foto("hyrox-1")
+        proximo.tap()
+        XCTAssertTrue(app.staticTexts["Sled Push"].waitForExistence(timeout: 10))
+        sleep(3)
+        proximo.tap()
+        XCTAssertTrue(app.staticTexts["Sled Pull"].waitForExistence(timeout: 10))
+        app.swipeRight()
+        app.buttons["Voltar etapa"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Sled Push"].waitForExistence(timeout: 10), "não desfez")
+        for nome in ["Sled Pull", "Burpee Broad Jump", "Remo", "Farmers Carry", "Sandbag Lunges", "Wall Balls"] {
+            sleep(3)
+            proximo.tap()
+            XCTAssertTrue(app.staticTexts[nome].waitForExistence(timeout: 10), "não chegou em \(nome)")
+        }
+        foto("hyrox-8")
+        sleep(3)
+        app.buttons["Terminar prova"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["PROVA COMPLETA"].waitForExistence(timeout: 10))
+        foto("hyrox-completa")
+        app.buttons["Salvar treino"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Treino salvo"].waitForExistence(timeout: 60), "não salvou")
+        foto("hyrox-salvo")
+        app.swipeUp()
+        let volta = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'SALVO'")).firstMatch
+        XCTAssertTrue(volta.waitForExistence(timeout: 30))
+        print("[robo] \(volta.label)")
+        XCTAssertTrue(volta.label.contains("wallballs"), "os trechos não foram junto")
+    }
+
+    func testCorrida() throws {
+        comecar(["Corrida"])
         sleep(45)
         foto("gravando")
         print("[robo] gravando\n\(app.debugDescription)")
