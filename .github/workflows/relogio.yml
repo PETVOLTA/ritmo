@@ -78,24 +78,38 @@ jobs:
           RUN=$(ls dd/Build/Products/*.xctestrun | head -1)
           FINAL=0
           # cada teste num relógio virtual zerado: o serviço de saúde do simulador trava quando faz vários treinos seguidos
-          for T in AGuiaTeste GravarTreino/testPlano GravarTreino/testHyrox GravarTreino/testCorrida; do
-            OK=1
-            for VEZ in 1 2 3; do
-              xcrun simctl shutdown "$ID" 2>/dev/null; xcrun simctl erase "$ID"
-              xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null
-              # a localização já vai liberada: o robô nem sempre consegue tocar no pedido, que é uma tela do sistema
-              xcrun simctl install "$ID" build/sym/Debug-watchsimulator/FlowritmoWatch.app
-              xcrun simctl privacy "$ID" grant location com.flowritmo.app.watchkitapp
-              xcrun simctl location "$ID" start --speed=3 --interval=1 48.8584,2.2945 48.8684,2.2945 48.8684,2.3145
-              B="r-$(basename "$T")-$VEZ"
-              xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$ID" -only-testing "RoboWatch/$T" -resultBundlePath "$B.xcresult" > "$B.log" 2>&1
-              OK=$?
-              cat "$B.log" >> robo.log
-              grep -E "\[robo\] SALVO|error:|Test Case" "$B.log" | cut -c1-500
-              xcrun xcresulttool export attachments --path "$B.xcresult" --output-path "anexos/$B" > /dev/null
-              [ $OK -eq 0 ] && break
-            done
-            [ $OK -eq 0 ] || FINAL=1
+          prep() { # liga o relógio virtual e espera ele sossegar
+            xcrun simctl shutdown "$ID" 2>/dev/null
+            xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null
+            sleep ${1:-60}
+            # a localização já vai liberada: o robô nem sempre consegue tocar no pedido, que é uma tela do sistema
+            xcrun simctl install "$ID" build/sym/Debug-watchsimulator/FlowritmoWatch.app
+            xcrun simctl privacy "$ID" grant location com.flowritmo.app.watchkitapp
+            xcrun simctl location "$ID" start --speed=3 --interval=1 48.8584,2.2945 48.8684,2.2945 48.8684,2.3145
+          }
+          prep 150
+          # 1) contas do guia + corrida com o robô, que também aceita as permissões da Saúde
+          for VEZ in 1 2 3; do
+            B="r-corrida-$VEZ"
+            xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$ID" -only-testing RoboWatch/AGuiaTeste -only-testing RoboWatch/GravarTreino/testCorrida -resultBundlePath "$B.xcresult" > "$B.log" 2>&1
+            OK=$?
+            cat "$B.log" >> robo.log
+            grep -E "\[robo\] SALVO|error:|Test Case" "$B.log" | cut -c1-500
+            xcrun xcresulttool export attachments --path "$B.xcresult" --output-path "anexos/$B" > /dev/null
+            [ $OK -eq 0 ] && break
+            prep 60
+          done
+          [ $OK -eq 0 ] || FINAL=1
+          # 2) o app faz sozinho um treino montado e um HYROX (o relógio religa antes: o serviço de saúde do simulador trava)
+          for T in rodaplano rodahyrox; do
+            prep 60
+            xcrun simctl launch --terminate-running-process --console-pty "$ID" com.flowritmo.app.watchkitapp -demo $T -planoTeste 1 > "$T.log" 2>&1 &
+            P=$!
+            for i in $(seq 100); do sleep 5; grep -qE "\[auto\] (FIM|DESISTI|SEM)" "$T.log" && break; [ $i -eq 30 ] && xcrun simctl io "$ID" screenshot "telas/robo-$T.png"; done
+            xcrun simctl io "$ID" screenshot "telas/robo-$T-fim.png"
+            kill $P 2>/dev/null
+            grep -a "\[auto\]" "$T.log" | tee -a robo.log
+            grep -qa "\[auto\] FIM" "$T.log" || FINAL=1
           done
           python3 - <<'PY'
           import glob,json,os,shutil

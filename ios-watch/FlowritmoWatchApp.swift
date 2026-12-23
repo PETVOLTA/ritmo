@@ -38,12 +38,41 @@ enum Demo {
         case "hyroxcontroles": AoVivoHyrox(aba: 0).onAppear { encherProva(t, 5, .ativo) }
         case "hyroxfim": AoVivoHyrox().onAppear { encherProva(t, 16, .pausado) }
         case "hyroxresumo": Resumo().onAppear { encherProva(t, 16, .resumo) }
+        case "rodaplano": Raiz().onAppear { rodar(t, plano: true) }
+        case "rodahyrox": Raiz().onAppear { rodar(t, plano: false) }
         case "treinos": NavigationStack { MeusTreinos() }
         case "guia": AoVivoGuia().onAppear { encherGuia(t, 0) }
         case "guiadescanso": AoVivoGuia().onAppear { encherGuia(t, 1) }
         case "guialista": AoVivoGuia(aba: 3).onAppear { encherGuia(t, 1) }
         case "hyroxopcoes": NavigationStack { HyroxOpcoes() }
         default: Raiz()
+        }
+    }
+
+    /// Faz um treino de verdade no simulador, do começo ao fim, e conta no terminal o que aconteceu.
+    static func rodar(_ t: Treino, plano: Bool) {
+        func diz(_ q: String) {
+            let etapa = t.guia?.atual?.nome ?? t.prova?.atual?.nome ?? "-"
+            print("[auto] \(q) fase=\(t.fase) tempo=\(Int(t.tempo())) dist=\(Int(t.distancia)) agora=\(Int(t.distanciaAgora)) bpm=\(Int(t.batimento)) gps=\(t.precisaoGPS) etapa=\(etapa) erro=\(t.erro ?? "-")")
+            fflush(stdout)
+        }
+        if plano {
+            guard let p = PontePlanos.shared.planos.first else { return diz("SEM PLANO") }
+            t.preparar(plano: p, esteira: false)
+        } else {
+            t.preparar(.hyrox, prova: Prova(divisao: .proF, formato: .meio))
+        }
+        var n = 0, pediu = false
+        Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { r in
+            n += 1
+            diz("\(n * 5)s")
+            if !plano, t.fase == .ativo {
+                if n == 6 { t.voltarEtapa() } else { t.proximaEtapa() }
+            }
+            let acabou = plano ? t.guia?.terminou == true : t.prova?.terminou == true
+            if acabou, !pediu, t.fase == .ativo || t.fase == .pausado { pediu = true; diz("finalizar"); t.finalizar() }
+            if t.fase == .resumo, !t.conferencia.isEmpty { print("[auto] \(t.conferencia)"); diz("FIM"); r.invalidate() }
+            if n > 90 { diz("DESISTI"); r.invalidate() }
         }
     }
 
