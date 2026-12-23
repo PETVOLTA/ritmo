@@ -88,20 +88,20 @@ jobs:
             xcrun simctl location "$ID" start --speed=3 --interval=1 48.8584,2.2945 48.8684,2.2945 48.8684,2.3145
           }
           prep 150
-          # 1) contas do guia + corrida com o robô, que também aceita as permissões da Saúde
-          for VEZ in 1 2; do
-            B="r-corrida-$VEZ"
-            xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$ID" -only-testing RoboWatch/AGuiaTeste -only-testing RoboWatch/GravarTreino/testCorrida -resultBundlePath "$B.xcresult" > "$B.log" 2>&1
+          # 1) contas do guia; depois o robô aceita as permissões da Saúde (repete até conseguir)
+          xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$ID" -only-testing RoboWatch/AGuiaTeste > contas.log 2>&1 || FINAL=1
+          cat contas.log > robo.log
+          for VEZ in 1 2 3 4 5 6; do
+            xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$ID" -only-testing RoboWatch/GravarTreino/testAceitar -resultBundlePath "r-aceitar-$VEZ.xcresult" > aceitar.log 2>&1
             OK=$?
-            cat "$B.log" >> robo.log
-            grep -E "\[robo\] SALVO|error:|Test Case" "$B.log" | cut -c1-500
-            xcrun xcresulttool export attachments --path "$B.xcresult" --output-path "anexos/$B" > /dev/null
+            cat aceitar.log >> robo.log
+            grep -E "error:|Test Case" aceitar.log | cut -c1-300
             [ $OK -eq 0 ] && break
-            prep 60
+            sleep 30
           done
-          [ $OK -eq 0 ] || FINAL=1
+          mkdir -p anexos
           # 2) o app faz sozinho um treino montado e um HYROX (o relógio religa antes: o serviço de saúde do simulador trava)
-          for T in rodaplano rodahyrox rodacorrida; do
+          for T in rodacorrida rodaplano rodahyrox; do
             prep 60
             xcrun simctl launch --terminate-running-process --console-pty "$ID" com.flowritmo.app.watchkitapp -demo $T -planoTeste 1 > "$T.log" 2>&1 &
             P=$!
@@ -110,6 +110,7 @@ jobs:
             kill $P 2>/dev/null
             grep -a "\[auto\]" "$T.log" | tee -a robo.log
             grep -qa "\[auto\] FIM" "$T.log" || FINAL=1
+            grep -qa "NÃO SALVOU" "$T.log" && FINAL=1
           done
           python3 - <<'PY'
           import glob,json,os,shutil

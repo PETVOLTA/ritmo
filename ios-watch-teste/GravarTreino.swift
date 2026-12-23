@@ -52,6 +52,9 @@ final class GravarTreino: XCTestCase {
         XCTAssertTrue(vivo.waitForExistence(timeout: 10), "a gravação não começou")
     }
 
+    /// Só aceita as permissões; os treinos automáticos (Demo.rodar e Demo.correr) vêm depois.
+    func testAceitar() throws { comecar(["Corrida"]) }
+
     /// Treino montado no iPhone: as etapas trocam sozinhas, por tempo e por distância.
     func testPlano() throws {
         comecar(["Meus treinos", "Teste curto"], ["-planoTeste", "1"])
