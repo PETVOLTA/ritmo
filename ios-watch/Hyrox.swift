@@ -54,13 +54,15 @@ struct Estacao {
     ]
 }
 
-struct Etapa: Identifiable {
+struct Etapa: Identifiable, Codable {
     let id: Int
     let chave: String // "run" ou a chave da estação
     let nome: String
     let detalhe: String
     /// Só nas corridas (m)
     let metros: Double
+    /// Tipo da etapa quando vem de um treino montado no iPhone
+    var tipo: String?
     var corrida: Bool { chave == "run" }
 }
 
@@ -80,12 +82,26 @@ struct Prova: Codable {
     /// Para desfazer um toque sem querer
     var inicios: [[Double]] = []
 
+    /// Treino com estações montado no iPhone
+    var plano: Plano?
+
+    init(plano p: Plano) {
+        divisao = .openM
+        formato = .completo
+        plano = p
+    }
+
     init(divisao: Divisao, formato: FormatoHyrox) {
         self.divisao = divisao
         self.formato = formato
     }
 
     var etapas: [Etapa] {
+        if let plano {
+            return plano.etapas.enumerated().map { i, e in
+                Etapa(id: i, chave: e.tipo == "station" ? e.estacao ?? "estacao" : e.metros != nil ? "run" : "tempo", nome: e.nome, detalhe: e.quanto, metros: e.metros ?? 0, tipo: e.tipo)
+            }
+        }
         let meio = formato == .meio
         let d = Divisao.allCases.firstIndex(of: divisao) ?? 0
         var lista: [Etapa] = []
@@ -137,6 +153,13 @@ struct Prova: Codable {
     var paraSaude: String {
         let l = trechos.map { String(format: "[\"%@\",%.1f,%.0f]", locale: Locale(identifier: "en_US_POSIX"), $0.chave, $0.segundos, $0.metros) }
         return "{\"v\":1,\"d\":\"\(divisao.rawValue)\",\"f\":\"\(formato.rawValue)\",\"l\":[\(l.joined(separator: ","))]}"
+    }
+
+    /// Marca que vai no treino: HYROX da casa ou treino montado
+    var marcas: [String: Any] {
+        guard let plano else { return ["FlowritmoHyrox": paraSaude] }
+        let l: [[Any?]] = zip(plano.etapas, trechos).map { e, r in [e.tipo, e.nome, e.pace, (r.segundos * 10).rounded() / 10, r.metros.rounded(), e.estacao] }
+        return Plano.marca(chave: plano.chave, nome: plano.nome, linhas: l).map { ["FlowritmoPlano": $0] } ?? [:]
     }
 
     // MARK: sobreviver se o app cair no meio da prova

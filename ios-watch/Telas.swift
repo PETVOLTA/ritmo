@@ -9,7 +9,7 @@ struct Raiz: View {
             switch t.fase {
             case .parado: Inicio()
             case .contagem: Contagem()
-            case .ativo, .pausado: if t.prova != nil { AoVivoHyrox() } else { AoVivo() }
+            case .ativo, .pausado: if t.prova != nil { AoVivoHyrox() } else if t.guia != nil { AoVivoGuia() } else { AoVivo() }
             case .salvando: Espera()
             case .resumo: Resumo()
             }
@@ -38,6 +38,10 @@ struct Inicio: View {
                         }
                     }
                     .listRowBackground(RoundedRectangle(cornerRadius: 14).fill(Cor.cartao))
+                    if m == .hyrox {
+                        NavigationLink { MeusTreinos() } label: { linha("Meus treinos", "list.bullet.clipboard") }
+                            .listRowBackground(RoundedRectangle(cornerRadius: 14).fill(Cor.cartao))
+                    }
                 }
             }
             .navigationTitle {
@@ -50,13 +54,15 @@ struct Inicio: View {
     }
 }
 
-private func linha(_ m: Modalidade) -> some View {
+private func linha(_ m: Modalidade) -> some View { linha(m.nome, m.icone) }
+
+private func linha(_ nome: String, _ icone: String) -> some View {
     HStack(spacing: 12) {
-        Image(systemName: m.icone)
+        Image(systemName: icone)
             .font(.title2)
             .foregroundStyle(Cor.neon)
             .frame(width: 34)
-        Text(m.nome).font(.headline)
+        Text(nome).font(.headline)
     }
     .padding(.vertical, 8)
 }
@@ -76,7 +82,7 @@ struct Contagem: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Text(t.modalidade.nome).font(.headline).foregroundStyle(Cor.apagado)
+            Text(t.guia?.plano.nome ?? t.prova?.plano?.nome ?? t.modalidade.nome).lineLimit(1).font(.headline).foregroundStyle(Cor.apagado)
             Text("\(n)")
                 .font(.system(size: 88, weight: .black, design: .rounded))
                 .foregroundStyle(Cor.neon)
@@ -218,6 +224,16 @@ struct Controles: View {
             }
             .buttonStyle(.bordered)
             .tint(.red)
+            if let g = t.guia, !g.terminou {
+                Button {
+                    t.pularEtapa()
+                    aba = 1
+                } label: {
+                    Label("Pular etapa", systemImage: "forward.end.fill").font(.footnote).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .disabled(t.fase == .pausado)
+            }
             if let p = t.prova, !p.trechos.isEmpty {
                 Button {
                     t.voltarEtapa()
@@ -296,6 +312,9 @@ struct Resumo: View {
                     Dado(valor: "\(Int(t.batimentoMedio))", nome: "bpm médio", cor: Cor.batimento)
                 }
                 Dado(valor: "\(Int(t.calorias))", nome: "kcal")
+                if let g = t.guia {
+                    ForEach(g.trechos, id: \.etapa) { r in LinhaGuia(etapa: g.plano.etapas[r.etapa], trecho: r) }
+                }
                 Text("Abra o FLOWRITMO no iPhone para ver o treino completo.")
                     .font(.footnote)
                     .foregroundStyle(Cor.apagado)

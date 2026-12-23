@@ -2,6 +2,7 @@ import SwiftUI
 import WatchKit
 
 final class Delegado: NSObject, WKApplicationDelegate {
+    func applicationDidFinishLaunching() { PontePlanos.shared.ligar() }
     func handleActiveWorkoutRecovery() { Treino.shared.recuperar() }
 }
 
@@ -37,9 +38,33 @@ enum Demo {
         case "hyroxcontroles": AoVivoHyrox(aba: 0).onAppear { encherProva(t, 5, .ativo) }
         case "hyroxfim": AoVivoHyrox().onAppear { encherProva(t, 16, .pausado) }
         case "hyroxresumo": Resumo().onAppear { encherProva(t, 16, .resumo) }
+        case "treinos": NavigationStack { MeusTreinos() }
+        case "guia": AoVivoGuia().onAppear { encherGuia(t, 0) }
+        case "guiadescanso": AoVivoGuia().onAppear { encherGuia(t, 1) }
+        case "guialista": AoVivoGuia(aba: 3).onAppear { encherGuia(t, 1) }
         case "hyroxopcoes": NavigationStack { HyroxOpcoes() }
         default: Raiz()
         }
+    }
+
+    static func encherGuia(_ t: Treino, _ extra: Int) {
+        encher(t, .ativo)
+        let e = { (tipo: String, n: String, m: Double?, s: Double?, p: Double?) in EtapaPlano(tipo: tipo, nome: n, metros: m, segundos: s, pace: p, detalhe: nil, estacao: nil) }
+        var et = [e("warmup", "Aquecimento", 2000, nil, nil)]
+        for i in 1...7 { et += [e("work", "Tiro \(i) de 7", 400, nil, 230), e("rest", "Descanso \(i) de 7", nil, 90, nil)] }
+        var g = Guia(Plano(chave: "x", nome: "7 tiros de 400 m", tolerancia: 5, etapas: et))
+        var tt = 700.0, dd = 2000.0
+        g.pular(t: tt, d: dd)
+        for i in 0..<(4 + extra) {
+            tt += i % 2 == 0 ? 91 : 90
+            dd += i % 2 == 0 ? 400 : 210
+            g.pular(t: tt, d: dd)
+        }
+        t.guia = g
+        t.tempoDemo = tt + 42
+        t.distancia = dd + 184
+        t.velocidadeAgora = extra == 0 ? 4.33 : 2.4
+        t.batimento = 174
     }
 
     static func encherProva(_ t: Treino, _ feitas: Int, _ f: Treino.Fase) {

@@ -31,6 +31,8 @@ final class Treino: NSObject, ObservableObject {
     @Published var tempoFinal: TimeInterval = 0
     /// Só no HYROX
     @Published var prova: Prova?
+    /// Só nos treinos montados no iPhone (tiros, intervalados)
+    @Published var guia: Guia?
     @Published var erro: String?
 
     private let saude = HKHealthStore()
@@ -43,6 +45,11 @@ final class Treino: NSObject, ObservableObject {
     private var detalhe = ""
     private var jaSalvando = false
     private var ultimoToque = Date.distantPast
+    private var relogio: Timer?
+    private var medidaEm = Date.distantPast
+    private var velGPS = 0.0
+    private var velGPSEm = Date.distantPast
+    private var maiorEstimativa = 0.0
     /// Muda a cada treino: evita que uma contagem cancelada comece um treino atrasado.
     private var ficha = UUID()
 
@@ -66,11 +73,16 @@ final class Treino: NSObject, ObservableObject {
 
     // MARK: começar
 
-    func preparar(_ m: Modalidade, prova nova: Prova? = nil) {
+    func preparar(plano p: Plano, esteira: Bool) {
+        if p.temEstacao { preparar(.hyrox, prova: Prova(plano: p)) } else { preparar(esteira ? .esteira : .corrida, guia: Guia(p)) }
+    }
+
+    func preparar(_ m: Modalidade, prova nova: Prova? = nil, guia novo: Guia? = nil) {
         guard fase == .parado else { return }
         limpar()
         modalidade = m
         prova = nova
+        guia = novo
         fase = .salvando // tela de espera enquanto pede as permissões
         let minha = ficha
         Task { @MainActor in
@@ -152,6 +164,7 @@ final class Treino: NSObject, ObservableObject {
             s.startActivity(with: agora)
             fase = .ativo
             prova?.guardar()
+            guia?.guardar()
             WKInterfaceDevice.current().play(.start)
             b.beginCollection(withStart: agora) { ok, e in
                 guard !ok else { return }
@@ -174,9 +187,57 @@ final class Treino: NSObject, ObservableObject {
         b.delegate = self
         sessao = s
         gravador = b
+        ligarGuia()
         guard modalidade.usaGPS else { return }
         gps.allowsBackgroundLocationUpdates = true
         gps.startUpdatingLocation()
+    }
+
+    // MARK: treino guiado
+
+    private func ligarGuia() {
+        relogio?.invalidate()
+        guard guia != nil else { return }
+        let r = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.guiar() }
+        RunLoop.main.add(r, forMode: .common)
+        relogio = r
+    }
+
+    /// A distância do sistema chega a cada poucos segundos; entre uma e outra, completa com a velocidade do GPS.
+    var distanciaAgora: Double {
+        guard tempoDemo == nil, fase == .ativo, Date().timeIntervalSince(velGPSEm) < 4 else { return max(distancia, maiorEstimativa) }
+        return max(maiorEstimativa, distancia + min(3, max(0, Date().timeIntervalSince(medidaEm))) * velGPS)
+    }
+
+    private func guiar() {
+        guard fase == .ativo, var g = guia, !g.terminou else { return }
+        maiorEstimativa = distanciaAgora
+        let avisos = g.tick(t: tempo(), d: maiorEstimativa, vel: velocidadeAgora)
+        guia = g
+        let r = WKInterfaceDevice.current()
+        for a in avisos {
+            switch a {
+            case .etapa: trocouEtapa()
+            case .fim: r.play(.success); g.guardar()
+            case .regressiva: r.play(.click)
+            case .acelere: r.play(.directionUp)
+            case .segure: r.play(.directionDown)
+            case .noRitmo: r.play(.click)
+            }
+        }
+    }
+
+    private func trocouEtapa() {
+        guia?.guardar()
+        janela = [] // o ritmo da etapa nova não mistura com o da anterior
+        velocidadeAgora = 0
+        WKInterfaceDevice.current().play(guia?.atual?.tipo == "rest" ? .stop : .start)
+    }
+
+    func pularEtapa() {
+        guard fase == .ativo, guia?.terminou == false else { return }
+        guia?.pular(t: tempo(), d: distanciaAgora)
+        trocouEtapa()
     }
 
     /// O sistema chama quando o app caiu no meio de um treino.
@@ -184,11 +245,15 @@ final class Treino: NSObject, ObservableObject {
         saude.recoverActiveWorkoutSession { s, _ in
             guard let s else { return }
             DispatchQueue.main.async {
-                let guardada = Prova.guardada()
+                let guardada = Prova.guardada(), guiada = Guia.guardada()
                 self.limpar()
                 self.modalidade = Modalidade(config: s.workoutConfiguration)
                 let b = s.associatedWorkoutBuilder()
                 b.dataSource = self.fonte(s.workoutConfiguration)
+                if self.modalidade == .corrida || self.modalidade == .esteira, let guiada {
+                    self.guia = guiada
+                    guiada.guardar()
+                }
                 if self.modalidade == .hyrox {
                     self.prova = guardada ?? Prova(divisao: .openM, formato: .completo)
                     self.prova?.guardar()
@@ -236,6 +301,7 @@ final class Treino: NSObject, ObservableObject {
         guard let sessao, fase == .ativo || fase == .pausado else { return }
         tempoFinal = tempo()
         prova?.fecharParcial(tempo: tempoFinal, distancia: distancia)
+        guia?.fecharParcial(t: tempoFinal, d: max(distancia, maiorEstimativa))
         fase = .salvando
         let fim = Date()
         sessao.stopActivity(with: fim) // continua em .stopped, no delegate
@@ -275,7 +341,8 @@ final class Treino: NSObject, ObservableObject {
                 "FlowritmoRelogio": "1",
                 "FlowritmoPausas": pausas(b.workoutEvents, fim),
             ]
-            if let prova { marcas["FlowritmoHyrox"] = prova.paraSaude }
+            if let prova { marcas.merge(prova.marcas) { $1 } }
+            if let g = guia, !g.trechos.isEmpty, let m = g.paraSaude { marcas["FlowritmoPlano"] = m }
             try? await b.addMetadata(marcas)
             let salvo = try await b.finishWorkout()
             #if targetEnvironment(simulator)
@@ -334,6 +401,7 @@ final class Treino: NSObject, ObservableObject {
         }
         if let d = b.statistics(for: modalidade.tipoDistancia)?.sumQuantity()?.doubleValue(for: .meter()), d > distancia {
             distancia = d
+            medidaEm = Date()
             novaDistancia(d, b.elapsedTime(at: Date()))
         }
     }
@@ -350,7 +418,7 @@ final class Treino: NSObject, ObservableObject {
             if km > 0 { parciais = [Parcial(km: km, segundos: 0)] }
             return
         }
-        guard prova == nil, km > (parciais.last?.km ?? 0) else { return } // no HYROX quem conta são as etapas
+        guard prova == nil, guia == nil, km > (parciais.last?.km ?? 0) else { return } // no HYROX e nos treinos guiados quem conta são as etapas
         let p = Parcial(km: km, segundos: t - tempoUltimoKm)
         tempoUltimoKm = t
         parciais.append(p)
@@ -389,6 +457,14 @@ final class Treino: NSObject, ObservableObject {
         jaSalvando = false
         semLocalizacao = false
         prova = nil
+        guia = nil
+        relogio?.invalidate()
+        relogio = nil
+        medidaEm = .distantPast
+        velGPS = 0
+        velGPSEm = .distantPast
+        maiorEstimativa = 0
+        Guia.esquecer()
         ultimoToque = .distantPast
         Prova.esquecer()
     }
@@ -439,7 +515,10 @@ extension Treino: HKLiveWorkoutBuilderDelegate {
 
 extension Treino: CLLocationManagerDelegate {
     func locationManager(_ m: CLLocationManager, didUpdateLocations novos: [CLLocation]) {
-        if let u = novos.last { precisaoGPS = u.horizontalAccuracy }
+        if let u = novos.last {
+            precisaoGPS = u.horizontalAccuracy
+            if u.speed >= 0, u.horizontalAccuracy >= 0, u.horizontalAccuracy <= 25 { velGPS = u.speed; velGPSEm = Date() }
+        }
         guard fase == .ativo, let gravador else { return }
         let bons = novos.filter { $0.horizontalAccuracy >= 0 && $0.horizontalAccuracy <= 50 && $0.timestamp.timeIntervalSinceNow > -10 }
         guard !bons.isEmpty else { return }

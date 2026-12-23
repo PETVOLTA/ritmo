@@ -19,6 +19,7 @@ import { backfillRecentHeartRate, importWatchWorkouts } from '@/lib/health';
 import { syncActivity, syncPending } from '@/lib/social';
 import { C } from '@/lib/theme';
 import { useData } from '@/lib/useData';
+import { syncWatchPlans } from '@/lib/watch-sync';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -81,6 +82,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     void restoreIfNeeded();
+    syncWatchPlans(); // treinos montados → Apple Watch
     setTimeout(() => {
       try {
         migrateEfforts();

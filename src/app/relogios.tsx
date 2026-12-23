@@ -15,7 +15,7 @@ const MARCAS: Marca[] = [
     mapa: true,
     passos: [
       'No iPhone, abra o app Watch, desça até Apps Disponíveis e toque em Instalar ao lado do FLOWRITMO.',
-      'No relógio, abra o FLOWRITMO, escolha o treino e aceite os pedidos de Saúde e localização. Não precisa levar o iPhone.',
+      'No relógio, abra o FLOWRITMO, escolha Corrida, HYROX ou um dos seus treinos montados e aceite os pedidos de Saúde e localização. Não precisa levar o iPhone.',
       'No FLOWRITMO do iPhone, toque em Perfil → Conectar app Saúde (só na primeira vez).',
       'Depois do treino, abra o FLOWRITMO no iPhone: ele aparece em Início, com mapa e parciais.',
     ],

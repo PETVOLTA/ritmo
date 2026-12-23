@@ -12,8 +12,9 @@ final class GravarTreino: XCTestCase {
     }
 
     /// Toca no treino e responde aos pedidos de permissão até a gravação começar.
-    func comecar(_ toques: [String]) {
+    func comecar(_ toques: [String], _ argumentos: [String] = []) {
         continueAfterFailure = false
+        app.launchArguments = argumentos
         app.launch()
         for x in toques { app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", x)).firstMatch.tap() }
 
@@ -49,6 +50,27 @@ final class GravarTreino: XCTestCase {
             }
         }
         XCTAssertTrue(vivo.waitForExistence(timeout: 10), "a gravação não começou")
+    }
+
+    /// Treino montado no iPhone: as etapas trocam sozinhas, por tempo e por distância.
+    func testPlano() throws {
+        comecar(["Meus treinos", "Teste curto"], ["-planoTeste", "1"])
+        foto("plano-1")
+        XCTAssertTrue(app.staticTexts["Tiro 1 de 2"].waitForExistence(timeout: 120), "não trocou por tempo")
+        foto("plano-tiro")
+        XCTAssertTrue(app.staticTexts["Descanso 1 de 2"].waitForExistence(timeout: 150), "não trocou por distância")
+        XCTAssertTrue(app.staticTexts["Tiro 2 de 2"].waitForExistence(timeout: 120))
+        XCTAssertTrue(app.staticTexts["Treino concluído"].waitForExistence(timeout: 150))
+        foto("plano-fim")
+        app.swipeRight()
+        app.buttons["Finalizar"].firstMatch.tap()
+        app.buttons["Salvar treino"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Treino salvo"].waitForExistence(timeout: 60), "não salvou")
+        let volta = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'SALVO'")).firstMatch
+        for _ in 0..<3 where !volta.exists { app.swipeUp() }
+        XCTAssertTrue(volta.waitForExistence(timeout: 30))
+        print("[robo] \(volta.label)")
+        XCTAssertTrue(volta.label.contains("Tiro 2 de 2"), "as etapas não foram junto")
     }
 
     /// HYROX só com as estações: passa etapa por etapa, desfaz um toque e termina a prova.

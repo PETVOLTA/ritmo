@@ -148,7 +148,7 @@ struct ProvaCompleta: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
-                Text("PROVA COMPLETA").font(.system(size: 15, weight: .heavy)).foregroundStyle(Cor.neon)
+                Text(t.prova?.plano == nil ? "PROVA COMPLETA" : "TREINO COMPLETO").font(.system(size: 15, weight: .heavy)).foregroundStyle(Cor.neon)
                 Text(Formato.tempo(t.prova?.inicioTempo ?? 0))
                     .font(.system(size: 46, weight: .black, design: .rounded).monospacedDigit())
                     .lineLimit(1)

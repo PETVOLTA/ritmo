@@ -39,6 +39,8 @@ jobs:
             grep -n -E "error:|BUILD" watchos.log | sort -u | head -60; tail -30 watchos.log; exit 1; }
           grep -E "ios/FlowritmoWatch.*warning:" watchos.log | sort -u || true
           plutil -p build/sym/Release-watchos/FlowritmoWatch.app/Info.plist
+      - name: Conferir a ponte do iPhone
+        run: xcrun --sdk iphoneos swiftc -typecheck -target arm64-apple-ios16.4 modules/relogio/ios/Ponte.swift
       - name: Compilar para o simulador
         run: |
           xcodebuild -project ios/*.xcodeproj -target FlowritmoWatch -configuration Debug -sdk watchsimulator \
@@ -55,8 +57,8 @@ jobs:
             xcrun simctl boot "$ID" || true
             xcrun simctl bootstatus "$ID" -b
             xcrun simctl install "$ID" "$APP"
-            for T in inicio vivo controles parciais km resumo hyrox hyroxcorrida hyroxlista hyroxcontroles hyroxfim hyroxresumo hyroxopcoes; do
-              xcrun simctl launch --terminate-running-process "$ID" com.flowritmo.app.watchkitapp -demo "$T"
+            for T in inicio vivo controles parciais km resumo hyrox hyroxcorrida hyroxlista hyroxcontroles hyroxfim hyroxresumo hyroxopcoes guia guiadescanso guialista treinos; do
+              xcrun simctl launch --terminate-running-process "$ID" com.flowritmo.app.watchkitapp -demo "$T" -planoTeste 1
               sleep 6
               xcrun simctl io "$ID" screenshot "telas/$2-$T.png"
             done

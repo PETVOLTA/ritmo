@@ -7,7 +7,8 @@ app = projeto.targets.find { |t| t.name == 'FlowritmoWatch' }
 FileUtils.cp_r(File.join(raiz, 'ios-watch-teste'), File.join(raiz, 'ios/RoboWatch'))
 t = projeto.new_target(:ui_test_bundle, 'RoboWatch', :watchos, '10.0', nil, :swift)
 g = projeto.main_group.new_group('RoboWatch', 'RoboWatch')
-t.add_file_references([g.new_file('GravarTreino.swift')])
+FileUtils.cp(File.join(raiz, 'ios-watch/Planos.swift'), File.join(raiz, 'ios/RoboWatch/Planos.swift'))
+t.add_file_references(%w[GravarTreino.swift GuiaTeste.swift Planos.swift].map { |f| g.new_file(f) })
 t.add_dependency(app)
 t.build_configurations.each do |c|
   c.build_settings.merge!('PRODUCT_NAME' => 'RoboWatch', 'PRODUCT_BUNDLE_IDENTIFIER' => 'com.flowritmo.app.robo', 'GENERATE_INFOPLIST_FILE' => 'YES',
