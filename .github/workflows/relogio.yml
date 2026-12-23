@@ -72,7 +72,7 @@ jobs:
           ID=$(xcrun simctl list devices available | grep -F "Series 11 (46mm)" | head -1 | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$ID" || true
           xcrun simctl bootstatus "$ID" -b
-          xcrun simctl location "$ID" start --speed=3 --interval=1 -15.3170,-49.1170 -15.3250,-49.1170 -15.3250,-49.1250 || true
+          xcrun simctl location "$ID" start --speed=3 --interval=1 48.8584,2.2945 48.8684,2.2945 48.8684,2.3145
           set +e
           xcodebuild test -project ios/*.xcodeproj -scheme Robo -destination "id=$ID" -resultBundlePath robo.xcresult \
             CODE_SIGN_IDENTITY=- > robo.log 2>&1
