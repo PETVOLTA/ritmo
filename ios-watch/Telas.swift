@@ -297,7 +297,7 @@ struct Resumo: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
-                Label("Treino salvo", systemImage: "checkmark.circle.fill")
+                Label(t.salvandoAinda ? "Terminando de salvar…" : "Treino salvo", systemImage: t.salvandoAinda ? "clock.fill" : "checkmark.circle.fill")
                     .font(.headline)
                     .foregroundStyle(Cor.neon)
                 if let p = t.prova { ResumoHyrox(p: p) } else {

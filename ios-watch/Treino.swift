@@ -29,6 +29,8 @@ final class Treino: NSObject, ObservableObject {
     @Published var parciais: [Parcial] = []
     @Published var avisoKm: Parcial?
     @Published var tempoFinal: TimeInterval = 0
+    /// Já mostramos o resumo, mas o relógio ainda está terminando de salvar
+    @Published var salvandoAinda = false
     /// Só no HYROX
     @Published var prova: Prova?
     /// Só nos treinos montados no iPhone (tiros, intervalados)
@@ -44,6 +46,8 @@ final class Treino: NSObject, ObservableObject {
     private var tempoUltimoKm: TimeInterval = 0
     private var detalhe = ""
     private var jaSalvando = false
+    /// Em que ponto do salvamento está (aparece nos testes)
+    private(set) var passo = ""
     private var ultimoToque = Date.distantPast
     private var relogio: Timer?
     private var medidaEm = Date.distantPast
@@ -331,11 +335,15 @@ final class Treino: NSObject, ObservableObject {
         guard let s = sessao, let b = gravador, !jaSalvando else { return }
         jaSalvando = true
         gps.stopUpdatingLocation()
+        let minha = ficha
+        vigiarSalvamento(s, minha)
         do {
+            passo = "fechando"
             try await b.endCollection(at: fim)
             atualizar(b)
             tempoFinal = b.elapsedTime(at: fim)
             // sem a marca o treino ainda aparece no Saúde: não vale perder o treino por ela
+            passo = "marcando"
             var marcas: [String: Any] = [
                 HKMetadataKeyIndoorWorkout: !modalidade.usaGPS,
                 "FlowritmoRelogio": "1",
@@ -344,7 +352,11 @@ final class Treino: NSObject, ObservableObject {
             if let prova { marcas.merge(prova.marcas) { $1 } }
             if let g = guia, !g.trechos.isEmpty, let m = g.paraSaude { marcas["FlowritmoPlano"] = m }
             try? await b.addMetadata(marcas)
+            passo = "salvando"
             let salvo = try await b.finishWorkout()
+            passo = "salvo"
+            guard ficha == minha else { return } // a pessoa já saiu da tela
+            salvandoAinda = false
             #if targetEnvironment(simulator)
             if let salvo { conferir(salvo) }
             #endif
@@ -353,11 +365,25 @@ final class Treino: NSObject, ObservableObject {
             fase = .resumo
         } catch {
             s.end()
+            guard ficha == minha else { return }
             falhou(error)
         }
         sessao = nil
         gravador = nil
         rota = nil
+    }
+
+    /// O sistema pode demorar para fechar o treino. A tela nunca fica presa: o treino continua sendo salvo por trás.
+    private func vigiarSalvamento(_ s: HKWorkoutSession, _ minha: UUID) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) {
+            guard self.ficha == minha, self.fase == .salvando else { return }
+            s.end() // encerrar a sessão costuma destravar
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 30) {
+            guard self.ficha == minha, self.fase == .salvando else { return }
+            self.salvandoAinda = true
+            self.fase = .resumo
+        }
     }
 
     #if targetEnvironment(simulator)
@@ -455,6 +481,8 @@ final class Treino: NSObject, ObservableObject {
         janela = []
         tempoUltimoKm = 0
         jaSalvando = false
+        salvandoAinda = false
+        passo = ""
         semLocalizacao = false
         prova = nil
         guia = nil

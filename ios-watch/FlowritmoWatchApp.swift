@@ -40,12 +40,38 @@ enum Demo {
         case "hyroxresumo": Resumo().onAppear { encherProva(t, 16, .resumo) }
         case "rodaplano": Raiz().onAppear { rodar(t, plano: true) }
         case "rodahyrox": Raiz().onAppear { rodar(t, plano: false) }
+        case "rodacorrida": Raiz().onAppear { correr(t) }
         case "treinos": NavigationStack { MeusTreinos() }
         case "guia": AoVivoGuia().onAppear { encherGuia(t, 0) }
         case "guiadescanso": AoVivoGuia().onAppear { encherGuia(t, 1) }
         case "guialista": AoVivoGuia(aba: 3).onAppear { encherGuia(t, 1) }
         case "hyroxopcoes": NavigationStack { HyroxOpcoes() }
         default: Raiz()
+        }
+    }
+
+    /// Corridas curtas com pausa, uma atrás da outra: confere se salvar sempre termina.
+    static func correr(_ t: Treino) {
+        var n = 0, voltas = 0
+        func diz(_ q: String) {
+            print("[auto] \(q) corrida=\(voltas + 1) fase=\(t.fase) passo=\(t.passo) tempo=\(Int(t.tempo())) dist=\(Int(t.distancia)) bpm=\(Int(t.batimento)) ainda=\(t.salvandoAinda) erro=\(t.erro ?? "-")")
+            fflush(stdout)
+        }
+        t.preparar(.corrida)
+        Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { r in
+            n += 1
+            diz("\(n * 5)s")
+            if n == 6 || n == 8 { t.alternarPausa() }
+            if n == 12 { t.finalizar() }
+            if t.fase == .resumo, !t.conferencia.isEmpty || n > 40 {
+                print("[auto] \(t.conferencia.isEmpty ? "NÃO SALVOU" : t.conferencia)")
+                t.conferencia = ""
+                t.fecharResumo()
+                voltas += 1
+                n = 0
+                if voltas == 6 { diz("FIM"); r.invalidate() } else { t.preparar(.corrida) }
+            }
+            if n > 60 { diz("DESISTI"); r.invalidate() }
         }
     }
 

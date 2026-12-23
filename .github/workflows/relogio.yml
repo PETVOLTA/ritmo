@@ -89,7 +89,7 @@ jobs:
           }
           prep 150
           # 1) contas do guia + corrida com o robô, que também aceita as permissões da Saúde
-          for VEZ in 1 2 3; do
+          for VEZ in 1 2; do
             B="r-corrida-$VEZ"
             xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$ID" -only-testing RoboWatch/AGuiaTeste -only-testing RoboWatch/GravarTreino/testCorrida -resultBundlePath "$B.xcresult" > "$B.log" 2>&1
             OK=$?
@@ -101,11 +101,11 @@ jobs:
           done
           [ $OK -eq 0 ] || FINAL=1
           # 2) o app faz sozinho um treino montado e um HYROX (o relógio religa antes: o serviço de saúde do simulador trava)
-          for T in rodaplano rodahyrox; do
+          for T in rodaplano rodahyrox rodacorrida; do
             prep 60
             xcrun simctl launch --terminate-running-process --console-pty "$ID" com.flowritmo.app.watchkitapp -demo $T -planoTeste 1 > "$T.log" 2>&1 &
             P=$!
-            for i in $(seq 100); do sleep 5; grep -qE "\[auto\] (FIM|DESISTI|SEM)" "$T.log" && break; [ $i -eq 30 ] && xcrun simctl io "$ID" screenshot "telas/robo-$T.png"; done
+            for i in $(seq 200); do sleep 5; grep -qE "\[auto\] (FIM|DESISTI|SEM)" "$T.log" && break; [ $i -eq 30 ] && xcrun simctl io "$ID" screenshot "telas/robo-$T.png"; done
             xcrun simctl io "$ID" screenshot "telas/robo-$T-fim.png"
             kill $P 2>/dev/null
             grep -a "\[auto\]" "$T.log" | tee -a robo.log

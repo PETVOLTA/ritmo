@@ -128,7 +128,9 @@ struct Prova: Codable {
         guard let e = atual else { return }
         let medido = max(0, distancia - inicioDistancia)
         // Dentro do ginásio o relógio estima pela passada. Se a medida é plausível, vale a distância oficial.
-        let m = !e.corrida ? 0 : medido >= e.metros * 0.6 ? e.metros : medido
+        // Se ele não mediu quase nada (sensor sem sinal), vale a oficial quando o tempo é possível (até 2'30 por km).
+        let semMedida = medido < e.metros * 0.05 && tempo - inicioTempo >= e.metros * 0.15
+        let m = !e.corrida ? 0 : medido >= e.metros * 0.6 || semMedida ? e.metros : medido
         inicios.append([inicioTempo, inicioDistancia])
         trechos.append(Trecho(chave: e.chave, segundos: max(0, tempo - inicioTempo), metros: m))
         inicioTempo = tempo
