@@ -1,0 +1,900 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun dd/Build/Products/Robo_iphonesimulator26.5-x86_64.xctestrun -destination id=D3ECCB0A-B81C-4458-B396-89E778AB1250 -only-testing RoboWatch/AGuiaTeste
+
+2026-12-23 22:12:56.880 xcodebuild[15061:47650] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-23 22:12:56.913 xcodebuild[15061:47650] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-23 22:12:58.726 xcodebuild[15061:47650] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-23 22:13:05.685043+0000 RoboWatch-Runner[15663:49199] [SceneConfiguration] Info.plist contained no UIScene configuration dictionary (looking for configuration named "Default Configuration")
+2026-12-23 22:13:05.824294+0000 RoboWatch-Runner[15663:49199] [Default] Running tests...
+Test Suite 'Selected tests' started at 2026-12-23 22:13:09.780.
+Test Suite 'RoboWatch.xctest' started at 2026-12-23 22:13:09.782.
+Test Suite 'AGuiaTeste' started at 2026-12-23 22:13:09.783.
+Test Case '-[RoboWatch.AGuiaTeste testAvisos]' started.
+    t =     0.00s Start Test at 2026-12-23 22:13:09.786
+    t =     0.46s Set Up
+    t =     0.48s Tear Down
+Test Case '-[RoboWatch.AGuiaTeste testAvisos]' passed (0.680 seconds).
+Test Case '-[RoboWatch.AGuiaTeste testEtapasExatas]' started.
+    t =     0.00s Start Test at 2026-12-23 22:13:10.468
+    t =     0.02s Set Up
+    t =     0.03s Tear Down
+Test Case '-[RoboWatch.AGuiaTeste testEtapasExatas]' passed (0.188 seconds).
+Test Suite 'AGuiaTeste' passed at 2026-12-23 22:13:10.656.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.868 (0.873) seconds
+Test Suite 'RoboWatch.xctest' passed at 2026-12-23 22:13:10.658.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.868 (0.876) seconds
+Test Suite 'Selected tests' passed at 2026-12-23 22:13:10.660.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.868 (0.880) seconds
+2026-12-23 22:13:11.266 xcodebuild[15061:47650] [MT] IDETestOperationsObserverDebug: 12.511 elapsed -- Testing started completed.
+2026-12-23 22:13:11.267 xcodebuild[15061:47650] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-23 22:13:11.267 xcodebuild[15061:47650] [MT] IDETestOperationsObserverDebug: 12.511 sec, +12.510 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/FLOWRITMO-eqnlpvoaxcqrhkctawinmbnnaqfp/Logs/Test/Test-Robo-2026.12.23_22-12-56-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun dd/Build/Products/Robo_iphonesimulator26.5-x86_64.xctestrun -destination id=D3ECCB0A-B81C-4458-B396-89E778AB1250 -only-testing RoboWatch/GravarTreino/testAceitar -resultBundlePath r-aceitar-1.xcresult
+
+2026-12-23 22:13:14.471 xcodebuild[15873:49850] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/Users/runner/work/ritmo/ritmo/r-aceitar-1.xcresult
+
+2026-12-23 22:13:14.502 xcodebuild[15873:49850] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-23 22:13:15.127 xcodebuild[15873:49850] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-23 22:13:19.412920+0000 RoboWatch-Runner[16253:50847] [Default] Running tests...
+Test Suite 'Selected tests' started at 2026-12-23 22:13:19.958.
+Test Suite 'RoboWatch.xctest' started at 2026-12-23 22:13:19.959.
+Test Suite 'GravarTreino' started at 2026-12-23 22:13:19.960.
+Test Case '-[RoboWatch.GravarTreino testAceitar]' started.
+    t =     0.01s Start Test at 2026-12-23 22:13:19.965
+    t =     0.03s Set Up
+    t =     0.03s Open com.flowritmo.app.watchkitapp
+    t =     0.03s     Launch com.flowritmo.app.watchkitapp
+    t =     0.03s         Waiting for system app quiescence
+2026-12-23 22:13:21.669 xcodebuild[15873:49850] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-23 22:13:21.675 xcodebuild[15873:49850] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-23 22:13:22.749 xcodebuild[15873:49850] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-23 22:13:33.572 xcodebuild[15873:49850] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+    t =    54.75s         Setting up automation session
+    t =    60.45s         Wait for com.flowritmo.app.watchkitapp to idle
+    t =    64.12s Tap Button (First Match)
+    t =    64.12s     Wait for com.flowritmo.app.watchkitapp to idle
+    t =    64.72s     Find the Button (First Match)
+    t =    77.44s     Check for interrupting elements affecting "Corrida" Button
+    t =    79.12s     Synthesize event
+    t =    79.80s     Wait for com.flowritmo.app.watchkitapp to idle
+    t =    80.09s Checking existence of `"bpm" StaticText`
+[robo] volta 0
+    t =    89.79s Checking existence of `StaticText (First Match)`
+    t =    98.73s Checking existence of `Switch (First Match)`
+    t =    99.12s Checking existence of `"Revisar" Button`
+    t =   100.20s Checking existence of `"Revisar" Cell`
+    t =   101.12s Checking existence of `"Review" Button`
+    t =   101.17s Checking existence of `"Review" Cell`
+    t =   101.24s Checking existence of `"Avançar" Button`
+    t =   102.16s Checking existence of `"Avançar" Cell`
+    t =   102.24s Checking existence of `"Seguinte" Button`
+    t =   103.89s Checking existence of `"Seguinte" Cell`
+    t =   104.29s Checking existence of `"Next" Button`
+    t =   104.90s Checking existence of `"Next" Cell`
+    t =   105.17s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   105.23s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   106.50s Checking existence of `"Allow While Using App" Button`
+    t =   107.09s Checking existence of `"Allow While Using App" Cell`
+    t =   107.66s Checking existence of `"Permitir" Button`
+    t =   108.11s Checking existence of `"Permitir" Cell`
+    t =   108.20s Checking existence of `"Allow" Button`
+    t =   108.88s Checking existence of `"Allow" Cell`
+    t =   108.96s Checking existence of `"Concluído" Button`
+    t =   109.23s Checking existence of `"Concluído" Cell`
+    t =   109.69s Checking existence of `"Done" Button`
+    t =   110.09s Checking existence of `"Done" Cell`
+    t =   110.54s Checking existence of `"OK" Button`
+    t =   110.96s Checking existence of `"OK" Cell`
+    t =   111.28s Checking existence of `"Corrida" Button`
+    t =   111.51s Checking existence of `"Corrida" Cell`
+    t =   112.62s Checking existence of `Switch (First Match)`
+    t =   113.09s Checking existence of `"Revisar" Button`
+    t =   113.35s Checking existence of `"Revisar" Cell`
+    t =   113.75s Checking existence of `"Review" Button`
+    t =   114.00s Checking existence of `"Review" Button`
+    t =   114.63s Find the "Review" Button
+    t =   115.03s Find the "UIA.Health.WatchAuthSheet.ReviewButton" Button
+[robo] toca Review
+    t =   115.50s Tap "UIA.Health.WatchAuthSheet.ReviewButton" Button
+    t =   115.50s     Wait for com.apple.Carousel to idle
+    t =   115.51s     Find the "UIA.Health.WatchAuthSheet.ReviewButton" Button
+    t =   115.76s     Check for interrupting elements affecting "UIA.Health.WatchAuthSheet.ReviewButton" Button
+    t =   115.99s     Synthesize event
+    t =   117.27s     Wait for com.apple.Carousel to idle
+    t =   117.59s Checking existence of `"bpm" StaticText`
+[robo] volta 1
+    t =   120.66s Checking existence of `StaticText (First Match)`
+    t =   120.86s Checking existence of `Switch (First Match)`
+    t =   121.43s Checking existence of `"Revisar" Button`
+    t =   121.74s Checking existence of `"Revisar" Cell`
+    t =   121.97s Checking existence of `"Review" Button`
+    t =   122.54s Checking existence of `"Review" Cell`
+    t =   122.81s Checking existence of `"Avançar" Button`
+    t =   122.87s Checking existence of `"Avançar" Cell`
+    t =   123.23s Checking existence of `"Seguinte" Button`
+    t =   123.63s Checking existence of `"Seguinte" Cell`
+    t =   123.91s Checking existence of `"Next" Button`
+    t =   124.43s Checking existence of `"Next" Cell`
+    t =   124.58s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   124.81s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   125.24s Checking existence of `"Allow While Using App" Button`
+    t =   125.40s Checking existence of `"Allow While Using App" Cell`
+    t =   125.84s Checking existence of `"Permitir" Button`
+    t =   126.34s Checking existence of `"Permitir" Cell`
+    t =   126.58s Checking existence of `"Allow" Button`
+    t =   126.85s Checking existence of `"Allow" Cell`
+    t =   126.88s Checking existence of `"Concluído" Button`
+    t =   127.42s Checking existence of `"Concluído" Cell`
+    t =   127.55s Checking existence of `"Done" Button`
+    t =   127.63s Checking existence of `"Done" Cell`
+    t =   128.94s Checking existence of `"OK" Button`
+    t =   129.95s Checking existence of `"OK" Cell`
+    t =   130.83s Checking existence of `"Corrida" Button`
+    t =   131.09s Checking existence of `"Corrida" Cell`
+    t =   131.35s Checking existence of `Switch (First Match)`
+    t =   131.49s Find the Switch (First Match)
+    t =   131.60s Find the "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+    t =   131.75s Find the "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+[robo] liga 
+    t =   131.90s Tap "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+    t =   131.91s     Wait for com.apple.Carousel to idle
+    t =   131.92s     Find the "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+    t =   132.22s     Check for interrupting elements affecting "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+    t =   132.51s     Synthesize event
+    t =   132.82s     Wait for com.apple.Carousel to idle
+    t =   132.83s Checking existence of `"bpm" StaticText`
+[robo] volta 2
+    t =   134.85s Checking existence of `StaticText (First Match)`
+    t =   134.94s Checking existence of `Switch (First Match)`
+    t =   135.08s Checking existence of `"Revisar" Button`
+    t =   135.14s Checking existence of `"Revisar" Cell`
+    t =   135.67s Checking existence of `"Review" Button`
+    t =   135.75s Checking existence of `"Review" Cell`
+    t =   136.28s Checking existence of `"Avançar" Button`
+    t =   136.38s Checking existence of `"Avançar" Cell`
+    t =   136.56s Checking existence of `"Seguinte" Button`
+    t =   136.62s Checking existence of `"Seguinte" Cell`
+    t =   136.83s Checking existence of `"Next" Button`
+    t =   136.96s Checking existence of `"Next" Cell`
+    t =   138.18s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   138.82s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   139.28s Checking existence of `"Allow While Using App" Button`
+    t =   139.35s Checking existence of `"Allow While Using App" Cell`
+    t =   139.87s Checking existence of `"Permitir" Button`
+    t =   140.44s Checking existence of `"Permitir" Cell`
+    t =   142.35s Checking existence of `"Allow" Button`
+    t =   142.81s Checking existence of `"Allow" Cell`
+    t =   143.05s Checking existence of `"Concluído" Button`
+    t =   143.43s Checking existence of `"Concluído" Cell`
+    t =   143.69s Checking existence of `"Done" Button`
+    t =   143.76s Checking existence of `"Done" Cell`
+    t =   144.42s Checking existence of `"OK" Button`
+    t =   144.75s Checking existence of `"OK" Cell`
+    t =   144.98s Checking existence of `"Corrida" Button`
+    t =   145.24s Checking existence of `"Corrida" Cell`
+    t =   145.82s Checking existence of `Switch (First Match)`
+    t =   146.03s Find the Switch (First Match)
+    t =   146.37s Checking existence of `"Revisar" Button`
+    t =   146.66s Checking existence of `"Revisar" Cell`
+    t =   146.94s Checking existence of `"Review" Button`
+    t =   147.26s Checking existence of `"Review" Cell`
+    t =   147.55s Checking existence of `"Avançar" Button`
+    t =   147.76s Checking existence of `"Avançar" Cell`
+    t =   148.27s Checking existence of `"Seguinte" Button`
+    t =   148.70s Checking existence of `"Seguinte" Cell`
+    t =   149.02s Checking existence of `"Next" Button`
+    t =   149.47s Checking existence of `"Next" Cell`
+    t =   149.96s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   150.33s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   150.41s Checking existence of `"Allow While Using App" Button`
+    t =   150.67s Checking existence of `"Allow While Using App" Cell`
+    t =   151.09s Checking existence of `"Permitir" Button`
+    t =   151.57s Checking existence of `"Permitir" Cell`
+    t =   151.69s Checking existence of `"Allow" Button`
+    t =   151.87s Checking existence of `"Allow" Cell`
+    t =   152.10s Checking existence of `"Concluído" Button`
+    t =   152.31s Checking existence of `"Concluído" Cell`
+    t =   152.58s Checking existence of `"Done" Button`
+    t =   152.94s Checking existence of `"Done" Cell`
+    t =   153.20s Checking existence of `"OK" Button`
+    t =   153.55s Checking existence of `"OK" Cell`
+    t =   153.78s Checking existence of `"Corrida" Button`
+    t =   153.98s Checking existence of `"Corrida" Cell`
+    t =   154.37s Checking existence of `"bpm" StaticText`
+    t =   154.40s Checking existence of `"Allow While Using App" Button`
+    t =   154.51s Swipe up Target Application 'com.flowritmo.app.watchkitapp'
+    t =   154.52s     Wait for com.flowritmo.app.watchkitapp to idle
+    t =   154.52s     Find the Target Application 'com.flowritmo.app.watchkitapp'
+    t =   154.61s     Check for interrupting elements affecting "FLOWRITMO" Application
+    t =   154.63s         Wait for com.apple.Carousel to idle
+    t =   154.82s     Found 1 interrupting element:
+    t =   154.82s         Find the Alert (Identity Binding)
+    t =   154.89s Alert from Application 'com.apple.Carousel'
+    t =   154.89s     Invoking UI interruption monitors for Alert from Application 'com.apple.Carousel'
+    t =   154.90s         Find the Alert
+    t =   154.96s Default interruption handler attempting to dismiss alert by swiping down on Alert.
+    t =   154.96s         Swipe down Alert
+    t =   154.96s             Wait for com.apple.Carousel to idle
+    t =   154.98s             Find the Alert
+    t =   155.12s             Check for interrupting elements affecting Alert
+    t =   155.27s             Synthesize event
+    t =   155.71s             Wait for com.apple.Carousel to idle
+    t =   156.87s         Waiting 1.0s for Alert at {{0.0, 0.0}, {208.0, 248.0}} to not exist
+    t =   157.87s             Checking `Expect predicate `existsNoRetry == 0` for object Alert at {{0.0, 0.0}, {208.0, 248.0}}`
+    t =   157.87s                 Checking existence of `Alert at {{0.0, 0.0}, {208.0, 248.0}}`
+    t =   157.92s                 Capturing element debug description
+    t =   157.93s                     Requesting snapshot of accessibility hierarchy for app with pid 8378
+    t =   158.02s                     Find: Descendants matching type Alert
+    t =   158.03s                     Find: Identity Binding
+    t =   158.03s                     Requesting snapshot of accessibility hierarchy for app with pid 8378
+    t =   158.12s                     Find: Descendants matching type Alert
+    t =   158.13s                     Requesting snapshot of accessibility hierarchy for app with pid 8378
+    t =   158.17s             Checking existence of `Alert at {{0.0, 0.0}, {208.0, 248.0}}`
+    t =   158.23s         Collecting debug information to assist test failure triage
+    t =   158.24s             Requesting snapshot of accessibility hierarchy for app with pid 8378
+    t =   158.35s         Checking existence of `Button (Elements matching predicate 'userTestingAttributes CONTAINS "cancel-button"')`
+    t =   158.43s         Get all elements bound by accessibility element for: Elements matching predicate 'userTestingAttributes CONTAINS "default-button"'
+    t =   158.52s         Checking existence of `Button (Elements matching predicate 'label CONTAINS[d] "Don’t" OR label CONTAINS "Cancel"')`
+    t =   158.61s         Requesting snapshot of accessibility hierarchy for app with pid 8378
+    t =   158.76s         Find: Descendants matching type Alert
+    t =   158.77s         Find: Identity Binding
+    t =   159.50s         Requesting snapshot of accessibility hierarchy for app with pid 8378
+    t =   159.63s         Find: Descendants matching type Alert
+    t =   159.68s         Find: Identity Binding
+    t =   159.69s         Requesting snapshot of accessibility hierarchy for app with pid 8378
+    t =   159.77s         Find: Descendants matching type Alert
+    t =   159.78s         Requesting snapshot of accessibility hierarchy for app with pid 8378
+    t =   159.90s Default interruption handler not attempting to dismiss alert: unable to find any qualified button in Attributes: Alert, 0x1030da6c0, {{0.0, 0.0}, {208.0, 248.0}}
+Element subtree:
+ →Alert, 0x1030da6c0, {{0.0, 0.0}, {208.0, 248.0}}
+    Other, 0x1030d9cc0, {{0.0, 0.0}, {208.0, 248.0}}
+      Other, 0x1030d9e00, {{0.0, 0.0}, {208.0, 248.0}}
+        Other, 0x1030d9f40, {{0.0, 0.0}, {208.0, 248.0}}
+          Other, 0x1030da1c0, {{0.0, 0.0}, {208.0, 248.0}}
+        Other, 0x1030da080, {{0.0, 0.0}, {208.0, 248.0}}
+          NavigationBar, 0x1030d97c0, {{0.0, 0.0}, {208.0, 62.0}}, identifier: 'Write Access'
+            Button, 0x1030d9680, {{15.0, 18.0}, {35.0, 35.0}}, identifier: 'BackButton', label: 'Back'
+            StaticText, 0x1030d8f00, {{56.0, 36.5}, {137.0, 19.5}}, label: 'Write Access'
+          Other, 0x1030d9040, {{0.0, 0.0}, {208.0, 248.0}}
+            Other, 0x1030d9180, {{0.0, 0.0}, {208.0, 248.0}}
+              Other, 0x1030d92c0, {{0.0, 0.0}, {208.0, 248.0}}
+                CollectionView, 0x1030d9400, {{0.0, 0.0}, {208.0, 248.0}}
+                  Other, 0x1030d9540, {{0.0, 0.0}, {208.0, 248.0}}
+                    Other, 0x1030d8c80, {{0.0, 0.0}, {208.0, 91.1}}
+                  Other, 0x1030d8dc0, {{0.0, 0.0}, {208.0, 248.0}}
+                  Cell, 0x1030d88c0, {{2.0, 62.0}, {204.0, 78.5}}, identifier: 'UIA.Health.WatchAuthSheet.StaticText.Label', label: 'Allow Write Access', value: “FLOWRITMO” would ...
+                    Other, 0x1030d8a00, {{2.0, 62.0}, {204.0, 78.5}}
+                    Other, 0x1030d8b40, {{2.0, 62.0}, {204.0, 78.5}}
+                      StaticText, 0x1030d8000, {{10.0, 62.0}, {188.0, 19.5}}, label: 'Allow Write Access'
+                      StaticText, 0x1030d8140, {{10.0, 84.0}, {188.0, 56.5}}, label: '“FLOWRITMO” would like permission to write the following data to Health.'
+                  Other, 0x1030d8780, {{0.0, 162.5}, {208.0, 3.5}}
+                  Cell, 0x1030d8640, {{2.0, 166.0}, {204.0, 55.0}}, identifier: 'UIA.Health.WatchAuthSheet.SwitchCellALL_REQUESTED_DATA', label: 'All Requested Data Below', value: 1
+                    Other, 0x1030d8500, {{2.0, 166.0}, {204.0, 55.0}}
+                      Other, 0x1030d83c0, {{2.0, 166.0}, {204.0, 55.0}}
+                    Other, 0x1030d8280, {{2.0, 166.0}, {204.0, 55.0}}
+                      StaticText, 0x1030daa80, {{15.0, 175.0}, {137.0, 37.0}}, label: 'All Requested Data Below'
+                      Switch, 0x1030dad00, {{157.0, 182.5}, {36.0, 22.0}}, identifier: 'UIA.Health.WatchAuthSheet.SwitchOutlet', value: 1
+                  Other, 0x1030dae40, {{0.0, 243.0}, {208.0, 19.5}}
+                    StaticText, 0x1030ac000, {{15.0, 243.0}, {178.0, 16.0}}, label: 'Activity'
+Path to element:
+ →Application, 0x1030b1e00, pid: 8378, identifier: 'Carousel'
+  ↳Alert, 0x1030da6c0, {{0.0, 0.0}, {208.0, 248.0}}
+Query chain:
+ →Find: Application 'com.apple.Carousel'
+  Output: {
+    Application, 0x1030b5900, pid: 8378, identifier: 'Carousel'
+  }
+  ↪︎Find: Descendants matching type Alert
+    Output: {
+      Alert, 0x1030a6440, {{0.0, 0.0}, {208.0, 248.0}}
+      Alert, 0x1030b4500, {{0.0, 0.0}, {208.0, 248.0}}
+    }
+    ↪︎Find: Identity Binding
+      Output: {
+        Alert, 0x1030b12c0, {{0.0, 0.0}, {208.0, 248.0}}
+      }
+.
+    t =   159.97s         Find the Alert at {{0.0, 0.0}, {208.0, 248.0}}
+    t =   160.19s         Find the Alert
+    t =   160.25s No monitors handled UI interruption, checking to see if element still exists...
+    t =   160.26s             Checking existence of `Alert`
+    t =   160.32s Did not handle the interruption, but will attempt to continue…
+    t =   160.32s     Synthesize event
+    t =   161.08s     Wait for com.flowritmo.app.watchkitapp to idle
+    t =   161.11s Checking existence of `"bpm" StaticText`
+[robo] volta 3
+    t =   164.50s Checking existence of `StaticText (First Match)`
+    t =   164.84s Checking existence of `Switch (First Match)`
+    t =   165.21s Checking existence of `"Revisar" Button`
+    t =   165.53s Checking existence of `"Revisar" Cell`
+    t =   165.94s Checking existence of `"Review" Button`
+    t =   166.36s Checking existence of `"Review" Cell`
+    t =   166.50s Checking existence of `"Avançar" Button`
+    t =   166.75s Checking existence of `"Avançar" Cell`
+    t =   167.20s Checking existence of `"Seguinte" Button`
+    t =   167.70s Checking existence of `"Seguinte" Cell`
+    t =   167.91s Checking existence of `"Next" Button`
+    t =   168.69s Checking existence of `"Next" Cell`
+    t =   168.87s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   169.26s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   169.52s Checking existence of `"Allow While Using App" Button`
+    t =   169.64s Checking existence of `"Allow While Using App" Cell`
+    t =   169.96s Checking existence of `"Permitir" Button`
+    t =   170.11s Checking existence of `"Permitir" Cell`
+    t =   170.36s Checking existence of `"Allow" Button`
+    t =   170.62s Checking existence of `"Allow" Cell`
+    t =   170.91s Checking existence of `"Concluído" Button`
+    t =   171.01s Checking existence of `"Concluído" Cell`
+    t =   171.15s Checking existence of `"Done" Button`
+    t =   171.39s Checking existence of `"Done" Cell`
+    t =   171.53s Checking existence of `"OK" Button`
+    t =   171.62s Checking existence of `"OK" Cell`
+    t =   171.82s Checking existence of `"Corrida" Button`
+    t =   171.95s Checking existence of `"Corrida" Cell`
+    t =   172.28s Checking existence of `Switch (First Match)`
+    t =   172.62s Find the Switch (First Match)
+    t =   172.87s Checking existence of `"Revisar" Button`
+    t =   173.33s Checking existence of `"Revisar" Cell`
+    t =   173.75s Checking existence of `"Review" Button`
+    t =   174.12s Checking existence of `"Review" Cell`
+    t =   174.52s Checking existence of `"Avançar" Button`
+    t =   174.68s Checking existence of `"Avançar" Cell`
+    t =   175.62s Checking existence of `"Seguinte" Button`
+    t =   175.83s Checking existence of `"Seguinte" Cell`
+    t =   176.16s Checking existence of `"Next" Button`
+    t =   176.44s Checking existence of `"Next" Cell`
+    t =   176.69s Find the "Next" Cell
+    t =   176.94s Find the "UIA.Health.WatchAuthSheet.ConfigureCell.Button" Cell
+[robo] toca Next
+    t =   177.36s Tap "UIA.Health.WatchAuthSheet.ConfigureCell.Button" Cell
+    t =   177.36s     Wait for com.apple.Carousel to idle
+    t =   177.38s     Find the "UIA.Health.WatchAuthSheet.ConfigureCell.Button" Cell
+    t =   177.60s     Check for interrupting elements affecting "UIA.Health.WatchAuthSheet.ConfigureCell.Button" Cell
+    t =   177.87s     Synthesize event
+    t =   178.87s     Wait for com.apple.Carousel to idle
+    t =   179.35s Checking existence of `"bpm" StaticText`
+[robo] volta 4
+    t =   181.74s Checking existence of `StaticText (First Match)`
+    t =   181.82s Checking existence of `Switch (First Match)`
+    t =   181.90s Checking existence of `"Revisar" Button`
+    t =   182.17s Checking existence of `"Revisar" Cell`
+    t =   182.27s Checking existence of `"Review" Button`
+    t =   182.36s Checking existence of `"Review" Cell`
+    t =   182.53s Checking existence of `"Avançar" Button`
+    t =   182.59s Checking existence of `"Avançar" Cell`
+    t =   182.73s Checking existence of `"Seguinte" Button`
+    t =   183.12s Checking existence of `"Seguinte" Cell`
+    t =   183.29s Checking existence of `"Next" Button`
+    t =   183.39s Checking existence of `"Next" Cell`
+    t =   183.42s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   183.47s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   183.61s Checking existence of `"Allow While Using App" Button`
+    t =   183.66s Checking existence of `"Allow While Using App" Cell`
+    t =   183.82s Checking existence of `"Permitir" Button`
+    t =   183.90s Checking existence of `"Permitir" Cell`
+    t =   184.11s Checking existence of `"Allow" Button`
+    t =   184.30s Checking existence of `"Allow" Cell`
+    t =   184.41s Checking existence of `"Concluído" Button`
+    t =   184.56s Checking existence of `"Concluído" Cell`
+    t =   184.68s Checking existence of `"Done" Button`
+    t =   184.82s Checking existence of `"Done" Cell`
+    t =   185.21s Checking existence of `"OK" Button`
+    t =   185.27s Checking existence of `"OK" Cell`
+    t =   185.70s Checking existence of `"Corrida" Button`
+    t =   185.91s Checking existence of `"Corrida" Cell`
+    t =   185.95s Checking existence of `Switch (First Match)`
+    t =   186.29s Find the Switch (First Match)
+    t =   186.85s Find the "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+    t =   187.67s Find the "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+[robo] liga 
+    t =   187.88s Tap "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+    t =   187.88s     Wait for com.apple.Carousel to idle
+    t =   187.89s     Find the "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+    t =   188.27s     Check for interrupting elements affecting "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+    t =   188.59s     Synthesize event
+    t =   188.95s     Wait for com.apple.Carousel to idle
+    t =   189.00s Checking existence of `"bpm" StaticText`
+[robo] volta 5
+    t =   191.42s Checking existence of `StaticText (First Match)`
+    t =   191.64s Checking existence of `Switch (First Match)`
+    t =   191.79s Checking existence of `"Revisar" Button`
+    t =   191.88s Checking existence of `"Revisar" Cell`
+    t =   192.15s Checking existence of `"Review" Button`
+    t =   192.25s Checking existence of `"Review" Cell`
+    t =   192.41s Checking existence of `"Avançar" Button`
+    t =   192.48s Checking existence of `"Avançar" Cell`
+    t =   192.54s Checking existence of `"Seguinte" Button`
+    t =   192.63s Checking existence of `"Seguinte" Cell`
+    t =   192.69s Checking existence of `"Next" Button`
+    t =   192.80s Checking existence of `"Next" Cell`
+    t =   192.86s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   192.93s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   193.14s Checking existence of `"Allow While Using App" Button`
+    t =   193.59s Checking existence of `"Allow While Using App" Cell`
+    t =   193.71s Checking existence of `"Permitir" Button`
+    t =   194.04s Checking existence of `"Permitir" Cell`
+    t =   194.17s Checking existence of `"Allow" Button`
+    t =   194.36s Checking existence of `"Allow" Cell`
+    t =   194.45s Checking existence of `"Concluído" Button`
+    t =   194.56s Checking existence of `"Concluído" Cell`
+    t =   194.65s Checking existence of `"Done" Button`
+    t =   194.75s Checking existence of `"Done" Cell`
+    t =   194.80s Checking existence of `"OK" Button`
+    t =   194.86s Checking existence of `"OK" Cell`
+    t =   194.95s Checking existence of `"Corrida" Button`
+    t =   195.16s Checking existence of `"Corrida" Cell`
+    t =   195.25s Checking existence of `Switch (First Match)`
+    t =   195.43s Find the Switch (First Match)
+    t =   195.54s Checking existence of `"Revisar" Button`
+    t =   195.67s Checking existence of `"Revisar" Cell`
+    t =   195.77s Checking existence of `"Review" Button`
+    t =   195.94s Checking existence of `"Review" Cell`
+    t =   196.34s Checking existence of `"Avançar" Button`
+    t =   196.68s Checking existence of `"Avançar" Cell`
+    t =   196.88s Checking existence of `"Seguinte" Button`
+    t =   197.18s Checking existence of `"Seguinte" Cell`
+    t =   197.36s Checking existence of `"Next" Button`
+    t =   197.51s Checking existence of `"Next" Cell`
+    t =   197.72s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   197.85s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   197.95s Checking existence of `"Allow While Using App" Button`
+    t =   198.28s Checking existence of `"Allow While Using App" Cell`
+    t =   198.48s Checking existence of `"Permitir" Button`
+    t =   198.60s Checking existence of `"Permitir" Cell`
+    t =   198.88s Checking existence of `"Allow" Button`
+    t =   199.01s Checking existence of `"Allow" Cell`
+    t =   199.33s Checking existence of `"Concluído" Button`
+    t =   199.58s Checking existence of `"Concluído" Cell`
+    t =   199.82s Checking existence of `"Done" Button`
+    t =   200.10s Checking existence of `"Done" Cell`
+    t =   200.28s Checking existence of `"OK" Button`
+    t =   200.50s Checking existence of `"OK" Cell`
+    t =   200.66s Checking existence of `"Corrida" Button`
+    t =   200.85s Checking existence of `"Corrida" Cell`
+    t =   201.09s Checking existence of `"bpm" StaticText`
+    t =   201.12s Checking existence of `"Allow While Using App" Button`
+    t =   201.20s Swipe up Target Application 'com.flowritmo.app.watchkitapp'
+    t =   201.20s     Wait for com.flowritmo.app.watchkitapp to idle
+    t =   201.21s     Find the Target Application 'com.flowritmo.app.watchkitapp'
+    t =   201.26s     Check for interrupting elements affecting "FLOWRITMO" Application
+    t =   201.28s         Wait for com.apple.Carousel to idle
+    t =   201.49s     Found 1 interrupting element:
+    t =   201.49s         Find the Alert (Identity Binding)
+    t =   201.60s Alert from Application 'com.apple.Carousel'
+    t =   201.60s     Invoking UI interruption monitors for Alert from Application 'com.apple.Carousel'
+    t =   201.60s         Find the Alert
+    t =   201.70s Default interruption handler attempting to dismiss alert by swiping down on Alert.
+    t =   201.70s         Swipe down Alert
+    t =   201.70s             Wait for com.apple.Carousel to idle
+    t =   201.72s             Find the Alert
+    t =   201.81s             Check for interrupting elements affecting Alert
+    t =   202.16s             Synthesize event
+    t =   202.66s             Wait for com.apple.Carousel to idle
+    t =   203.24s         Waiting 1.0s for Alert at {{0.0, 0.0}, {208.0, 248.0}} to not exist
+    t =   204.24s             Checking `Expect predicate `existsNoRetry == 0` for object Alert at {{0.0, 0.0}, {208.0, 248.0}}`
+    t =   204.24s                 Checking existence of `Alert at {{0.0, 0.0}, {208.0, 248.0}}`
+    t =   204.30s                 Capturing element debug description
+    t =   204.30s                     Requesting snapshot of accessibility hierarchy for app with pid 8378
+    t =   204.41s                     Find: Descendants matching type Alert
+    t =   204.42s                     Find: Identity Binding
+    t =   204.43s                     Requesting snapshot of accessibility hierarchy for app with pid 8378
+    t =   204.53s                     Requesting snapshot of accessibility hierarchy for app with pid 8378
+    t =   204.55s             Checking existence of `Alert at {{0.0, 0.0}, {208.0, 248.0}}`
+    t =   204.67s         Collecting debug information to assist test failure triage
+    t =   204.67s             Requesting snapshot of accessibility hierarchy for app with pid 8378
+    t =   204.81s         Checking existence of `Button (Elements matching predicate 'userTestingAttributes CONTAINS "cancel-button"')`
+    t =   204.95s         Get all elements bound by accessibility element for: Elements matching predicate 'userTestingAttributes CONTAINS "default-button"'
+    t =   205.05s         Checking existence of `Button (Elements matching predicate 'label CONTAINS[d] "Don’t" OR label CONTAINS "Cancel"')`
+    t =   205.17s         Requesting snapshot of accessibility hierarchy for app with pid 8378
+    t =   205.29s         Find: Descendants matching type Alert
+    t =   205.29s         Find: Identity Binding
+    t =   205.54s         Requesting snapshot of accessibility hierarchy for app with pid 8378
+    t =   205.65s         Find: Descendants matching type Alert
+    t =   205.66s         Find: Identity Binding
+    t =   205.67s         Requesting snapshot of accessibility hierarchy for app with pid 8378
+    t =   205.77s         Find: Descendants matching type Alert
+    t =   205.78s         Requesting snapshot of accessibility hierarchy for app with pid 8378
+    t =   205.95s Default interruption handler not attempting to dismiss alert: unable to find any qualified button in Attributes: Alert, 0x1030d8f00, {{0.0, 0.0}, {208.0, 248.0}}
+Element subtree:
+ →Alert, 0x1030d8f00, {{0.0, 0.0}, {208.0, 248.0}}
+    Other, 0x1030d9040, {{0.0, 0.0}, {208.0, 248.0}}
+      Other, 0x1030d9180, {{0.0, 0.0}, {208.0, 248.0}}
+        Other, 0x1030d92c0, {{0.0, 0.0}, {208.0, 248.0}}
+          Other, 0x1030d9400, {{0.0, 0.0}, {208.0, 248.0}}
+        Other, 0x1030d9540, {{0.0, 0.0}, {208.0, 248.0}}
+          NavigationBar, 0x1030d9680, {{0.0, 0.0}, {208.0, 62.0}}, identifier: 'Read Access'
+            Button, 0x1030d97c0, {{15.0, 18.0}, {35.0, 35.0}}, identifier: 'BackButton', label: 'Back'
+            StaticText, 0x1030d9900, {{56.0, 36.5}, {137.0, 19.5}}, label: 'Read Access'
+          Other, 0x1030d9a40, {{0.0, 0.0}, {208.0, 248.0}}
+            Other, 0x1030d9b80, {{0.0, 0.0}, {208.0, 248.0}}
+              Other, 0x1030d9cc0, {{0.0, 0.0}, {208.0, 248.0}}
+                CollectionView, 0x1030d9e00, {{0.0, 0.0}, {208.0, 248.0}}
+                  Other, 0x1030d9f40, {{0.0, 0.0}, {208.0, 248.0}}
+                    Other, 0x1030da080, {{0.0, 0.0}, {208.0, 91.1}}
+                  Other, 0x1030da1c0, {{0.0, 0.0}, {208.0, 248.0}}
+                  Cell, 0x1030da300, {{2.0, 62.0}, {204.0, 97.0}}, identifier: 'UIA.Health.WatchAuthSheet.StaticText.Label', label: 'Allow Read Access', value: “FLOWRITMO” would ...
+                    Other, 0x1030da440, {{2.0, 62.0}, {204.0, 97.0}}
+                    Other, 0x1030da580, {{2.0, 62.0}, {204.0, 97.0}}
+                      StaticText, 0x1030da6c0, {{10.0, 62.0}, {188.0, 19.5}}, label: 'Allow Read Access'
+                      StaticText, 0x1030da800, {{10.0, 84.0}, {188.0, 75.0}}, label: '“FLOWRITMO” would like permission to read the following data from Health.'
+                  Other, 0x1030da940, {{0.0, 181.0}, {208.0, 3.5}}
+                  Cell, 0x1030daa80, {{2.0, 184.5}, {204.0, 55.0}}, identifier: 'UIA.Health.WatchAuthSheet.SwitchCellALL_REQUESTED_DATA', label: 'All Requested Data Below', value: 1
+                    Other, 0x1030dabc0, {{2.0, 184.5}, {204.0, 55.0}}
+                      Other, 0x1030dad00, {{2.0, 184.5}, {204.0, 55.0}}
+                    Other, 0x1030dae40, {{2.0, 184.5}, {204.0, 55.0}}
+                      StaticText, 0x1030daf80, {{15.0, 193.5}, {137.0, 37.0}}, label: 'All Requested Data Below'
+                      Switch, 0x1030db0c0, {{157.0, 201.0}, {36.0, 22.0}}, identifier: 'UIA.Health.WatchAuthSheet.SwitchOutlet', value: 1
+Path to element:
+ →Application, 0x1030d8140, pid: 8378, identifier: 'Carousel'
+  ↳Alert, 0x1030d8f00, {{0.0, 0.0}, {208.0, 248.0}}
+Query chain:
+ →Find: Application 'com.apple.Carousel'
+  Output: {
+    Application, 0x1073ce6c0, pid: 8378, identifier: 'Carousel'
+  }
+  ↪︎Find: Descendants matching type Alert
+    Output: {
+      Alert, 0x1030dd400, {{0.0, 0.0}, {208.0, 248.0}}
+      Alert, 0x1073cd2c0, {{0.0, 0.0}, {208.0, 248.0}}
+    }
+    ↪︎Find: Identity Binding
+      Output: {
+        Alert, 0x1030a7340, {{0.0, 0.0}, {208.0, 248.0}}
+      }
+.
+    t =   205.95s         Find the Alert at {{0.0, 0.0}, {208.0, 248.0}}
+    t =   206.12s         Find the Alert
+    t =   206.20s No monitors handled UI interruption, checking to see if element still exists...
+    t =   206.22s             Checking existence of `Alert`
+    t =   206.31s Did not handle the interruption, but will attempt to continue…
+    t =   206.31s     Synthesize event
+    t =   206.88s     Wait for com.flowritmo.app.watchkitapp to idle
+    t =   206.92s Checking existence of `"bpm" StaticText`
+[robo] volta 6
+    t =   209.17s Checking existence of `StaticText (First Match)`
+    t =   209.29s Checking existence of `Switch (First Match)`
+    t =   209.47s Checking existence of `"Revisar" Button`
+    t =   209.55s Checking existence of `"Revisar" Cell`
+    t =   209.73s Checking existence of `"Review" Button`
+    t =   209.79s Checking existence of `"Review" Cell`
+    t =   209.99s Checking existence of `"Avançar" Button`
+    t =   210.21s Checking existence of `"Avançar" Cell`
+    t =   210.42s Checking existence of `"Seguinte" Button`
+    t =   210.63s Checking existence of `"Seguinte" Cell`
+    t =   210.75s Checking existence of `"Next" Button`
+    t =   210.84s Checking existence of `"Next" Cell`
+    t =   210.92s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   211.17s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   211.38s Checking existence of `"Allow While Using App" Button`
+    t =   211.49s Checking existence of `"Allow While Using App" Cell`
+    t =   211.55s Checking existence of `"Permitir" Button`
+    t =   211.64s Checking existence of `"Permitir" Cell`
+    t =   211.76s Checking existence of `"Allow" Button`
+    t =   211.88s Checking existence of `"Allow" Cell`
+    t =   211.95s Checking existence of `"Concluído" Button`
+    t =   212.10s Checking existence of `"Concluído" Cell`
+    t =   212.21s Checking existence of `"Done" Button`
+    t =   212.36s Checking existence of `"Done" Cell`
+    t =   212.53s Checking existence of `"OK" Button`
+    t =   212.69s Checking existence of `"OK" Cell`
+    t =   212.76s Checking existence of `"Corrida" Button`
+    t =   212.88s Checking existence of `"Corrida" Cell`
+    t =   213.10s Checking existence of `Switch (First Match)`
+    t =   218.40s Find the Switch (First Match)
+    t =   218.56s Checking existence of `"Revisar" Button`
+    t =   218.90s Checking existence of `"Revisar" Cell`
+    t =   219.28s Checking existence of `"Review" Button`
+    t =   219.49s Checking existence of `"Review" Cell`
+    t =   219.72s Checking existence of `"Avançar" Button`
+    t =   219.90s Checking existence of `"Avançar" Cell`
+    t =   220.23s Checking existence of `"Seguinte" Button`
+    t =   220.55s Checking existence of `"Seguinte" Cell`
+    t =   220.74s Checking existence of `"Next" Button`
+    t =   221.00s Checking existence of `"Next" Cell`
+    t =   221.28s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   221.55s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   221.73s Checking existence of `"Allow While Using App" Button`
+    t =   222.12s Checking existence of `"Allow While Using App" Cell`
+    t =   222.33s Checking existence of `"Permitir" Button`
+    t =   222.63s Checking existence of `"Permitir" Cell`
+    t =   223.33s Checking existence of `"Allow" Button`
+    t =   224.06s Checking existence of `"Allow" Cell`
+    t =   224.70s Checking existence of `"Concluído" Button`
+    t =   225.00s Checking existence of `"Concluído" Cell`
+    t =   225.21s Checking existence of `"Done" Button`
+    t =   225.45s Checking existence of `"Done" Cell`
+    t =   225.62s Find the "Done" Cell
+    t =   225.83s Find the "UIA.Health.WatchAuthSheet.ConfigureCell.Button" Cell
+[robo] toca Done
+    t =   226.07s Tap "UIA.Health.WatchAuthSheet.ConfigureCell.Button" Cell
+    t =   226.07s     Wait for com.apple.Carousel to idle
+    t =   226.08s     Find the "UIA.Health.WatchAuthSheet.ConfigureCell.Button" Cell
+    t =   226.18s     Check for interrupting elements affecting "UIA.Health.WatchAuthSheet.ConfigureCell.Button" Cell
+    t =   226.43s     Synthesize event
+    t =   226.87s     Wait for com.apple.Carousel to idle
+    t =   227.29s Checking existence of `"bpm" StaticText`
+[robo] volta 7
+    t =   229.69s Checking existence of `StaticText (First Match)`
+    t =   229.84s Checking existence of `Switch (First Match)`
+    t =   230.50s Checking existence of `"Revisar" Button`
+    t =   230.66s Checking existence of `"Revisar" Cell`
+    t =   230.95s Checking existence of `"Review" Button`
+    t =   235.88s Checking existence of `"Review" Cell`
+    t =   236.31s Checking existence of `"Avançar" Button`
+    t =   236.43s Checking existence of `"Avançar" Cell`
+    t =   236.59s Checking existence of `"Seguinte" Button`
+    t =   236.75s Checking existence of `"Seguinte" Cell`
+    t =   236.90s Checking existence of `"Next" Button`
+    t =   237.34s Checking existence of `"Next" Cell`
+    t =   237.67s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   237.92s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   238.26s Checking existence of `"Allow While Using App" Button`
+    t =   238.42s Checking existence of `"Allow While Using App" Cell`
+    t =   238.58s Checking existence of `"Permitir" Button`
+    t =   238.81s Checking existence of `"Permitir" Cell`
+    t =   239.10s Checking existence of `"Allow" Button`
+    t =   239.23s Checking existence of `"Allow" Cell`
+    t =   239.44s Checking existence of `"Concluído" Button`
+    t =   239.71s Checking existence of `"Concluído" Cell`
+    t =   239.98s Checking existence of `"Done" Button`
+    t =   240.32s Checking existence of `"Done" Cell`
+    t =   240.52s Checking existence of `"OK" Button`
+    t =   240.70s Checking existence of `"OK" Cell`
+    t =   240.91s Checking existence of `"Corrida" Button`
+    t =   241.36s Checking existence of `"Corrida" Cell`
+    t =   241.53s Checking existence of `Switch (First Match)`
+    t =   241.58s Checking existence of `"Revisar" Button`
+    t =   241.70s Checking existence of `"Revisar" Cell`
+    t =   241.75s Checking existence of `"Review" Button`
+    t =   241.81s Checking existence of `"Review" Cell`
+    t =   241.91s Checking existence of `"Avançar" Button`
+    t =   242.09s Checking existence of `"Avançar" Cell`
+    t =   242.19s Checking existence of `"Seguinte" Button`
+    t =   242.28s Checking existence of `"Seguinte" Cell`
+    t =   242.34s Checking existence of `"Next" Button`
+    t =   242.43s Checking existence of `"Next" Cell`
+    t =   242.49s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   242.58s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   242.72s Checking existence of `"Allow While Using App" Button`
+    t =   242.81s Checking existence of `"Allow While Using App" Cell`
+    t =   242.93s Checking existence of `"Permitir" Button`
+    t =   243.11s Checking existence of `"Permitir" Cell`
+    t =   243.21s Checking existence of `"Allow" Button`
+    t =   243.27s Checking existence of `"Allow" Cell`
+    t =   243.32s Checking existence of `"Concluído" Button`
+    t =   243.39s Checking existence of `"Concluído" Cell`
+    t =   243.45s Checking existence of `"Done" Button`
+    t =   243.50s Checking existence of `"Done" Cell`
+    t =   243.61s Checking existence of `"OK" Button`
+    t =   243.73s Checking existence of `"OK" Cell`
+    t =   243.77s Checking existence of `"Corrida" Button`
+    t =   243.85s Checking existence of `"Corrida" Cell`
+    t =   243.92s Checking existence of `"bpm" StaticText`
+    t =   244.10s Checking existence of `"bpm" StaticText`
+    t =   244.55s Checking existence of `"bpm" StaticText`
+    t =   244.75s Checking existence of `"bpm" StaticText`
+    t =   244.85s Checking existence of `"bpm" StaticText`
+    t =   245.23s Checking existence of `"bpm" StaticText`
+    t =   245.28s Checking existence of `"bpm" StaticText`
+    t =   245.36s Checking existence of `"bpm" StaticText`
+    t =   245.41s Checking existence of `"bpm" StaticText`
+    t =   245.45s Checking existence of `"bpm" StaticText`
+    t =   245.54s Checking existence of `"bpm" StaticText`
+    t =   245.58s Checking existence of `"bpm" StaticText`
+    t =   245.64s Checking existence of `"bpm" StaticText`
+    t =   245.73s Checking existence of `"bpm" StaticText`
+    t =   245.78s Checking existence of `"bpm" StaticText`
+    t =   245.84s Checking existence of `"bpm" StaticText`
+    t =   245.96s Checking existence of `"bpm" StaticText`
+    t =   246.14s Checking existence of `"bpm" StaticText`
+    t =   246.22s Waiting 10.0s for "bpm" StaticText to exist
+    t =   247.22s     Checking `Expect predicate `existsNoRetry == 1` for object "bpm" StaticText`
+    t =   247.22s         Checking existence of `"bpm" StaticText`
+    t =   247.29s Tear Down
+Test Case '-[RoboWatch.GravarTreino testAceitar]' passed (247.663 seconds).
+Test Suite 'GravarTreino' passed at 2026-12-23 22:17:27.658.
+	 Executed 1 test, with 0 failures (0 unexpected) in 247.663 (247.698) seconds
+Test Suite 'RoboWatch.xctest' passed at 2026-12-23 22:17:27.660.
+	 Executed 1 test, with 0 failures (0 unexpected) in 247.663 (247.701) seconds
+Test Suite 'Selected tests' passed at 2026-12-23 22:17:27.661.
+	 Executed 1 test, with 0 failures (0 unexpected) in 247.663 (247.703) seconds
+2026-12-23 22:17:31.233 xcodebuild[15873:49850] [MT] IDETestOperationsObserverDebug: 256.088 elapsed -- Testing started completed.
+2026-12-23 22:17:31.233 xcodebuild[15873:49850] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-23 22:17:31.233 xcodebuild[15873:49850] [MT] IDETestOperationsObserverDebug: 256.088 sec, +256.088 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/ritmo/ritmo/r-aceitar-1.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+[auto] 5s corrida=1 fase=ativo passo= tempo=1 dist=0 bpm=0 ainda=false erro=-
+[auto] 10s corrida=1 fase=ativo passo= tempo=6 dist=8 bpm=0 ainda=false erro=-
+[auto] 15s corrida=1 fase=ativo passo= tempo=11 dist=16 bpm=112 ainda=false erro=-
+[auto] 20s corrida=1 fase=ativo passo= tempo=16 dist=31 bpm=108 ainda=false erro=-
+[auto] 25s corrida=1 fase=ativo passo= tempo=21 dist=47 bpm=122 ainda=false erro=-
+[auto] 30s corrida=1 fase=ativo passo= tempo=26 dist=62 bpm=122 ainda=false erro=-
+[auto] 35s corrida=1 fase=pausado passo= tempo=26 dist=69 bpm=122 ainda=false erro=-
+[auto] 40s corrida=1 fase=pausado passo= tempo=26 dist=69 bpm=120 ainda=false erro=-
+[auto] 45s corrida=1 fase=ativo passo= tempo=31 dist=69 bpm=120 ainda=false erro=-
+[auto] 50s corrida=1 fase=ativo passo= tempo=36 dist=92 bpm=126 ainda=false erro=-
+[auto] 55s corrida=1 fase=ativo passo= tempo=41 dist=108 bpm=106 ainda=false erro=-
+[auto] 60s corrida=1 fase=ativo passo= tempo=46 dist=123 bpm=109 ainda=false erro=-
+[auto] 65s corrida=1 fase=resumo passo=salvo tempo=0 dist=123 bpm=109 ainda=false erro=-
+[auto] SALVO rotas=[47] dur=48 meta=["HKIndoorWorkout": 0, "_HKPrivateMetadataKeySessionUUID": C04F0D5A-69ED-4355-8AD0-9C5042ECB9B3, "FlowritmoPausas": 1798064506717-1798064516718, "FlowritmoRelogio": 1] app=com.flowritmo.app erro=-
+[auto] 5s corrida=2 fase=ativo passo= tempo=1 dist=0 bpm=128 ainda=false erro=-
+[auto] 10s corrida=2 fase=ativo passo= tempo=6 dist=7 bpm=128 ainda=false erro=-
+[auto] 15s corrida=2 fase=ativo passo= tempo=11 dist=21 bpm=128 ainda=false erro=-
+[auto] 20s corrida=2 fase=ativo passo= tempo=16 dist=37 bpm=127 ainda=false erro=-
+[auto] 25s corrida=2 fase=ativo passo= tempo=21 dist=59 bpm=106 ainda=false erro=-
+[auto] 30s corrida=2 fase=ativo passo= tempo=26 dist=73 bpm=104 ainda=false erro=-
+[auto] 35s corrida=2 fase=pausado passo= tempo=26 dist=73 bpm=104 ainda=false erro=-
+[auto] 40s corrida=2 fase=pausado passo= tempo=26 dist=73 bpm=106 ainda=false erro=-
+[auto] 45s corrida=2 fase=ativo passo= tempo=31 dist=82 bpm=106 ainda=false erro=-
+[auto] 50s corrida=2 fase=ativo passo= tempo=36 dist=90 bpm=122 ainda=false erro=-
+[auto] 55s corrida=2 fase=ativo passo= tempo=41 dist=113 bpm=132 ainda=false erro=-
+[auto] 60s corrida=2 fase=ativo passo= tempo=46 dist=121 bpm=120 ainda=false erro=-
+[auto] 65s corrida=2 fase=resumo passo=salvo tempo=0 dist=128 bpm=120 ainda=false erro=-
+[auto] SALVO rotas=[46] dur=49 meta=["_HKPrivateMetadataKeySessionUUID": 4DAAFDFB-EE26-4EA6-B625-28BB70C80E72, "FlowritmoPausas": 1798064571717-1798064581717, "FlowritmoRelogio": 1, "HKIndoorWorkout": 0] app=com.flowritmo.app erro=-
+[auto] 5s corrida=3 fase=ativo passo= tempo=1 dist=0 bpm=0 ainda=false erro=-
+[auto] 10s corrida=3 fase=ativo passo= tempo=6 dist=7 bpm=0 ainda=false erro=-
+[auto] 15s corrida=3 fase=ativo passo= tempo=11 dist=23 bpm=111 ainda=false erro=-
+[auto] 20s corrida=3 fase=ativo passo= tempo=16 dist=37 bpm=131 ainda=false erro=-
+[auto] 25s corrida=3 fase=ativo passo= tempo=21 dist=52 bpm=117 ainda=false erro=-
+[auto] 30s corrida=3 fase=ativo passo= tempo=26 dist=68 bpm=119 ainda=false erro=-
+[auto] 35s corrida=3 fase=pausado passo= tempo=26 dist=76 bpm=135 ainda=false erro=-
+[auto] 40s corrida=3 fase=pausado passo= tempo=26 dist=76 bpm=106 ainda=false erro=-
+[auto] 45s corrida=3 fase=ativo passo= tempo=31 dist=84 bpm=106 ainda=false erro=-
+[auto] 50s corrida=3 fase=ativo passo= tempo=36 dist=99 bpm=126 ainda=false erro=-
+[auto] 55s corrida=3 fase=ativo passo= tempo=41 dist=114 bpm=134 ainda=false erro=-
+[auto] 60s corrida=3 fase=ativo passo= tempo=46 dist=129 bpm=116 ainda=false erro=-
+[auto] 65s corrida=3 fase=resumo passo=salvo tempo=0 dist=129 bpm=116 ainda=false erro=-
+[auto] SALVO rotas=[47] dur=48 meta=["FlowritmoRelogio": 1, "_HKPrivateMetadataKeySessionUUID": 1988690D-08A6-450B-9464-B22248D0DDB7, "FlowritmoPausas": 1798064636717-1798064646718, "HKIndoorWorkout": 0] app=com.flowritmo.app erro=-
+[auto] 5s corrida=4 fase=ativo passo= tempo=1 dist=0 bpm=111 ainda=false erro=-
+[auto] 10s corrida=4 fase=ativo passo= tempo=6 dist=7 bpm=123 ainda=false erro=-
+[auto] 15s corrida=4 fase=ativo passo= tempo=11 dist=23 bpm=115 ainda=false erro=-
+[auto] 20s corrida=4 fase=ativo passo= tempo=16 dist=38 bpm=112 ainda=false erro=-
+[auto] 25s corrida=4 fase=ativo passo= tempo=21 dist=53 bpm=133 ainda=false erro=-
+[auto] 30s corrida=4 fase=ativo passo= tempo=26 dist=67 bpm=132 ainda=false erro=-
+[auto] 35s corrida=4 fase=pausado passo= tempo=26 dist=67 bpm=132 ainda=false erro=-
+[auto] 40s corrida=4 fase=pausado passo= tempo=26 dist=67 bpm=123 ainda=false erro=-
+[auto] 45s corrida=4 fase=ativo passo= tempo=31 dist=76 bpm=123 ainda=false erro=-
+[auto] 50s corrida=4 fase=ativo passo= tempo=36 dist=91 bpm=106 ainda=false erro=-
+[auto] 55s corrida=4 fase=ativo passo= tempo=41 dist=105 bpm=110 ainda=false erro=-
+[auto] 60s corrida=4 fase=ativo passo= tempo=46 dist=114 bpm=133 ainda=false erro=-
+[auto] 65s corrida=4 fase=resumo passo=salvo tempo=0 dist=114 bpm=133 ainda=false erro=-
+[auto] SALVO rotas=[47] dur=48 meta=["_HKPrivateMetadataKeySessionUUID": 142AF594-AD36-41D1-80C5-3923AE077670, "HKIndoorWorkout": 0, "FlowritmoRelogio": 1, "FlowritmoPausas": 1798064701717-1798064711717] app=com.flowritmo.app erro=-
+[auto] 5s corrida=5 fase=ativo passo= tempo=1 dist=0 bpm=111 ainda=false erro=-
+[auto] 10s corrida=5 fase=ativo passo= tempo=6 dist=7 bpm=111 ainda=false erro=-
+[auto] 15s corrida=5 fase=ativo passo= tempo=11 dist=23 bpm=128 ainda=false erro=-
+[auto] 20s corrida=5 fase=ativo passo= tempo=16 dist=39 bpm=106 ainda=false erro=-
+[auto] 25s corrida=5 fase=ativo passo= tempo=21 dist=54 bpm=129 ainda=false erro=-
+[auto] 30s corrida=5 fase=ativo passo= tempo=26 dist=76 bpm=128 ainda=false erro=-
+[auto] 35s corrida=5 fase=pausado passo= tempo=26 dist=76 bpm=128 ainda=false erro=-
+[auto] 40s corrida=5 fase=pausado passo= tempo=26 dist=76 bpm=127 ainda=false erro=-
+[auto] 45s corrida=5 fase=ativo passo= tempo=31 dist=83 bpm=127 ainda=false erro=-
+[auto] 50s corrida=5 fase=ativo passo= tempo=36 dist=99 bpm=106 ainda=false erro=-
+[auto] 55s corrida=5 fase=ativo passo= tempo=41 dist=107 bpm=125 ainda=false erro=-
+[auto] 60s corrida=5 fase=ativo passo= tempo=46 dist=121 bpm=125 ainda=false erro=-
+[auto] 65s corrida=5 fase=resumo passo=salvo tempo=0 dist=128 bpm=125 ainda=false erro=-
+[auto] SALVO rotas=[47] dur=48 meta=["HKIndoorWorkout": 0, "FlowritmoPausas": 1798064766718-1798064776717, "FlowritmoRelogio": 1, "_HKPrivateMetadataKeySessionUUID": E006DCAC-380B-4E98-AB73-7F15EF55A71C] app=com.flowritmo.app erro=-
+[auto] 5s corrida=6 fase=ativo passo= tempo=1 dist=0 bpm=0 ainda=false erro=-
+[auto] 10s corrida=6 fase=ativo passo= tempo=6 dist=7 bpm=0 ainda=false erro=-
+[auto] 15s corrida=6 fase=ativo passo= tempo=11 dist=22 bpm=117 ainda=false erro=-
+[auto] 20s corrida=6 fase=ativo passo= tempo=16 dist=39 bpm=112 ainda=false erro=-
+[auto] 25s corrida=6 fase=ativo passo= tempo=21 dist=53 bpm=110 ainda=false erro=-
+[auto] 30s corrida=6 fase=ativo passo= tempo=26 dist=69 bpm=112 ainda=false erro=-
+[auto] 35s corrida=6 fase=pausado passo= tempo=26 dist=69 bpm=112 ainda=false erro=-
+[auto] 40s corrida=6 fase=pausado passo= tempo=26 dist=69 bpm=112 ainda=false erro=-
+[auto] 45s corrida=6 fase=ativo passo= tempo=31 dist=69 bpm=112 ainda=false erro=-
+[auto] 50s corrida=6 fase=ativo passo= tempo=36 dist=69 bpm=112 ainda=false erro=-
+[auto] 55s corrida=6 fase=ativo passo= tempo=41 dist=69 bpm=112 ainda=false erro=-
+[auto] 60s corrida=6 fase=ativo passo= tempo=46 dist=69 bpm=112 ainda=false erro=-
+[auto] 65s corrida=6 fase=salvando passo= tempo=51 dist=69 bpm=112 ainda=false erro=-
+[auto] 70s corrida=6 fase=salvando passo=salvando tempo=46 dist=69 bpm=112 ainda=false erro=-
+[auto] 75s corrida=6 fase=salvando passo=salvando tempo=46 dist=69 bpm=112 ainda=false erro=-
+[auto] 80s corrida=6 fase=salvando passo=salvando tempo=46 dist=69 bpm=112 ainda=false erro=-
+[auto] 85s corrida=6 fase=salvando passo=salvando tempo=46 dist=69 bpm=112 ainda=false erro=-
+[auto] 90s corrida=6 fase=salvando passo=salvando tempo=46 dist=69 bpm=112 ainda=false erro=-
+[auto] 95s corrida=6 fase=salvando passo=salvando tempo=46 dist=69 bpm=112 ainda=false erro=-
+[auto] 100s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 105s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 110s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 115s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 120s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 125s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 130s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 135s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 140s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 145s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 150s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 155s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 160s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 165s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 170s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 175s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 180s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 185s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 190s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 195s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 200s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] 205s corrida=6 fase=resumo passo=salvando tempo=46 dist=69 bpm=112 ainda=true erro=-
+[auto] NÃO SALVOU
+[auto] FIM corrida=7 fase=parado passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 5s fase=ativo tempo=1 dist=0 agora=9 bpm=112 gps=5.0 etapa=Aquecimento erro=-
+[auto] 10s fase=ativo tempo=6 dist=7 agora=9 bpm=112 gps=5.0 etapa=Aquecimento erro=-
+[auto] 15s fase=ativo tempo=11 dist=21 agora=27 bpm=126 gps=5.0 etapa=Aquecimento erro=-
+[auto] 20s fase=ativo tempo=16 dist=36 agora=40 bpm=130 gps=5.0 etapa=Aquecimento erro=-
+[auto] 25s fase=ativo tempo=21 dist=50 agora=57 bpm=119 gps=5.0 etapa=Aquecimento erro=-
+[auto] 30s fase=ativo tempo=26 dist=65 agora=68 bpm=108 gps=5.0 etapa=Aquecimento erro=-
+[auto] 35s fase=ativo tempo=31 dist=81 agora=84 bpm=118 gps=5.0 etapa=Aquecimento erro=-
+[auto] 40s fase=ativo tempo=36 dist=95 agora=97 bpm=113 gps=5.0 etapa=Aquecimento erro=-
+[auto] 45s fase=ativo tempo=41 dist=111 agora=113 bpm=115 gps=5.0 etapa=Aquecimento erro=-
+[auto] 50s fase=ativo tempo=46 dist=125 agora=127 bpm=135 gps=5.0 etapa=Aquecimento erro=-
+[auto] 55s fase=ativo tempo=51 dist=140 agora=140 bpm=118 gps=5.0 etapa=Aquecimento erro=-
+[auto] 60s fase=ativo tempo=56 dist=147 agora=156 bpm=118 gps=5.0 etapa=Aquecimento erro=-
+[auto] 65s fase=ativo tempo=61 dist=162 agora=171 bpm=125 gps=5.0 etapa=Tiro 1 de 2 erro=-
+[auto] 70s fase=ativo tempo=66 dist=177 agora=186 bpm=127 gps=5.0 etapa=Tiro 1 de 2 erro=-
+[auto] 75s fase=ativo tempo=71 dist=193 agora=202 bpm=121 gps=5.0 etapa=Tiro 1 de 2 erro=-
+[auto] 80s fase=ativo tempo=76 dist=208 agora=217 bpm=132 gps=5.0 etapa=Tiro 1 de 2 erro=-
+[auto] 85s fase=ativo tempo=81 dist=223 agora=231 bpm=125 gps=5.0 etapa=Tiro 1 de 2 erro=-
+[auto] 90s fase=ativo tempo=86 dist=238 agora=247 bpm=115 gps=5.0 etapa=Tiro 1 de 2 erro=-
+[auto] 95s fase=ativo tempo=91 dist=261 agora=262 bpm=104 gps=5.0 etapa=Tiro 1 de 2 erro=-
+[auto] 100s fase=ativo tempo=96 dist=269 agora=274 bpm=104 gps=5.0 etapa=Tiro 1 de 2 erro=-
+[auto] 105s fase=ativo tempo=101 dist=283 agora=290 bpm=134 gps=5.0 etapa=Tiro 1 de 2 erro=-
+[auto] 110s fase=ativo tempo=106 dist=298 agora=302 bpm=109 gps=5.0 etapa=Tiro 1 de 2 erro=-
+[auto] 115s fase=ativo tempo=111 dist=313 agora=317 bpm=131 gps=5.0 etapa=Tiro 1 de 2 erro=-
+[auto] 120s fase=ativo tempo=116 dist=329 agora=333 bpm=119 gps=5.0 etapa=Descanso 1 de 2 erro=-
+[auto] 125s fase=ativo tempo=121 dist=344 agora=348 bpm=134 gps=5.0 etapa=Descanso 1 de 2 erro=-
+[auto] 130s fase=ativo tempo=126 dist=359 agora=363 bpm=115 gps=5.0 etapa=Descanso 1 de 2 erro=-
+[auto] 135s fase=ativo tempo=131 dist=375 agora=381 bpm=126 gps=5.0 etapa=Descanso 1 de 2 erro=-
+[auto] 140s fase=ativo tempo=136 dist=389 agora=392 bpm=134 gps=5.0 etapa=Descanso 1 de 2 erro=-
+[auto] 145s fase=ativo tempo=141 dist=404 agora=406 bpm=113 gps=5.0 etapa=Descanso 1 de 2 erro=-
+[auto] 150s fase=ativo tempo=146 dist=419 agora=420 bpm=116 gps=5.0 etapa=Descanso 1 de 2 erro=-
+[auto] 155s fase=ativo tempo=151 dist=434 agora=436 bpm=109 gps=5.0 etapa=Descanso 1 de 2 erro=-
+[auto] 160s fase=ativo tempo=156 dist=451 agora=452 bpm=131 gps=5.0 etapa=Descanso 1 de 2 erro=-
+[auto] 165s fase=ativo tempo=161 dist=466 agora=470 bpm=131 gps=5.0 etapa=Tiro 2 de 2 erro=-
+[auto] 170s fase=ativo tempo=166 dist=481 agora=482 bpm=113 gps=5.0 etapa=Tiro 2 de 2 erro=-
+[auto] 175s fase=ativo tempo=171 dist=496 agora=498 bpm=115 gps=5.0 etapa=Tiro 2 de 2 erro=-
+[auto] 180s fase=ativo tempo=176 dist=504 agora=513 bpm=115 gps=5.0 etapa=Tiro 2 de 2 erro=-
+[auto] 185s fase=ativo tempo=181 dist=527 agora=529 bpm=112 gps=5.0 etapa=Tiro 2 de 2 erro=-
+[auto] 190s fase=ativo tempo=186 dist=535 agora=544 bpm=112 gps=5.0 etapa=Tiro 2 de 2 erro=-
+[auto] 195s fase=ativo tempo=191 dist=559 agora=561 bpm=119 gps=5.0 etapa=Tiro 2 de 2 erro=-
+[auto] 200s fase=ativo tempo=196 dist=567 agora=576 bpm=119 gps=5.0 etapa=Tiro 2 de 2 erro=-
+[auto] 205s fase=ativo tempo=201 dist=582 agora=591 bpm=115 gps=5.0 etapa=Tiro 2 de 2 erro=-
+[auto] 210s fase=ativo tempo=206 dist=597 agora=606 bpm=122 gps=5.0 etapa=- erro=-
+[auto] finalizar fase=ativo tempo=206 dist=597 agora=606 bpm=122 gps=5.0 etapa=- erro=-
+[auto] 215s fase=resumo tempo=0 dist=597 agora=604 bpm=122 gps=5.0 etapa=- erro=-
+[auto] SALVO rotas=[206] dur=208 meta=["FlowritmoPausas": , "FlowritmoPlano": {"k":"teste:8ds9y7","l":[["warmup","Aquecimento",null,60,167,null],["work","Tiro 1 de 2",330,51.5,150,null],["rest","Descanso 1 de 2",null,45,136,null],["work","Tiro 2 de 2",330,49,150,null]],"n":"Teste curto","v":1}, "FlowritmoRelogio": 1, "_HKPrivateMetadataKeySessionUUID": 4DDD7112-666E-4D5E-A00F-E939D1092367, "HKIndoorWorkout": 0] app=com.flowritmo.app erro=-
+[auto] FIM fase=resumo tempo=0 dist=597 agora=604 bpm=122 gps=5.0 etapa=- erro=-
+[auto] 5s fase=ativo tempo=1 dist=0 agora=0 bpm=0 gps=-1.0 etapa=Corrida 1 erro=-
+[auto] 10s fase=ativo tempo=6 dist=0 agora=0 bpm=0 gps=-1.0 etapa=SkiErg erro=-
+[auto] 15s fase=ativo tempo=11 dist=0 agora=0 bpm=59 gps=-1.0 etapa=Corrida 2 erro=-
+[auto] 20s fase=ativo tempo=16 dist=0 agora=0 bpm=60 gps=-1.0 etapa=Sled Push erro=-
+[auto] 25s fase=ativo tempo=21 dist=0 agora=0 bpm=64 gps=-1.0 etapa=Corrida 3 erro=-
+[auto] 30s fase=ativo tempo=26 dist=0 agora=0 bpm=59 gps=-1.0 etapa=Sled Pull erro=-
+[auto] 35s fase=ativo tempo=31 dist=0 agora=0 bpm=61 gps=-1.0 etapa=Corrida 3 erro=-
+[auto] 40s fase=ativo tempo=36 dist=0 agora=0 bpm=63 gps=-1.0 etapa=Sled Pull erro=-
+[auto] 45s fase=ativo tempo=41 dist=0 agora=0 bpm=64 gps=-1.0 etapa=Corrida 4 erro=-
+[auto] 50s fase=ativo tempo=46 dist=0 agora=0 bpm=57 gps=-1.0 etapa=Burpee Broad Jump erro=-
+[auto] 55s fase=ativo tempo=51 dist=0 agora=0 bpm=64 gps=-1.0 etapa=Corrida 5 erro=-
+[auto] 60s fase=ativo tempo=56 dist=0 agora=0 bpm=56 gps=-1.0 etapa=Remo erro=-
+[auto] 65s fase=ativo tempo=61 dist=0 agora=0 bpm=59 gps=-1.0 etapa=Corrida 6 erro=-
+[auto] 70s fase=ativo tempo=66 dist=0 agora=0 bpm=64 gps=-1.0 etapa=Farmers Carry erro=-
+[auto] 75s fase=ativo tempo=71 dist=0 agora=0 bpm=59 gps=-1.0 etapa=Corrida 7 erro=-
+[auto] 80s fase=ativo tempo=76 dist=0 agora=0 bpm=64 gps=-1.0 etapa=Sandbag Lunges erro=-
+[auto] 85s fase=ativo tempo=81 dist=0 agora=0 bpm=59 gps=-1.0 etapa=Corrida 8 erro=-
+[auto] 90s fase=ativo tempo=86 dist=0 agora=0 bpm=64 gps=-1.0 etapa=Wall Balls erro=-
+[auto] finalizar fase=ativo tempo=86 dist=0 agora=0 bpm=64 gps=-1.0 etapa=- erro=-
+[auto] 95s fase=resumo tempo=0 dist=0 agora=0 bpm=64 gps=-1.0 etapa=- erro=-
+[auto] SALVO rotas=[] dur=86 meta=["FlowritmoRelogio": 1, "_HKPrivateMetadataKeySessionUUID": B99BFCE5-79A1-47D5-95DC-FBA902E75A07, "FlowritmoPausas": 1798065579340-1798065579349, "HKIndoorWorkout": 1, "FlowritmoHyrox": {"v":1,"d":"pro-f","f":"meio","l":[["run",1.7,0],["ski",5.0,0],["run",5.0,0],["push",5.0,0],["run",15.0,0],["pull",5.0,0],["run",5.0,0],["burpee",5.0,0],["run",5.0,0],["row",5.0,0],["run",5.0,0],["farmers",5.0,0],["run",5.0,0],["lunges",5.0,0],["run",5.0,0],["wallballs",5.0,0]]}] app=com.flowritmo.app erro=-
+[auto] FIM fase=resumo tempo=0 dist=0 agora=0 bpm=64 gps=-1.0 etapa=- erro=-
