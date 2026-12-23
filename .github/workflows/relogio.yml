@@ -59,22 +59,36 @@ jobs:
               sleep 6
               xcrun simctl io "$ID" screenshot "telas/$2-$T.png"
             done
-            if [ "$2" = ultra ]; then
-              xcrun simctl privacy "$ID" grant location com.flowritmo.app.watchkitapp || true
-              xcrun simctl location "$ID" start --speed=3 -15.3170,-49.1170 -15.3250,-49.1170 || true
-              xcrun simctl launch --terminate-running-process --console-pty "$ID" com.flowritmo.app.watchkitapp -demo gravar > gravar.log 2>&1 &
-              P=$!; sleep 30; xcrun simctl io "$ID" screenshot telas/ultra-gravar.png; sleep 28; xcrun simctl io "$ID" screenshot telas/ultra-fim.png; kill $P || true
-              grep -v "^$" gravar.log | tail -60
-              # toque em Corrida com o pedido de permissão da Saúde
-            fi
             xcrun simctl shutdown "$ID"
           }
           foto "Ultra" ultra
           foto "Series 11 (42mm)" s42
           foto "SE" se
-      - name: Guardar as imagens na branch relogio-telas
+      - name: Robô grava um treino
         run: |
-          mkdir pub && cp telas/*.png pub/ && cp gravar.log pub/ || true
+          ruby scripts/add-watch-uitest.rb
+          ID=$(xcrun simctl list devices available | grep -F "Series 11 (46mm)" | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$ID" || true
+          xcrun simctl bootstatus "$ID" -b
+          xcrun simctl location "$ID" start --speed=3 --interval=1 -15.3170,-49.1170 -15.3250,-49.1170 -15.3250,-49.1250 || true
+          set +e
+          xcodebuild test -project ios/*.xcodeproj -scheme Robo -destination "id=$ID" -resultBundlePath robo.xcresult \
+            CODE_SIGN_IDENTITY=- > robo.log 2>&1
+          R=$?
+          grep -E "\[robo\] toca|error:|Test Case|\*\* TEST|FALH|Asserti" robo.log | sort -u | head -60
+          xcrun xcresulttool export attachments --path robo.xcresult --output-path anexos
+          python3 - <<'PY'
+          import json,shutil
+          for t in json.load(open('anexos/manifest.json')):
+            for a in t['attachments']:
+              n=a['suggestedHumanReadableName'].split('_')[0]
+              shutil.copy('anexos/'+a['exportedFileName'],'telas/robo-'+n+('' if n.endswith('.png') else '.png'))
+          PY
+          exit $R
+      - name: Guardar as imagens na branch relogio-telas
+        if: always()
+        run: |
+          mkdir pub && cp telas/*.png pub/ && cp robo.log pub/ || true
           cd pub && git init -q -b relogio-telas && git add -A
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Telas do relógio"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" relogio-telas
