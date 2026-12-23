@@ -21,8 +21,7 @@ final class GravarTreino: XCTestCase {
         let carousel = XCUIApplication(bundleIdentifier: "com.apple.Carousel")
         for volta in 0..<25 where !vivo.exists {
             sleep(2)
-            print("[robo] volta \(volta)\n\(app.debugDescription)")
-            foto("permissao-\(volta)")
+            print("[robo] volta \(volta)")
             let aviso = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Libere' OR label BEGINSWITH 'Não deu'")).firstMatch
             if aviso.exists { print("[robo] AVISO: \(aviso.label)") }
             var tocou = false

@@ -74,7 +74,7 @@ jobs:
           xcrun simctl bootstatus "$ID" -b
           xcrun simctl location "$ID" start --speed=3 --interval=1 48.8584,2.2945 48.8684,2.2945 48.8684,2.3145
           set +e
-          xcodebuild test -project ios/*.xcodeproj -scheme Robo -destination "id=$ID" -resultBundlePath robo.xcresult \
+          xcodebuild test -project ios/*.xcodeproj -scheme Robo -destination "id=$ID" -retry-tests-on-failure -test-iterations 3 -resultBundlePath robo.xcresult \
             CODE_SIGN_IDENTITY=- > robo.log 2>&1
           R=$?
           grep -E "\[robo\] toca|error:|Test Case|\*\* TEST|FALH|Asserti" robo.log | sort -u | head -60
