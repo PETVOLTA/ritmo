@@ -72,26 +72,41 @@ jobs:
           mkdir -p telas
           ruby scripts/add-watch-uitest.rb
           ID=$(xcrun simctl list devices available | grep -F "Series 11 (46mm)" | head -1 | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl boot "$ID" || true
-          xcrun simctl bootstatus "$ID" -b
-          # a localização já vai liberada: o robô nem sempre consegue tocar no pedido, que é uma tela do sistema
-          xcrun simctl install "$ID" build/sym/Debug-watchsimulator/FlowritmoWatch.app
-          xcrun simctl privacy "$ID" grant location com.flowritmo.app.watchkitapp
-          xcrun simctl location "$ID" start --speed=3 --interval=1 48.8584,2.2945 48.8684,2.2945 48.8684,2.3145
           set +e
-          xcodebuild test -project ios/*.xcodeproj -scheme Robo -destination "id=$ID" -retry-tests-on-failure -test-iterations 3 -resultBundlePath robo.xcresult \
-            CODE_SIGN_IDENTITY=- > robo.log 2>&1
-          R=$?
-          grep -E "\[robo\] toca|error:|Test Case|\*\* TEST|FALH|Asserti" robo.log | sort -u | head -60
-          xcrun xcresulttool export attachments --path robo.xcresult --output-path anexos
+          xcodebuild build-for-testing -project ios/*.xcodeproj -scheme Robo -destination "id=$ID" -derivedDataPath dd CODE_SIGN_IDENTITY=- > robo.log 2>&1 || {
+            grep -E "error:" robo.log | sort -u | head -40; exit 1; }
+          RUN=$(ls dd/Build/Products/*.xctestrun | head -1)
+          FINAL=0
+          # cada teste num relógio virtual zerado: o serviço de saúde do simulador trava quando faz vários treinos seguidos
+          for T in AGuiaTeste GravarTreino/testPlano GravarTreino/testHyrox GravarTreino/testCorrida; do
+            OK=1
+            for VEZ in 1 2 3; do
+              xcrun simctl shutdown "$ID" 2>/dev/null; xcrun simctl erase "$ID"
+              xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null
+              # a localização já vai liberada: o robô nem sempre consegue tocar no pedido, que é uma tela do sistema
+              xcrun simctl install "$ID" build/sym/Debug-watchsimulator/FlowritmoWatch.app
+              xcrun simctl privacy "$ID" grant location com.flowritmo.app.watchkitapp
+              xcrun simctl location "$ID" start --speed=3 --interval=1 48.8584,2.2945 48.8684,2.2945 48.8684,2.3145
+              B="r-$(basename "$T")-$VEZ"
+              xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$ID" -only-testing "RoboWatch/$T" -resultBundlePath "$B.xcresult" > "$B.log" 2>&1
+              OK=$?
+              cat "$B.log" >> robo.log
+              grep -E "\[robo\] SALVO|error:|Test Case" "$B.log" | cut -c1-500
+              xcrun xcresulttool export attachments --path "$B.xcresult" --output-path "anexos/$B" > /dev/null
+              [ $OK -eq 0 ] && break
+            done
+            [ $OK -eq 0 ] || FINAL=1
+          done
           python3 - <<'PY'
-          import json,shutil
-          for t in json.load(open('anexos/manifest.json')):
+          import glob,json,os,shutil
+          for m in sorted(glob.glob('anexos/*/manifest.json')):
+           d=os.path.dirname(m)
+           for t in json.load(open(m)):
             for a in t['attachments']:
               n=a['suggestedHumanReadableName'].split('_')[0]
-              if ':' not in n and '`' not in n and not n.startswith(('UI ','Synth','App ','Screen','Debug')): shutil.copy('anexos/'+a['exportedFileName'],'telas/robo-'+n+('' if n.endswith('.png') else '.png'))
+              if ':' not in n and '`' not in n and not n.startswith(('UI ','Synth','App ','Screen','Debug')): shutil.copy(d+'/'+a['exportedFileName'],'telas/robo-'+n+('' if n.endswith('.png') else '.png'))
           PY
-          exit $R
+          exit $FINAL
       - name: Guardar as imagens na branch relogio-telas
         if: always()
         run: |
