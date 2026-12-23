@@ -11,8 +11,8 @@ permissions:
   contents: write
 jobs:
   relogio:
-    runs-on: macos-26
-    timeout-minutes: 40
+    runs-on: macos-26-intel
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,7 +42,7 @@ jobs:
       - name: Compilar para o simulador
         run: |
           xcodebuild -project ios/*.xcodeproj -target FlowritmoWatch -configuration Debug -sdk watchsimulator \
-            SYMROOT="$PWD/build/sym" CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES ARCHS=arm64 build > sim.log 2>&1 || {
+            SYMROOT="$PWD/build/sym" CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES ARCHS=$(uname -m) build > sim.log 2>&1 || {
             grep -n -E "error:|BUILD" sim.log | sort -u | head -40; tail -30 sim.log; exit 1; }
       - name: Imagens das telas
         if: github.event_name == 'workflow_dispatch'
