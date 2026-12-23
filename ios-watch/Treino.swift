@@ -36,6 +36,7 @@ final class Treino: NSObject, ObservableObject {
     private var rota: HKWorkoutRouteBuilder?
     private var janela: [(t: TimeInterval, d: Double)] = []
     private var tempoUltimoKm: TimeInterval = 0
+    private var detalhe = ""
     /// Muda a cada treino: evita que uma contagem cancelada comece um treino atrasado.
     private var ficha = UUID()
 
@@ -69,6 +70,9 @@ final class Treino: NSObject, ObservableObject {
             guard await self.pedirPermissao() else {
                 self.fase = .parado
                 self.erro = "Libere o FLOWRITMO no app Ajustes do relógio, em Saúde › Apps, e tente de novo."
+                #if targetEnvironment(simulator)
+                self.erro! += " [\(self.detalhe)]"
+                #endif
                 return
             }
             guard self.ficha == minha else { return }
@@ -96,8 +100,18 @@ final class Treino: NSObject, ObservableObject {
             HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned),
             HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling), .workoutType(),
         ]
-        do { try await saude.requestAuthorization(toShare: gravar, read: ler) } catch { return false }
-        return saude.authorizationStatus(for: .workoutType()) == .sharingAuthorized
+        do { try await saude.requestAuthorization(toShare: gravar, read: ler) } catch {
+            detalhe = "\(error)"
+            return false
+        }
+        // logo depois do "Concluído" o sistema às vezes ainda responde com o valor antigo
+        for _ in 0..<15 {
+            if saude.authorizationStatus(for: .workoutType()) == .sharingAuthorized { return true }
+            try? await Task.sleep(for: .milliseconds(200))
+        }
+        let st = saude.authorizationStatus(for: .workoutType())
+        detalhe = "status \(st.rawValue)"
+        return false
     }
 
     func comecar() {

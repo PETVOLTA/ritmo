@@ -45,6 +45,7 @@ jobs:
             SYMROOT="$PWD/build/sym" CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES ARCHS=arm64 build > sim.log 2>&1 || {
             grep -n -E "error:|BUILD" sim.log | sort -u | head -40; tail -30 sim.log; exit 1; }
       - name: Imagens das telas
+        if: github.event_name == 'workflow_dispatch'
         run: |
           mkdir -p telas
           APP=build/sym/Debug-watchsimulator/FlowritmoWatch.app
@@ -66,6 +67,7 @@ jobs:
           foto "SE" se
       - name: Robô grava um treino
         run: |
+          mkdir -p telas
           ruby scripts/add-watch-uitest.rb
           ID=$(xcrun simctl list devices available | grep -F "Series 11 (46mm)" | head -1 | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$ID" || true
@@ -82,7 +84,7 @@ jobs:
           for t in json.load(open('anexos/manifest.json')):
             for a in t['attachments']:
               n=a['suggestedHumanReadableName'].split('_')[0]
-              shutil.copy('anexos/'+a['exportedFileName'],'telas/robo-'+n+('' if n.endswith('.png') else '.png'))
+              if ':' not in n and '`' not in n and not n.startswith(('UI ','Synth','App ','Screen','Debug')): shutil.copy('anexos/'+a['exportedFileName'],'telas/robo-'+n+('' if n.endswith('.png') else '.png'))
           PY
           exit $R
       - name: Guardar as imagens na branch relogio-telas
@@ -96,6 +98,7 @@ jobs:
         if: always()
         with:
           name: telas
+          overwrite: true
           path: |
             telas
             *.log

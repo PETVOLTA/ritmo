@@ -17,28 +17,29 @@ final class GravarTreino: XCTestCase {
         app.buttons["Corrida"].firstMatch.tap()
 
         let vivo = app.staticTexts["bpm"]
-        let nomes = ["Revisar", "Review", "Avançar", "Seguinte", "Next", "Ativar Tudo", "Turn On All", "Todos os Dados Solicitados Abaixo",
-                     "All Requested Data Below", "Permitir Durante o Uso do App", "Allow While Using App", "Permitir", "Allow", "Concluído", "Done", "OK"]
+        let nomes = ["Revisar", "Review", "Avançar", "Seguinte", "Next", "Permitir Durante o Uso do App", "Allow While Using App", "Permitir", "Allow", "Concluído", "Done", "OK", "Corrida"]
         let carousel = XCUIApplication(bundleIdentifier: "com.apple.Carousel")
-        var usados = Set<String>()
         for volta in 0..<25 where !vivo.exists {
             sleep(2)
             print("[robo] volta \(volta)\n\(app.debugDescription)")
             foto("permissao-\(volta)")
+            let aviso = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Libere' OR label BEGINSWITH 'Não deu'")).firstMatch
+            if aviso.exists { print("[robo] AVISO: \(aviso.label)") }
             var tocou = false
-            for origem in [app, carousel] {
-                // liga as chaves desligadas
-                for i in 0..<origem.switches.count {
-                    let s = origem.switches.element(boundBy: i)
-                    if (s.value as? String) == "0", s.isHittable { s.tap(); tocou = true }
+            for origem in [app, carousel] where !tocou {
+                // primeira chave = "todos os dados"
+                let s = origem.switches.firstMatch
+                if !tocou, s.exists, (s.value as? String) == "0", s.isHittable {
+                    print("[robo] liga \(s.label)")
+                    s.tap(); tocou = true
                 }
                 for n in nomes where !tocou {
                     let b = origem.buttons[n].firstMatch
                     let c = origem.cells[n].firstMatch
                     let e = b.exists ? b : c
-                    if e.exists, e.isEnabled, e.isHittable, !(usados.contains(n) && n.hasPrefix("All ")) {
+                    if e.exists, e.isEnabled, e.isHittable {
                         print("[robo] toca \(n)")
-                        e.tap(); usados.insert(n); tocou = true
+                        e.tap(); tocou = true
                     }
                 }
             }
