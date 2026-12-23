@@ -24,6 +24,8 @@ final class Treino: NSObject, ObservableObject {
     @Published var calorias: Double = 0
     @Published var velocidadeAgora: Double = 0
     @Published var precisaoGPS: Double = -1
+    /// A pessoa negou a localização: o treino grava, só que sem mapa.
+    @Published var semLocalizacao = false
     @Published var parciais: [Parcial] = []
     @Published var avisoKm: Parcial?
     @Published var tempoFinal: TimeInterval = 0
@@ -37,6 +39,7 @@ final class Treino: NSObject, ObservableObject {
     private var janela: [(t: TimeInterval, d: Double)] = []
     private var tempoUltimoKm: TimeInterval = 0
     private var detalhe = ""
+    private var jaSalvando = false
     /// Muda a cada treino: evita que uma contagem cancelada comece um treino atrasado.
     private var ficha = UUID()
 
@@ -77,7 +80,16 @@ final class Treino: NSObject, ObservableObject {
             }
             guard self.ficha == minha else { return }
             if m.usaGPS {
-                if self.gps.authorizationStatus == .notDetermined { self.gps.requestWhenInUseAuthorization() }
+                if self.gps.authorizationStatus == .notDetermined {
+                    // espera a resposta: a contagem não pode começar atrás da pergunta
+                    self.gps.requestWhenInUseAuthorization()
+                    for _ in 0..<600 where self.gps.authorizationStatus == .notDetermined {
+                        try? await Task.sleep(for: .milliseconds(200))
+                    }
+                    guard self.ficha == minha else { return }
+                }
+                let st = self.gps.authorizationStatus
+                self.semLocalizacao = st != .authorizedWhenInUse && st != .authorizedAlways
                 self.gps.startUpdatingLocation() // já vai achando o sinal durante a contagem
             }
             self.fase = .contagem
@@ -96,10 +108,13 @@ final class Treino: NSObject, ObservableObject {
             .workoutType(), HKSeriesType.workoutRoute(),
             HKQuantityType(.activeEnergyBurned), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling),
         ]
-        let ler: Set<HKObjectType> = [
+        var ler: Set<HKObjectType> = [
             HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned),
             HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling), .workoutType(),
         ]
+        #if targetEnvironment(simulator)
+        ler.insert(HKSeriesType.workoutRoute())
+        #endif
         do { try await saude.requestAuthorization(toShare: gravar, read: ler) } catch {
             detalhe = "\(error)"
             return false
@@ -143,8 +158,6 @@ final class Treino: NSObject, ObservableObject {
         sessao = s
         gravador = b
         guard modalidade.usaGPS else { return }
-        // ligada ao gravador: a rota é fechada junto com o treino e sobrevive se o app reiniciar
-        rota = b.seriesBuilder(for: HKSeriesType.workoutRoute()) as? HKWorkoutRouteBuilder
         gps.allowsBackgroundLocationUpdates = true
         gps.startUpdatingLocation()
     }
@@ -177,7 +190,13 @@ final class Treino: NSObject, ObservableObject {
         guard let sessao, fase == .ativo || fase == .pausado else { return }
         tempoFinal = tempo()
         fase = .salvando
-        sessao.stopActivity(with: Date()) // continua em .stopped, no delegate
+        let fim = Date()
+        sessao.stopActivity(with: fim) // continua em .stopped, no delegate
+        // garantia: se o sistema não avisar que parou, salva assim mesmo
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
+            guard sessao === self.sessao, !self.jaSalvando else { return }
+            Task { @MainActor in await self.salvar(fim) }
+        }
     }
 
     func descartar() {
@@ -196,18 +215,23 @@ final class Treino: NSObject, ObservableObject {
     }
 
     @MainActor private func salvar(_ fim: Date) async {
-        guard let s = sessao, let b = gravador else { return }
+        guard let s = sessao, let b = gravador, !jaSalvando else { return }
+        jaSalvando = true
         gps.stopUpdatingLocation()
         do {
             try await b.endCollection(at: fim)
             atualizar(b)
             tempoFinal = b.elapsedTime(at: fim)
-            try await b.addMetadata([
+            // sem a marca o treino ainda aparece no Saúde: não vale perder o treino por ela
+            try? await b.addMetadata([
                 HKMetadataKeyIndoorWorkout: !modalidade.usaGPS,
                 "FlowritmoRelogio": "1",
                 "FlowritmoPausas": pausas(b.workoutEvents, fim),
             ])
-            _ = try await b.finishWorkout()
+            let salvo = try await b.finishWorkout()
+            #if targetEnvironment(simulator)
+            if let salvo { conferir(salvo) }
+            #endif
             s.end()
             WKInterfaceDevice.current().play(.success)
             fase = .resumo
@@ -219,6 +243,20 @@ final class Treino: NSObject, ObservableObject {
         gravador = nil
         rota = nil
     }
+
+    #if targetEnvironment(simulator)
+    @Published var conferencia = ""
+    /// Teste: lê de volta do Saúde o que foi salvo.
+    private func conferir(_ w: HKWorkout) {
+        let q = HKSampleQuery(sampleType: HKSeriesType.workoutRoute(), predicate: HKQuery.predicateForObjects(from: w), limit: 0, sortDescriptors: nil) { _, r, e in
+            let pontos = (r as? [HKWorkoutRoute])?.map(\.count) ?? []
+            DispatchQueue.main.async {
+                self.conferencia = "SALVO rotas=\(pontos) dur=\(Int(w.duration)) meta=\(w.metadata ?? [:]) app=\(w.sourceRevision.source.bundleIdentifier) erro=\(e.map { "\($0)" } ?? "-")"
+            }
+        }
+        saude.execute(q)
+    }
+    #endif
 
     /// "início-fim;início-fim" em milissegundos: o iPhone usa para não somar a pausa nos parciais.
     private func pausas(_ eventos: [HKWorkoutEvent], _ fim: Date) -> String {
@@ -299,6 +337,8 @@ final class Treino: NSObject, ObservableObject {
         tempoFinal = 0
         janela = []
         tempoUltimoKm = 0
+        jaSalvando = false
+        semLocalizacao = false
     }
 }
 
@@ -348,10 +388,13 @@ extension Treino: HKLiveWorkoutBuilderDelegate {
 extension Treino: CLLocationManagerDelegate {
     func locationManager(_ m: CLLocationManager, didUpdateLocations novos: [CLLocation]) {
         if let u = novos.last { precisaoGPS = u.horizontalAccuracy }
-        guard fase == .ativo, let rota else { return }
+        guard fase == .ativo, let gravador else { return }
         let bons = novos.filter { $0.horizontalAccuracy >= 0 && $0.horizontalAccuracy <= 50 && $0.timestamp.timeIntervalSinceNow > -10 }
         guard !bons.isEmpty else { return }
-        rota.insertRouteData(bons) { _, _ in }
+        // Ligada ao gravador: a rota é fechada junto com o treino e sobrevive se o app reiniciar.
+        // Só nasce com o primeiro ponto: rota vazia pode atrapalhar a hora de salvar.
+        if rota == nil { rota = gravador.seriesBuilder(for: HKSeriesType.workoutRoute()) as? HKWorkoutRouteBuilder }
+        rota?.insertRouteData(bons) { _, _ in }
     }
 
     func locationManager(_ m: CLLocationManager, didFailWithError error: Error) {}

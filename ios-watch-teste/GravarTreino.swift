@@ -43,7 +43,10 @@ final class GravarTreino: XCTestCase {
                     }
                 }
             }
-            if !tocou, !vivo.exists { app.swipeUp() }
+            if !tocou, !vivo.exists {
+                // o pedido de localização é uma tela do sistema, não do app
+                if carousel.buttons["Allow While Using App"].exists { carousel.swipeUp() } else { app.swipeUp() }
+            }
         }
         XCTAssertTrue(vivo.waitForExistence(timeout: 10), "a gravação não começou")
         sleep(45)
@@ -60,7 +63,13 @@ final class GravarTreino: XCTestCase {
         app.swipeRight()
         app.buttons["Finalizar"].firstMatch.tap()
         app.buttons["Salvar treino"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Treino salvo"].waitForExistence(timeout: 40), "não salvou")
+        let salvou = app.staticTexts["Treino salvo"].waitForExistence(timeout: 60)
+        foto("fim")
+        print("[robo] fim\n\(app.debugDescription)")
+        XCTAssertTrue(salvou, "não salvou")
+        let volta = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'SALVO'")).firstMatch
+        XCTAssertTrue(volta.waitForExistence(timeout: 30))
+        print("[robo] \(volta.label)")
         foto("salvo")
         print("[robo] salvo\n\(app.debugDescription)")
     }

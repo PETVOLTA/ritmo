@@ -126,7 +126,7 @@ struct Numeros: View {
                     if t.fase == .pausado {
                         Text("PAUSADO").font(.system(size: 11, weight: .heavy)).foregroundStyle(Cor.alerta)
                     } else if t.modalidade.usaGPS {
-                        SinalGPS(precisao: t.precisaoGPS)
+                        SinalGPS(precisao: t.precisaoGPS, negado: t.semLocalizacao)
                     }
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
@@ -174,10 +174,11 @@ struct Dado: View {
 
 struct SinalGPS: View {
     let precisao: Double
+    var negado = false
     private var bom: Bool { precisao >= 0 && precisao <= 25 }
 
     var body: some View {
-        Label(bom ? "GPS" : "Buscando GPS", systemImage: "location.fill")
+        Label(negado ? "Sem mapa" : bom ? "GPS" : "Buscando GPS", systemImage: negado ? "location.slash.fill" : "location.fill")
             .font(.system(size: 10, weight: .bold))
             .labelStyle(.titleAndIcon)
             .foregroundStyle(bom ? Cor.neon : Cor.alerta)
@@ -280,6 +281,9 @@ struct Resumo: View {
                     .font(.footnote)
                     .foregroundStyle(Cor.apagado)
                     .padding(.top, 4)
+                #if targetEnvironment(simulator)
+                Text(t.conferencia).font(.system(size: 8))
+                #endif
                 Button("Concluir") { t.fecharResumo() }
                     .buttonStyle(.borderedProminent)
                     .tint(Cor.neon)
