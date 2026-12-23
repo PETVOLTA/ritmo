@@ -7,6 +7,8 @@ on:
 concurrency:
   group: relogio
   cancel-in-progress: true
+permissions:
+  contents: write
 jobs:
   relogio:
     runs-on: macos-26
@@ -57,11 +59,25 @@ jobs:
               sleep 6
               xcrun simctl io "$ID" screenshot "telas/$2-$T.png"
             done
+            if [ "$2" = ultra ]; then
+              xcrun simctl privacy "$ID" grant location com.flowritmo.app.watchkitapp || true
+              xcrun simctl location "$ID" start --speed=3 -15.3170,-49.1170 -15.3250,-49.1170 || true
+              xcrun simctl launch --terminate-running-process --console-pty "$ID" com.flowritmo.app.watchkitapp -demo gravar > gravar.log 2>&1 &
+              P=$!; sleep 30; xcrun simctl io "$ID" screenshot telas/ultra-gravar.png; sleep 28; xcrun simctl io "$ID" screenshot telas/ultra-fim.png; kill $P || true
+              grep -v "^$" gravar.log | tail -60
+              # toque em Corrida com o pedido de permissão da Saúde
+            fi
             xcrun simctl shutdown "$ID"
           }
           foto "Ultra" ultra
           foto "Series 11 (42mm)" s42
           foto "SE" se
+      - name: Guardar as imagens na branch relogio-telas
+        run: |
+          mkdir pub && cp telas/*.png pub/ && cp gravar.log pub/ || true
+          cd pub && git init -q -b relogio-telas && git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Telas do relógio"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" relogio-telas
       - uses: actions/upload-artifact@v4
         if: always()
         with:
