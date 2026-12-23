@@ -26,6 +26,13 @@ final class GravarTreino: XCTestCase {
             let aviso = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Libere' OR label BEGINSWITH 'Não deu'")).firstMatch
             if aviso.exists { print("[robo] AVISO: \(aviso.label)") }
             var tocou = false
+            // pedido de localização: é uma tela do sistema, e o toque comum às vezes não pega
+            let local = carousel.buttons.containing(NSPredicate(format: "label BEGINSWITH 'Allow While'")).firstMatch
+            if local.exists {
+                print("[robo] libera a localização")
+                local.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                tocou = true
+            }
             for origem in [app, carousel] where !tocou {
                 // primeira chave = "todos os dados"
                 let s = origem.switches.firstMatch
@@ -108,6 +115,7 @@ final class GravarTreino: XCTestCase {
         let volta = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'SALVO'")).firstMatch
         XCTAssertTrue(volta.waitForExistence(timeout: 30))
         print("[robo] \(volta.label)")
+        XCTAssertFalse(volta.label.contains("rotas=[]"), "salvou sem o trajeto")
         foto("salvo")
         print("[robo] salvo\n\(app.debugDescription)")
     }

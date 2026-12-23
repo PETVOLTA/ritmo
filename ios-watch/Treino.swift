@@ -91,6 +91,11 @@ final class Treino: NSObject, ObservableObject {
                         try? await Task.sleep(for: .milliseconds(200))
                     }
                     guard self.ficha == minha else { return }
+                    if self.gps.authorizationStatus == .notDetermined { // ninguém respondeu: não começa sozinho
+                        self.limpar()
+                        self.fase = .parado
+                        return
+                    }
                 }
                 let st = self.gps.authorizationStatus
                 self.semLocalizacao = st != .authorizedWhenInUse && st != .authorizedAlways
@@ -442,6 +447,14 @@ extension Treino: CLLocationManagerDelegate {
         // Só nasce com o primeiro ponto: rota vazia pode atrapalhar a hora de salvar.
         if rota == nil { rota = gravador.seriesBuilder(for: HKSeriesType.workoutRoute()) as? HKWorkoutRouteBuilder }
         rota?.insertRouteData(bons) { _, _ in }
+    }
+
+    /// Liberou (ou tirou) a localização com o treino já correndo: o mapa volta a gravar daqui.
+    func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
+        guard modalidade.usaGPS, fase == .ativo || fase == .pausado else { return }
+        let liberado = m.authorizationStatus == .authorizedWhenInUse || m.authorizationStatus == .authorizedAlways
+        semLocalizacao = !liberado
+        if liberado { m.startUpdatingLocation() }
     }
 
     func locationManager(_ m: CLLocationManager, didFailWithError error: Error) {}

@@ -72,12 +72,14 @@ struct EtapaAgora: View {
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(Cor.apagado)
                         Text(Formato.tempo(agora - p.inicioTempo))
-                            .font(.system(size: 42, weight: .black, design: .rounded).monospacedDigit())
+                            .font(.system(size: 44, weight: .black, design: .rounded).monospacedDigit())
+                            .padding(.vertical, -4)
                     }
                     .lineLimit(1)
                     .minimumScaleFactor(0.55)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: 0)
+                Spacer(minLength: 2)
                 botao(p)
             }
             .padding(.horizontal, 6)
@@ -91,11 +93,12 @@ struct EtapaAgora: View {
                 .font(.system(size: 15, weight: .heavy))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .frame(maxWidth: .infinity, minHeight: 34)
+                .foregroundStyle(.black)
+                .padding(.horizontal, 10)
+                .frame(maxWidth: .infinity, minHeight: 42)
+                .background(Capsule().fill(Cor.neon))
         }
-        .buttonStyle(.borderedProminent)
-        .tint(Cor.neon)
-        .foregroundStyle(.black)
+        .buttonStyle(.plain)
         .disabled(t.fase == .pausado)
         // nos relógios mais novos, juntar o polegar e o indicador duas vezes também passa a etapa
         if #available(watchOS 11.0, *) { b.handGestureShortcut(.primaryAction) } else { b }
