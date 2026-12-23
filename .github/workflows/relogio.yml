@@ -72,6 +72,9 @@ jobs:
           ID=$(xcrun simctl list devices available | grep -F "Series 11 (46mm)" | head -1 | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$ID" || true
           xcrun simctl bootstatus "$ID" -b
+          # a localização já vai liberada: o robô nem sempre consegue tocar no pedido, que é uma tela do sistema
+          xcrun simctl install "$ID" build/sym/Debug-watchsimulator/FlowritmoWatch.app
+          xcrun simctl privacy "$ID" grant location com.flowritmo.app.watchkitapp
           xcrun simctl location "$ID" start --speed=3 --interval=1 48.8584,2.2945 48.8684,2.2945 48.8684,2.3145
           set +e
           xcodebuild test -project ios/*.xcodeproj -scheme Robo -destination "id=$ID" -retry-tests-on-failure -test-iterations 3 -resultBundlePath robo.xcresult \
