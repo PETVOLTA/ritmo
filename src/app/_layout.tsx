@@ -40,7 +40,7 @@ function backfillHeartRate() {
 let lastImport = 0;
 function importFromWatch() {
   backfillHeartRate();
-  if (!getProfile().healthConnected || Date.now() - lastImport < 10 * 60_000) return;
+  if (!getProfile().healthConnected || Date.now() - lastImport < 2 * 60_000) return;
   lastImport = Date.now();
   // na primeira vez traz todo o histórico do app Saúde; depois só os últimos 30 dias
   const full = !kvGet('watchFullImportDone', false);

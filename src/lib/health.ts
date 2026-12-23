@@ -19,6 +19,8 @@ import {
 } from './db';
 import { cumulative, elevationGain, estimateCalories, maxSpeed, previewCoords } from './geo';
 import type { Activity, ActivityType, TrackPoint } from './types';
+import { autoTitle } from './useData';
+import { applyPauses, isOwnWatchWorkout, parsePauses } from './watch-route';
 
 const ok = Platform.OS === 'ios';
 
@@ -278,7 +280,9 @@ async function doImport(days: number): Promise<ImportReport> {
     try {
       const json = w.toJSON() as unknown as WorkoutJson;
       const bundle = json.sourceRevision?.source?.bundleIdentifier ?? '';
-      if (bundle.startsWith('com.flowritmo')) continue; // treino que nós mesmos gravamos
+      const own = isOwnWatchWorkout(bundle, json.metadata); // gravado no nosso app do Apple Watch
+      if (bundle.startsWith('com.flowritmo') && !own) continue; // treino que o app do iPhone salvou no Saúde
+      const pauses = own ? parsePauses(json.metadata?.FlowritmoPausas) : [];
       rep.found++;
       const sourceName = json.sourceRevision?.source?.name ?? 'Saúde';
       rep.sources[sourceName] = (rep.sources[sourceName] ?? 0) + 1;
@@ -293,7 +297,7 @@ async function doImport(days: number): Promise<ImportReport> {
       if (already) {
         // treino já importado antes, mas sem rota: tenta buscar a rota agora
         if (gpsType && !already.preview) {
-          const track = await routeOf(w);
+          const track = applyPauses(await routeOf(w), pauses);
           if (track.length > 1) {
             setTrack(already.id, track);
             updateActivity(already.id, { preview: JSON.stringify(previewCoords(track)), elev_gain: elevationGain(track), max_speed: maxSpeed(track, type) });
@@ -307,7 +311,7 @@ async function doImport(days: number): Promise<ImportReport> {
       const durS = toSeconds(json.duration, (end - start) / 1000);
       const kcal = json.totalEnergyBurned?.quantity ?? (await fetchActiveEnergy(start, end));
       const hr = await fetchHeartRate(start, end);
-      const track = gpsType ? await routeOf(w) : [];
+      const track = gpsType ? applyPauses(await routeOf(w), pauses) : [];
       const distM = toMeters(json.totalDistance) || (track.length > 1 ? cumulative(track, type).dist.at(-1) ?? 0 : 0);
 
       const existing = overlappingActivity(start, end);
@@ -321,8 +325,8 @@ async function doImport(days: number): Promise<ImportReport> {
       const id = insertActivity(
         {
           type,
-          title: special ? `${special} do relógio` : TITLES[type],
-          description: `Importado de ${sourceName}`,
+          title: own ? autoTitle(type, start) : special ? `${special} do relógio` : TITLES[type],
+          description: own ? '' : `Importado de ${sourceName}`,
           start_ts: start,
           end_ts: end,
           distance: distM,
@@ -336,10 +340,10 @@ async function doImport(days: number): Promise<ImportReport> {
           photo_uri: null,
           avg_hr: null,
           max_hr: null,
-          manual: track.length > 1 ? 0 : 1,
+          manual: own || track.length > 1 ? 0 : 1,
           preview: track.length > 1 ? JSON.stringify(previewCoords(track)) : null,
           health_uuid: json.uuid,
-          source: sourceName,
+          source: own ? 'gps' : sourceName, // 'gps' = gravado por nós: vale para Território e X1
         },
         track.length > 1 ? track : null,
       );

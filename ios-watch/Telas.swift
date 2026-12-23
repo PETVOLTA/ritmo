@@ -1,0 +1,293 @@
+import SwiftUI
+import WatchKit
+
+struct Raiz: View {
+    @EnvironmentObject var t: Treino
+
+    var body: some View {
+        Group {
+            switch t.fase {
+            case .parado: Inicio()
+            case .contagem: Contagem()
+            case .ativo, .pausado: AoVivo()
+            case .salvando: Espera()
+            case .resumo: Resumo()
+            }
+        }
+        .tint(Cor.neon)
+        .alert("Ops", isPresented: Binding(get: { t.erro != nil }, set: { if !$0 { t.erro = nil } })) {
+            Button("OK") { t.erro = nil }
+        } message: {
+            Text(t.erro ?? "")
+        }
+    }
+}
+
+struct Inicio: View {
+    @EnvironmentObject var t: Treino
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(Modalidade.allCases) { m in
+                    Button { t.preparar(m) } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: m.icone)
+                                .font(.title2)
+                                .foregroundStyle(Cor.neon)
+                                .frame(width: 34)
+                            Text(m.nome).font(.headline)
+                        }
+                        .padding(.vertical, 8)
+                    }
+                    .listRowBackground(RoundedRectangle(cornerRadius: 14).fill(Cor.cartao))
+                }
+            }
+            .navigationTitle {
+                HStack(spacing: 4) {
+                    Image("Lobo").resizable().scaledToFit().frame(width: 20, height: 20)
+                    Text("FLOWRITMO").font(.caption.weight(.heavy)).foregroundStyle(Cor.neon)
+                }
+            }
+        }
+    }
+}
+
+struct Espera: View {
+    var body: some View {
+        VStack(spacing: 10) {
+            ProgressView().tint(Cor.neon)
+            Text("Um instante…").font(.footnote).foregroundStyle(Cor.apagado)
+        }
+    }
+}
+
+struct Contagem: View {
+    @EnvironmentObject var t: Treino
+    @State private var n = 3
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text(t.modalidade.nome).font(.headline).foregroundStyle(Cor.apagado)
+            Text("\(n)")
+                .font(.system(size: 88, weight: .black, design: .rounded))
+                .foregroundStyle(Cor.neon)
+                .contentTransition(.numericText(countsDown: true))
+            Button("Cancelar") { t.cancelarContagem() }
+                .font(.footnote)
+                .buttonStyle(.plain)
+                .foregroundStyle(Cor.apagado)
+                .padding(8)
+        }
+        .task {
+            WKInterfaceDevice.current().play(.click)
+            for i in [2, 1, 0] {
+                do { try await Task.sleep(for: .seconds(1)) } catch { return }
+                if i == 0 { break }
+                withAnimation { n = i }
+                WKInterfaceDevice.current().play(.click)
+            }
+            t.comecar()
+        }
+    }
+}
+
+struct AoVivo: View {
+    @EnvironmentObject var t: Treino
+    @State private var aba = 1
+
+    init(aba: Int = 1) { _aba = State(initialValue: aba) }
+
+    var body: some View {
+        TabView(selection: $aba) {
+            Controles(aba: $aba).tag(0)
+            Numeros().tag(1)
+            Parciais().tag(2)
+        }
+        .tabViewStyle(.page)
+        .overlay {
+            if let p = t.avisoKm { AvisoKm(p: p).transition(.opacity) }
+        }
+        .animation(.default, value: t.avisoKm?.km)
+    }
+}
+
+struct Numeros: View {
+    @EnvironmentObject var t: Treino
+
+    var body: some View {
+        // atualiza sozinho; com o pulso abaixado o sistema reduz o ritmo
+        TimelineView(.periodic(from: Date(), by: 1)) { c in
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 5) {
+                    Text(Formato.tempo(t.tempo(em: c.date)))
+                        .font(.system(size: 26, weight: .bold, design: .rounded).monospacedDigit())
+                        .foregroundStyle(t.fase == .pausado ? Cor.alerta : .white)
+                    if t.fase == .pausado {
+                        Text("PAUSADO").font(.system(size: 11, weight: .heavy)).foregroundStyle(Cor.alerta)
+                    } else if t.modalidade.usaGPS {
+                        SinalGPS(precisao: t.precisaoGPS)
+                    }
+                }
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(Formato.km(t.distancia))
+                        .font(.system(size: 54, weight: .black, design: .rounded).monospacedDigit())
+                    Text("km").font(.headline)
+                }
+                .foregroundStyle(Cor.neon)
+                HStack(alignment: .top) {
+                    Dado(valor: Formato.ritmo(t.velocidadeAgora, t.modalidade), nome: t.modalidade.usaPace ? "pace /km" : "km/h")
+                    Spacer(minLength: 4)
+                    Dado(valor: t.batimento > 0 ? "\(Int(t.batimento))" : "--", nome: "bpm", cor: Cor.batimento)
+                }
+                .padding(.top, 2)
+                HStack(alignment: .top) {
+                    Dado(valor: Formato.ritmo(t.velocidadeMedia, t.modalidade), nome: "médio", menor: true)
+                    Spacer(minLength: 4)
+                    Dado(valor: "\(Int(t.calorias))", nome: "kcal", menor: true)
+                }
+                .padding(.top, 2)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        }
+    }
+}
+
+struct Dado: View {
+    let valor: String
+    let nome: String
+    var cor: Color = .white
+    var menor = false
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Text(valor)
+                .font(.system(size: menor ? 18 : 27, weight: .bold, design: .rounded).monospacedDigit())
+                .foregroundStyle(cor)
+            Text(nome).font(.system(size: 11, weight: .semibold)).foregroundStyle(Cor.apagado)
+        }
+    }
+}
+
+struct SinalGPS: View {
+    let precisao: Double
+    private var bom: Bool { precisao >= 0 && precisao <= 25 }
+
+    var body: some View {
+        Label(bom ? "GPS" : "Buscando GPS", systemImage: "location.fill")
+            .font(.system(size: 10, weight: .bold))
+            .labelStyle(.titleAndIcon)
+            .foregroundStyle(bom ? Cor.neon : Cor.alerta)
+    }
+}
+
+struct Controles: View {
+    @EnvironmentObject var t: Treino
+    @Binding var aba: Int
+    @State private var perguntando = false
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Button {
+                t.alternarPausa()
+                aba = 1
+            } label: {
+                Label(t.fase == .pausado ? "Continuar" : "Pausar", systemImage: t.fase == .pausado ? "play.fill" : "pause.fill")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Cor.neon)
+            .foregroundStyle(.black)
+            Button { perguntando = true } label: {
+                Label("Finalizar", systemImage: "stop.fill")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.bordered)
+            .tint(.red)
+        }
+        .padding(.horizontal, 6)
+        .confirmationDialog("Finalizar treino?", isPresented: $perguntando) {
+            Button("Salvar treino") { t.finalizar() }
+            Button("Descartar", role: .destructive) { t.descartar() }
+            Button("Voltar", role: .cancel) {}
+        }
+    }
+}
+
+struct Parciais: View {
+    @EnvironmentObject var t: Treino
+    private var lista: [Parcial] { t.parciais.filter { $0.segundos > 0 }.reversed() }
+
+    var body: some View {
+        if lista.isEmpty {
+            Text("Os parciais aparecem a cada quilômetro.")
+                .font(.footnote)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(Cor.apagado)
+                .padding()
+        } else {
+            List(lista) { p in
+                HStack {
+                    Text("km \(p.km)").foregroundStyle(Cor.apagado)
+                    Spacer()
+                    Text(Formato.tempo(p.segundos)).font(.headline.monospacedDigit())
+                }
+                .listRowBackground(RoundedRectangle(cornerRadius: 12).fill(Cor.cartao))
+            }
+        }
+    }
+}
+
+struct AvisoKm: View {
+    let p: Parcial
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text("KM \(p.km)").font(.system(size: 24, weight: .black, design: .rounded))
+            Text(Formato.tempo(p.segundos)).font(.system(size: 46, weight: .black, design: .rounded).monospacedDigit())
+        }
+        .foregroundStyle(.black)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Cor.neon.ignoresSafeArea())
+    }
+}
+
+struct Resumo: View {
+    @EnvironmentObject var t: Treino
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
+                Label("Treino salvo", systemImage: "checkmark.circle.fill")
+                    .font(.headline)
+                    .foregroundStyle(Cor.neon)
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(Formato.km(t.distancia)).font(.system(size: 44, weight: .black, design: .rounded).monospacedDigit())
+                    Text("km").font(.headline)
+                }
+                Dado(valor: Formato.tempo(t.tempoFinal), nome: "tempo")
+                Dado(valor: Formato.ritmo(t.velocidadeMedia, t.modalidade), nome: t.modalidade.usaPace ? "pace /km" : "km/h")
+                if t.batimentoMedio > 0 {
+                    Dado(valor: "\(Int(t.batimentoMedio))", nome: "bpm médio", cor: Cor.batimento)
+                }
+                Dado(valor: "\(Int(t.calorias))", nome: "kcal")
+                Text("Abra o FLOWRITMO no iPhone para ver o treino completo.")
+                    .font(.footnote)
+                    .foregroundStyle(Cor.apagado)
+                    .padding(.top, 4)
+                Button("Concluir") { t.fecharResumo() }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Cor.neon)
+                    .foregroundStyle(.black)
+                    .padding(.top, 6)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 6)
+        }
+    }
+}

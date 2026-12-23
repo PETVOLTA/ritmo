@@ -11,9 +11,15 @@ const MARCAS: Marca[] = [
   {
     key: 'apple',
     nome: 'Apple Watch',
-    app: 'app Treino',
+    app: 'app FLOWRITMO no relógio',
     mapa: true,
-    passos: ['Não precisa fazer nada: os treinos do Apple Watch já vão para o app Saúde.', 'Depois do treino, abra o FLOWRITMO: ele aparece em Início.'],
+    passos: [
+      'No iPhone, abra o app Watch, desça até Apps Disponíveis e toque em Instalar ao lado do FLOWRITMO.',
+      'No relógio, abra o FLOWRITMO, escolha o treino e aceite os pedidos de Saúde e localização. Não precisa levar o iPhone.',
+      'No FLOWRITMO do iPhone, toque em Perfil → conectar o app Saúde (só na primeira vez).',
+      'Depois do treino, abra o FLOWRITMO no iPhone: ele aparece em Início, com mapa e parciais.',
+    ],
+    obs: 'Se preferir o app Treino da Apple, também funciona: os treinos dele aparecem aqui sozinhos.',
   },
   {
     key: 'garmin',

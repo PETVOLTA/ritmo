@@ -1,0 +1,71 @@
+# Compila só o app do Apple Watch e tira imagens das telas no simulador (sem assinar, sem enviar à Apple).
+name: Relógio (teste)
+on:
+  workflow_dispatch:
+  push:
+    branches: [relogio]
+concurrency:
+  group: relogio
+  cancel-in-progress: true
+jobs:
+  relogio:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Selecionar Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26.*.app | grep -viE "beta|candidate" | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          xcrun simctl list devices available | grep -A20 -i watchos || true
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --clean --no-install
+      - name: Incluir o app do relógio
+        run: |
+          GEMS=$(pod env 2>/dev/null | grep -i "gem.*path\|GEM_HOME" || true); echo "$GEMS"
+          ruby -rxcodeproj -e 'puts Xcodeproj::VERSION' || gem install xcodeproj --no-document
+          ruby scripts/add-watch-target.rb
+      - name: Compilar para o relógio de verdade
+        run: |
+          xcodebuild -project ios/*.xcodeproj -target FlowritmoWatch -configuration Release -sdk watchos \
+            SYMROOT="$PWD/build/sym" CODE_SIGNING_ALLOWED=NO build > watchos.log 2>&1 || {
+            grep -n -E "error:|BUILD" watchos.log | sort -u | head -60; tail -30 watchos.log; exit 1; }
+          grep -E "ios/FlowritmoWatch.*warning:" watchos.log | sort -u || true
+          plutil -p build/sym/Release-watchos/FlowritmoWatch.app/Info.plist
+      - name: Compilar para o simulador
+        run: |
+          xcodebuild -project ios/*.xcodeproj -target FlowritmoWatch -configuration Debug -sdk watchsimulator \
+            SYMROOT="$PWD/build/sym" CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES ARCHS=arm64 build > sim.log 2>&1 || {
+            grep -n -E "error:|BUILD" sim.log | sort -u | head -40; tail -30 sim.log; exit 1; }
+      - name: Imagens das telas
+        run: |
+          mkdir -p telas
+          APP=build/sym/Debug-watchsimulator/FlowritmoWatch.app
+          foto() { # nome do modelo, sufixo
+            ID=$(xcrun simctl list devices available | grep -F "$1" | head -1 | grep -oE '[0-9A-F-]{36}')
+            [ -n "$ID" ] || { echo "sem $1"; return; }
+            xcrun simctl boot "$ID" || true
+            xcrun simctl bootstatus "$ID" -b
+            xcrun simctl install "$ID" "$APP"
+            for T in inicio vivo controles parciais km resumo; do
+              xcrun simctl launch --terminate-running-process "$ID" com.flowritmo.app.watchkitapp -demo "$T"
+              sleep 6
+              xcrun simctl io "$ID" screenshot "telas/$2-$T.png"
+            done
+            xcrun simctl shutdown "$ID"
+          }
+          foto "Ultra" ultra
+          foto "Series 11 (42mm)" s42
+          foto "SE" se
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telas
+          path: |
+            telas
+            *.log

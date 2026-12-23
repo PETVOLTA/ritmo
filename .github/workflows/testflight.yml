@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ['README.md', 'supabase/**', 'tests/**', 'scripts/release-to-testers.mjs', '.github/workflows/build-ipa.yml', '.github/workflows/release.yml']
+    paths-ignore: ['README.md', 'supabase/**', 'tests/**', 'scripts/release-to-testers.mjs', '.github/workflows/build-ipa.yml', '.github/workflows/release.yml', '.github/workflows/relogio.yml']
 
 concurrency:
   group: testflight
@@ -68,6 +68,11 @@ jobs:
       - name: Gerar projeto iOS
         run: npx expo prebuild --platform ios --clean --no-install
 
+      - name: Incluir o app do Apple Watch
+        run: |
+          ruby -rxcodeproj -e 'puts Xcodeproj::VERSION' || gem install xcodeproj --no-document
+          ruby scripts/add-watch-target.rb
+
       - name: Instalar Pods
         run: |
           cd ios
@@ -94,7 +99,7 @@ jobs:
             -archivePath build/App.xcarchive \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic TARGETED_DEVICE_FAMILY=1 \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
             archive > archive.log 2>&1
           STATUS=$?
           set -e
