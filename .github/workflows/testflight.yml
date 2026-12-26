@@ -58,7 +58,7 @@ jobs:
           if [ -z "$EXPO_PUBLIC_SUPABASE_ANON_KEY" ]; then echo "::warning::Sem a chave do Supabase: o app sai sem login (modo local)."; fi
 
       - name: Instalar dependências
-        run: npm ci
+        run: npm ci || (sleep 20; npm ci) || (sleep 40; npm ci)
 
       - name: Número da versão (build) = número desta execução
         run: |
