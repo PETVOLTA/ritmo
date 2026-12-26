@@ -50,11 +50,6 @@ async function demo() {
   r('almoco', [['t3', 200, 'g', 200], ['t561', 150, 'g', 150], ['t410', 150, 'g', 150], ['t157', 100, 'tomate', 1]]);
   r('lanche', [['t448', 170, 'pote', 1], ['t7', 45, 'colher de sopa', 3], ['t182', 140, 'banana', 2]]);
   somarAgua(hoje, 2000);
-  router.navigate('/(tabs)/nutricao'); await foto('01-dia');
-  router.push('/nutricao/objetivo'); await foto('02-objetivo'); router.back(); await espera(3000);
-  router.push('/nutricao/metas'); await foto('03-metas'); router.back(); await espera(3000);
-  router.push({ pathname: '/nutricao/alimento', params: { refeicao: 'jantar', dia: hoje, ref: 't410', medida: 'filé médio', n: '1.5' } }); await foto('04-alimento'); router.back(); await espera(3000);
-  router.push({ pathname: '/nutricao/refeicao', params: { refeicao: 'cafe', dia: hoje } }); await foto('05-cafe'); router.back(); await espera(3000);
   const f = modeloABC(); saveFichas(f); setSemana(espalhar(f)); router.navigate('/(tabs)/academia'); await foto('06-academia');
   router.navigate('/(tabs)/record'); await espera(4000); router.push('/aquecimento'); await foto('07-aquecimento'); router.back(); await espera(3000);
   const w = exampleWorkout();
