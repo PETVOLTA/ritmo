@@ -240,7 +240,6 @@ export function currentSpeed(): number | null {
 async function ensurePermissions(): Promise<'always' | 'whenInUse' | 'denied'> {
   const fg = await Location.requestForegroundPermissionsAsync();
   if (fg.status !== 'granted') return 'denied';
-  if (fg.granted) return 'whenInUse'; // SÓ TESTE: simula quem negou o "Sempre"
   try {
     const bg = await Location.requestBackgroundPermissionsAsync();
     if (bg.status === 'granted') return 'always';
