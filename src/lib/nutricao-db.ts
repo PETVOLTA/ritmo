@@ -13,9 +13,12 @@ import {
   por100,
   porcao,
   somar,
+  textoQtd,
+  unidadesDe,
   type Alimento,
   type Corpo,
   type Macros,
+  type Medida,
   type NutriConfig,
   type Refeicao,
 } from './nutricao';
@@ -38,26 +41,27 @@ export const sugestaoNivel = () => nivelPelosTreinos(listActivities().map((a) =>
 export const metaAgua = () => getNutri().aguaMl ?? aguaSugerida(getProfile().weight);
 
 // ---------- diário ----------
-export type Item = Macros & { id: number; dia: string; refeicao: Refeicao; ref: string; nome: string; gramas: number; ts: number };
+export type Item = Macros & { id: number; dia: string; refeicao: Refeicao; ref: string; nome: string; gramas: number; ts: number; medida: string | null; n: number | null; unidade: 'g' | 'ml' | null };
+/** Quantidade do jeito que a pessoa escolheu: 2 fatias, 200 ml, 150 g. `gramas` é a base da conta. */
+export type Qtd = { gramas: number; medida: string; n: number };
 export const itensDoDia = (dia: string) => db.getAllSync<Item>('SELECT * FROM nutri_log WHERE dia = ? ORDER BY ts, id', dia);
 export const itemDoDiario = (id: number) => db.getFirstSync<Item>('SELECT * FROM nutri_log WHERE id = ?', id);
 
-function inserir(dia: string, refeicao: Refeicao, ref: string, nome: string, gramas: number, m: Macros) {
+function inserir(dia: string, refeicao: Refeicao, x: Macros & { ref: string; nome: string; gramas: number; medida?: string | null; n?: number | null; unidade?: string | null }) {
   db.runSync(
-    'INSERT INTO nutri_log (dia, refeicao, ref, nome, gramas, kcal, p, c, g, ts) VALUES (?,?,?,?,?,?,?,?,?,?)',
-    dia, refeicao, ref, nome, gramas, m.kcal, m.p, m.c, m.g, Date.now(),
+    'INSERT INTO nutri_log (dia, refeicao, ref, nome, gramas, kcal, p, c, g, ts, medida, n, unidade) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+    dia, refeicao, x.ref, x.nome, x.gramas, x.kcal, x.p, x.c, x.g, Date.now(), x.medida ?? null, x.n ?? null, x.unidade ?? null,
   );
 }
-export function registrar(dia: string, refeicao: Refeicao, a: Alimento, gramas: number) {
-  inserir(dia, refeicao, a.ref, a.nome, gramas, porcao(a, gramas));
+export function registrar(dia: string, refeicao: Refeicao, a: Alimento, q: Qtd) {
+  inserir(dia, refeicao, { ...porcao(a, q.gramas), ref: a.ref, nome: a.nome, ...q, unidade: a.unidade ?? 'g' });
   emitDataChange();
 }
-/** Muda a quantidade mantendo os valores que foram registrados. */
-export function mudarQuantidade(it: Item, gramas: number) {
-  const m = porcao(por100(it, it.gramas), gramas);
+/** Muda a quantidade; se o alimento foi apagado da lista, usa os valores que ficaram registrados. */
+export function mudarQuantidade(it: Item, q: Qtd) {
   const a = buscarPorRef(it.ref);
-  const x = a ? porcao(a, gramas) : m;
-  db.runSync('UPDATE nutri_log SET gramas = ?, kcal = ?, p = ?, c = ?, g = ? WHERE id = ?', gramas, x.kcal, x.p, x.c, x.g, it.id);
+  const x = porcao(a ?? por100(it, it.gramas), q.gramas);
+  db.runSync('UPDATE nutri_log SET gramas = ?, kcal = ?, p = ?, c = ?, g = ?, medida = ?, n = ? WHERE id = ?', q.gramas, x.kcal, x.p, x.c, x.g, q.medida, q.n, it.id);
   emitDataChange();
 }
 export function apagarItem(id: number) {
@@ -71,7 +75,7 @@ export function ultimaIgual(dia: string, refeicao: Refeicao): { dia: string; ite
   return { dia: u.dia, itens: itensDoDia(u.dia).filter((i) => i.refeicao === refeicao) };
 }
 export function repetir(dia: string, refeicao: Refeicao, itens: Item[]) {
-  db.withTransactionSync(() => itens.forEach((i) => inserir(dia, refeicao, i.ref, i.nome, i.gramas, i)));
+  db.withTransactionSync(() => itens.forEach((i) => inserir(dia, refeicao, i)));
   emitDataChange();
 }
 
@@ -84,11 +88,12 @@ export function somarAgua(dia: string, ml: number) {
 }
 
 // ---------- meus alimentos, receitas e favoritos ----------
-export type ItemReceita = { ref: string; nome: string; gramas: number };
-type Linha = Macros & { ref: string; nome: string; marca: string | null; porcao: number | null; codigo: string | null; fonte: Alimento['fonte']; itens: string | null };
+export type ItemReceita = { ref: string; nome: string; gramas: number; qtd?: string };
+type Linha = Macros & { ref: string; nome: string; marca: string | null; porcao: number | null; codigo: string | null; fonte: Alimento['fonte']; itens: string | null; medida: string | null; unidade: 'g' | 'ml' | null };
 const deLinha = (l: Linha): Alimento => ({
   ...l,
-  medidas: l.porcao ? [{ nome: l.fonte === 'Receita' ? 'Receita inteira' : '1 porção', g: l.porcao }] : undefined,
+  unidade: l.unidade ?? 'g',
+  medidas: l.porcao ? [{ nome: l.fonte === 'Receita' ? 'receita inteira' : l.medida || 'porção', g: l.porcao }] : undefined,
 });
 export const meusAlimentos = () => db.getAllSync<Linha>("SELECT * FROM nutri_alimentos ORDER BY ts DESC").map(deLinha);
 export const itensDaReceita = (ref: string): ItemReceita[] => {
@@ -101,11 +106,11 @@ export function buscarPorRef(ref: string): Alimento | null {
   const l = db.getFirstSync<Linha>('SELECT * FROM nutri_alimentos WHERE ref = ?', ref);
   return l ? deLinha(l) : null;
 }
-export function salvarAlimento(a: Omit<Alimento, 'ref'> & { ref?: string; codigo?: string | null; itens?: ItemReceita[] }): Alimento {
+export function salvarAlimento(a: Omit<Alimento, 'ref'> & { ref?: string; codigo?: string | null; medida?: string | null; itens?: ItemReceita[] }): Alimento {
   const ref = a.ref ?? (a.codigo ? `b${a.codigo}` : `m${Date.now()}`);
   db.runSync(
-    'INSERT OR REPLACE INTO nutri_alimentos (ref, nome, marca, kcal, p, c, g, porcao, codigo, fonte, itens, ts) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
-    ref, a.nome, a.marca ?? null, a.kcal, a.p, a.c, a.g, a.porcao ?? null, a.codigo ?? null, a.fonte, a.itens ? JSON.stringify(a.itens) : null, Date.now(),
+    'INSERT OR REPLACE INTO nutri_alimentos (ref, nome, marca, kcal, p, c, g, porcao, codigo, fonte, itens, ts, medida, unidade) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+    ref, a.nome, a.marca ?? null, a.kcal, a.p, a.c, a.g, a.porcao ?? null, a.codigo ?? null, a.fonte, a.itens ? JSON.stringify(a.itens) : null, Date.now(), a.medida ?? null, a.unidade ?? 'g',
   );
   emitDataChange();
   return buscarPorRef(ref)!;
@@ -118,7 +123,7 @@ export function apagarAlimento(ref: string) {
 /** Refeição montada → receita para usar de novo com um toque. */
 export function salvarReceita(nome: string, itens: Item[]): Alimento {
   const total = itens.reduce((s, i) => s + i.gramas, 0);
-  return salvarAlimento({ nome, fonte: 'Receita', porcao: total, itens: itens.map(({ ref, nome: n, gramas }) => ({ ref, nome: n, gramas })), ...precisa(somar(itens), total) });
+  return salvarAlimento({ nome, fonte: 'Receita', porcao: total, itens: itens.map((i) => ({ ref: i.ref, nome: i.nome, gramas: i.gramas, qtd: textoQtd(i) })), ...precisa(somar(itens), total) });
 }
 /** Por 100 g sem arredondar, para a receita inteira dar exatamente a soma dos itens. */
 const precisa = (m: Macros, total: number): Macros => ({ kcal: (m.kcal * 100) / total, p: (m.p * 100) / total, c: (m.c * 100) / total, g: (m.g * 100) / total });
@@ -130,13 +135,31 @@ export function favoritar(ref: string) {
   emitDataChange();
 }
 /** Alimentos usados há pouco, sem repetir, com a última quantidade. */
-export function recentes(max = 25): { a: Alimento; gramas: number }[] {
+export function recentes(max = 25): { a: Alimento; q: Qtd }[] {
   return db
-    .getAllSync<{ ref: string; gramas: number }>('SELECT ref, gramas, MAX(ts) AS t FROM nutri_log GROUP BY ref ORDER BY t DESC LIMIT ?', max)
+    .getAllSync<{ ref: string; gramas: number; medida: string | null; n: number | null }>('SELECT ref, gramas, medida, n, MAX(ts) AS t FROM nutri_log GROUP BY ref ORDER BY t DESC LIMIT ?', max)
     .flatMap((r) => {
       const a = buscarPorRef(r.ref);
-      return a ? [{ a, gramas: r.gramas }] : [];
+      return a ? [{ a, q: r.medida && r.n ? { gramas: r.gramas, medida: r.medida, n: r.n } : { gramas: r.gramas, medida: a.unidade ?? 'g', n: r.gramas } }] : [];
     });
+}
+
+// ---------- medidas que a pessoa criou (o copo dela, a fatia do pão dela) ----------
+const todasMedidas = () => kvGet<Record<string, Medida[]>>('nutriMedidas', {});
+export const minhasMedidas = (ref: string) => todasMedidas()[ref] ?? [];
+export function salvarMedida(ref: string, m: Medida, antiga?: string) {
+  const l = minhasMedidas(ref).filter((x) => x.nome !== m.nome && x.nome !== antiga);
+  kvSet('nutriMedidas', { ...todasMedidas(), [ref]: [m, ...l] });
+  emitDataChange();
+}
+export function apagarMedida(ref: string, nome: string) {
+  kvSet('nutriMedidas', { ...todasMedidas(), [ref]: minhasMedidas(ref).filter((x) => x.nome !== nome) });
+  emitDataChange();
+}
+/** Quantidade para já abrir: 1 da primeira medida (a da pessoa vem antes) ou 100 g/ml. */
+export function qtdInicial(a: Alimento): Qtd {
+  const m = unidadesDe(a, minhasMedidas(a.ref))[0];
+  return m.nome === 'g' || m.nome === 'ml' ? { gramas: 100, medida: m.nome, n: 100 } : { gramas: m.g, medida: m.nome, n: 1 };
 }
 
 // ---------- código de barras ----------

@@ -73,6 +73,11 @@ for (const sql of [
   'ALTER TABLE activities ADD COLUMN cloud_id TEXT',
   'ALTER TABLE activities ADD COLUMN visibility TEXT',
   'ALTER TABLE activities ADD COLUMN guided TEXT',
+  'ALTER TABLE nutri_log ADD COLUMN medida TEXT',
+  'ALTER TABLE nutri_log ADD COLUMN n REAL',
+  'ALTER TABLE nutri_log ADD COLUMN unidade TEXT',
+  'ALTER TABLE nutri_alimentos ADD COLUMN medida TEXT',
+  'ALTER TABLE nutri_alimentos ADD COLUMN unidade TEXT',
 ]) {
   try {
     db.execSync(sql);
@@ -400,6 +405,7 @@ export function exportAll() {
     nutriAgua: db.getAllSync('SELECT * FROM nutri_agua'),
     nutriConfig: kvGet<unknown>('nutri', null),
     nutriFavoritos: kvGet<unknown>('nutriFavoritos', null),
+    nutriMedidas: kvGet<unknown>('nutriMedidas', null),
   };
 }
 
@@ -432,5 +438,6 @@ export function importAll(data: ReturnType<typeof exportAll>) {
   if (data.profile) kvSet('profile', data.profile);
   if (data.nutriConfig) kvSet('nutri', data.nutriConfig);
   if (data.nutriFavoritos) kvSet('nutriFavoritos', data.nutriFavoritos);
+  if (data.nutriMedidas) kvSet('nutriMedidas', data.nutriMedidas);
   emitDataChange();
 }
