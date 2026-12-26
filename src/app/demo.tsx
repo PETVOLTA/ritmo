@@ -20,9 +20,12 @@ export function iniciarDemo() {
   void demo().catch((e) => console.log('[demo] ERRO ' + String(e?.stack ?? e)));
 }
 async function foto(nome: string) {
-  await espera(3500);
-  console.log('[foto] ' + nome);
-  await espera(3000);
+  await espera(2500);
+  try {
+    await fetch('http://127.0.0.1:8099/' + nome); // o Mac tira a foto e só então responde
+  } catch (e) {
+    console.log('[demo] sem fotógrafo ' + String(e));
+  }
 }
 async function demo() {
   await espera(3000);
@@ -73,7 +76,7 @@ async function demo() {
   router.navigate('/(tabs)/record'); await espera(1500);
   const r = await rec.start('run', true, livreComAquecimento(etapasDoAquecimento('500')));
   console.log('[demo] start ' + r);
-  await espera(20000); await foto('vivo-aquecendo');
+  await espera(15000); await foto('vivo-aquecendo');
   let achou = false;
   for (let i = 0; i < 60; i++) {
     await espera(3000); rec.guidedTick();

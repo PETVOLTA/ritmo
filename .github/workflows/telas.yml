@@ -36,26 +36,18 @@ jobs:
           xcrun simctl list devices available | grep iPhone
           roda() {
             ID=$(xcrun simctl list devices available | grep -F "$1" | head -1 | grep -oE '[0-9A-F-]{36}'); [ -n "$ID" ] || { echo "sem $1"; return; }
-            xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b >/dev/null; sleep 40
+            xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b >/dev/null; sleep 60
             xcrun simctl ui "$ID" appearance dark || true
             xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
             xcrun simctl install "$ID" "$APP"
             xcrun simctl privacy "$ID" grant location-always com.flowritmo.app
-            xcrun simctl location "$ID" start --speed=6 --interval=1 -15.3100,-49.1100 -15.3300,-49.1100 -15.3300,-49.1400
+            pkill -f fotografo.py; ID="$ID" PRE="$2" python3 scripts/fotografo.py &
+            ( while true; do xcrun simctl location "$ID" start --speed=4 --interval=1 48.8584,2.2945 48.8784,2.2945 48.8784,2.3345; sleep 900; done ) &
+            L=$!
             xcrun simctl launch --console-pty "$ID" com.flowritmo.app > "log-$2.txt" 2>&1 &
-            P=$!; N=0
-            xcrun simctl spawn "$ID" log stream --level debug --predicate 'eventMessage CONTAINS "[foto]" OR eventMessage CONTAINS "[demo]"' > "sys-$2.txt" 2>&1 &
-            Q=$!
-            for i in $(seq 900); do
-              T=$(cat "log-$2.txt" "sys-$2.txt" 2>/dev/null | tr -d '\r' | grep -aoE '\[foto\] [a-z0-9-]+' | awk '!v[$0]++' | wc -l | tr -d ' ')
-              if [ "$T" -gt "$N" ]; then
-                NOME=$(cat "log-$2.txt" "sys-$2.txt" | tr -d '\r' | grep -aoE '\[foto\] [a-z0-9-]+' | awk '!v[$0]++' | tail -1 | cut -d' ' -f2)
-                N=$T; xcrun simctl io "$ID" screenshot "telas/$2-$NOME.png" >/dev/null 2>&1
-              fi
-              grep -aqE '\[demo\] (FIM|ERRO)' "log-$2.txt" "sys-$2.txt" && break
-              sleep 0.7
-            done
-            [ "$N" -eq 0 ] && xcrun simctl io "$ID" screenshot "telas/$2-nada.png"
+            P=$!; Q=$L; touch "sys-$2.txt"
+            for i in $(seq 300); do sleep 3; grep -aqE '\[demo\] (FIM|ERRO)' "log-$2.txt" && break; done
+            xcrun simctl io "$ID" screenshot "telas/$2-ultima.png"
             grep -ahoE '\[demo\].*' "log-$2.txt" "sys-$2.txt" | awk '!v[$0]++'
             kill $P $Q 2>/dev/null; xcrun simctl shutdown "$ID"
           }
