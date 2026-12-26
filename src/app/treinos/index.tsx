@@ -1,12 +1,14 @@
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { ActionSheetIOS, Alert, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
 import { Button, Chip, Empty, Icon, Label } from '@/components/ui';
 import { DIVISIONS, FORMATOS, hyroxWorkout, type Division, type Formato } from '@/lib/hyrox';
 import { getProfile } from '@/lib/db';
+import { planoCorrida } from '@/lib/plano-link';
+import { enviarPlano, meuNome } from '@/lib/planos';
 import { C, S } from '@/lib/theme';
 import { useData } from '@/lib/useData';
 import {
@@ -40,6 +42,11 @@ export default function Treinos() {
     selectWorkout(w.id);
     router.back();
   };
+  const compartilhar = (w: Workout) =>
+    ActionSheetIOS.showActionSheetWithOptions({ title: w.name, options: ['Cancelar', 'Enviar o treino por link', 'Fazer imagem para postar'], cancelButtonIndex: 0, userInterfaceStyle: 'dark' }, (i) => {
+      if (i === 1) void enviarPlano(planoCorrida(w, meuNome())).catch((e: Error) => Alert.alert('Não enviou', e.message));
+      if (i === 2) router.push(`/share/treino/${w.id}`);
+    });
   const remove = (w: Workout) =>
     Alert.alert(`Apagar "${w.name}"?`, undefined, [
       { text: 'Cancelar', style: 'cancel' },
@@ -53,6 +60,7 @@ export default function Treinos() {
         Monte o treino (ex.: 7 tiros de 400 m a 3:50 com descanso de 1 km a 7:00). Na corrida o app avisa por voz cada etapa, se você está fora do pace e mostra a evolução do treino.
       </Text>
       <Button title="Criar treino" icon="plus" onPress={() => router.push('/treinos/novo')} />
+      <Button title="Importar treino recebido" icon="square.and.arrow.down" variant="secondary" onPress={() => router.push('/importar')} />
       <Button title="Montar treino HYROX" icon="figure.strengthtraining.functional" variant="secondary" onPress={() => setHx((v) => !v)} />
       {hx ? (
         <View style={{ backgroundColor: C.card, borderRadius: 18, padding: 14, gap: 10, borderWidth: 1, borderColor: '#FFC24D' }}>
@@ -122,7 +130,7 @@ export default function Treinos() {
                   {distText(tot.meters)} · ~{timeText(tot.seconds)} · {tot.steps} etapas
                 </Text>
               </View>
-              <Pressable onPress={() => router.push(`/share/treino/${w.id}`)} hitSlop={8} accessibilityLabel={`Compartilhar ${w.name}`}>
+              <Pressable onPress={() => compartilhar(w)} hitSlop={8} accessibilityLabel={`Compartilhar ${w.name}`}>
                 <Icon name="square.and.arrow.up" size={20} color={C.white} />
               </Pressable>
               <Pressable

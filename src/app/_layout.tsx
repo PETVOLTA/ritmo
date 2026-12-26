@@ -18,7 +18,9 @@ import { APP_FONTS, FONT_BOLD, FONT_SEMI } from '@/lib/fonts';
 import { GPX_MSG, importGpxFile, isGpxUrl } from '@/lib/gpx-import';
 import { importPolar, polarStatus, setPolarConnected } from '@/lib/polar';
 import { backfillRecentHeartRate, importWatchWorkouts } from '@/lib/health';
+import { acharCodigo } from '@/lib/plano-link';
 import { syncActivity, syncPending } from '@/lib/social';
+import { identificarTreinos } from '@/lib/tipo-db';
 import { C } from '@/lib/theme';
 import { iniciarDemo } from './demo';
 import { useData } from '@/lib/useData';
@@ -79,9 +81,10 @@ export default function RootLayout() {
   const ready = fontsLoaded && loaded;
   const uid = session?.user.id;
   const [gpxUrl, setGpxUrl] = useState<string | null>(null);
+  const [treinoUrl, setTreinoUrl] = useState<string | null>(null);
   useEffect(() => {
     if (uid) syncCloud();
-    const t = setTimeout(() => void consertarTempos().catch(() => {}), 4000);
+    const t = setTimeout(() => void consertarTempos().catch(() => {}).then(identificarTreinos).catch(() => {}), 4000);
     return () => clearTimeout(t);
   }, [uid]);
 
@@ -100,10 +103,15 @@ export default function RootLayout() {
       if (s !== 'active') return;
       importFromWatch();
       syncCloud();
+      setTimeout(() => void identificarTreinos().catch(() => {}), 8000); // treinos que acabaram de chegar do relógio
     });
     // link do e-mail de "esqueci minha senha"
     const onUrl = async (url: string | null) => {
       if (!url) return;
+      if (url.startsWith('flowritmo://importar')) {
+        setTreinoUrl(acharCodigo(url)); // abre assim que a pessoa estiver logada
+        return;
+      }
       if (isGpxUrl(url)) {
         setGpxUrl(url); // importa assim que o app terminar de abrir (e a pessoa estiver logada)
         return;
@@ -123,6 +131,14 @@ export default function RootLayout() {
   }, []);
 
   const canImport = ready && authed && !needsOnboarding && !recovering;
+  useEffect(() => {
+    if (!treinoUrl || !canImport) return;
+    const t = setTimeout(() => {
+      setTreinoUrl(null);
+      router.push({ pathname: '/importar', params: { c: treinoUrl } });
+    }, 600);
+    return () => clearTimeout(t);
+  }, [treinoUrl, canImport]);
   useEffect(() => {
     if (!gpxUrl || !canImport) return;
     const t = setTimeout(() => {
@@ -196,6 +212,8 @@ export default function RootLayout() {
           <Stack.Screen name="treinos/index" options={{ title: 'Treinos guiados' }} />
           <Stack.Screen name="treinos/[id]" options={{ title: 'Treino', presentation: 'modal' }} />
           <Stack.Screen name="aquecimento" options={{ title: 'Aquecimento', presentation: 'modal' }} />
+          <Stack.Screen name="importar" options={{ title: 'Importar treino', presentation: 'modal' }} />
+          <Stack.Screen name="academia/enviar" options={{ title: 'Enviar treino' }} />
           <Stack.Screen name="progresso" options={{ title: 'Progresso' }} />
           <Stack.Screen name="perfil" options={{ title: 'Perfil' }} />
           <Stack.Screen name="nutricao/adicionar" options={{ title: 'Adicionar' }} />

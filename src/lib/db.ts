@@ -73,6 +73,8 @@ for (const sql of [
   'ALTER TABLE activities ADD COLUMN cloud_id TEXT',
   'ALTER TABLE activities ADD COLUMN visibility TEXT',
   'ALTER TABLE activities ADD COLUMN guided TEXT',
+  'ALTER TABLE activities ADD COLUMN tipo TEXT',
+  'ALTER TABLE activities ADD COLUMN tipo_por TEXT',
   'ALTER TABLE nutri_log ADD COLUMN medida TEXT',
   'ALTER TABLE nutri_log ADD COLUMN n REAL',
   'ALTER TABLE nutri_log ADD COLUMN unidade TEXT',

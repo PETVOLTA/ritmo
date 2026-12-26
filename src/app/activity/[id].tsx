@@ -6,6 +6,7 @@ import { ActionSheetIOS, ActivityIndicator, Alert, Pressable, ScrollView, View }
 import { Text } from '@/components/Text';
 import { AreaChart, GradePaceChart, KmPaceBars, SplitBars, ZoneBars } from '@/components/charts';
 import { RouteMap } from '@/components/RouteMap';
+import { TipoCard } from '@/components/tipo';
 import { Button, Card, Icon, Label, Row, Stat } from '@/components/ui';
 import {
   activityEfforts,
@@ -219,6 +220,7 @@ export default function ActivityDetail() {
             ) : null}
           </Card>
 
+          <TipoCard a={a} chave={hr.length} />
           {guided?.laps.some((l) => l.kind === 'station') ? <HyroxResult g={guided} weight={profile.weight} /> : null}
           {gym?.items.length ? <GymResult r={gym} /> : null}
 
