@@ -1,7 +1,8 @@
 // Metabolismo basal (TMB) e calorias do dia (NDC) — mesmo passo a passo da calculadora da Unimed.
 import { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 
+import { Text } from "@/components/Text";
 import { Button, Card, Chip, Field, Label, Row } from "@/components/ui";
 import { getProfile, saveProfile } from "@/lib/db";
 import {
