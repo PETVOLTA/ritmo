@@ -50,7 +50,7 @@ export default function Share() {
   const prs = useMemo(() => activityEfforts(id).filter((e) => e.rank === 1), [id]);
   const fullCoords = useMemo(() => previewCoords(track, 600), [track]);
   const [tpl, setTpl] = useState<Template>(() =>
-    params.tpl === 'pr' && prs.length ? 'pr' : prs.length ? 'pr' : fullCoords.length > 1 ? 'chao' : 'peito',
+    params.tpl === 'pr' && prs.length ? 'pr' : prs.length ? 'pr' : 'chao',
   );
   const [format, setFormat] = useState<Format>('story');
   const [clear, setClear] = useState(true); // fundo transparente (PNG recortado) nos cards de texto
@@ -131,6 +131,8 @@ export default function Share() {
     pace: hasDist ? (paceType ? `${fmtPace(paceFrom(dist, time))} /km` : `${fmtSpeed(dist / Math.max(1, time))} km/h`) : null,
     paceLabel: paceType ? 'Pace' : 'Km/h',
     paceShort: hasDist ? (paceType ? fmtPace(paceFrom(dist, time)) : fmtSpeed(dist / Math.max(1, time))) : null,
+    hr: a.avg_hr ? `${Math.round(a.avg_hr)} BPM` : null,
+    kcal: a.calories > 0 ? `${Math.round(a.calories)} KCAL` : null,
   };
   const story = format === 'story';
   const transparent = tpl === 'chao' || tpl === 'trajeto' || tpl === 'gigante' || tpl === 'peito' || tpl === 'sticker' || tpl === 'combo' || (clear && (tpl === 'splits' || tpl === 'pr' || tpl === 'marcas' || tpl === 'treino'));
@@ -327,11 +329,11 @@ export default function Share() {
       <View style={{ alignSelf: 'stretch', gap: S.sm }}>
         <Label>Modelo</Label>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: S.sm }}>
-          {coords.length > 1 ? <Chip label="Chão 3D" active={tpl === 'chao'} onPress={() => setTpl('chao')} /> : null}
+          <Chip label={coords.length > 1 ? 'Chão 3D' : 'Tempo neon'} active={tpl === 'chao'} onPress={() => setTpl('chao')} />
           {coords.length > 1 ? <Chip label="Trajeto neon" active={tpl === 'trajeto'} onPress={() => setTpl('trajeto')} /> : null}
           <Chip label="Número gigante" active={tpl === 'gigante'} onPress={() => setTpl('gigante')} />
           <Chip label="Número de peito" active={tpl === 'peito'} onPress={() => setTpl('peito')} />
-          {coords.length > 1 ? <Chip label="Transparente" active={tpl === 'sticker'} onPress={() => setTpl('sticker')} /> : null}
+          <Chip label="Transparente" active={tpl === 'sticker'} onPress={() => setTpl('sticker')} />
           <Chip label="Escuro" active={tpl === 'dark'} onPress={() => setTpl('dark')} />
           <Chip label="Sobre foto" icon="photo" active={tpl === 'photo'} onPress={() => (photo ? setTpl('photo') : void pickPhoto())} />
           {prs.length ? <Chip label="🏆 Recorde" active={tpl === 'pr'} onPress={() => setTpl('pr')} /> : null}

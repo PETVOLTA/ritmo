@@ -294,29 +294,36 @@ export type ShareNumbers = {
   pace: string | null; // "4:44 /km" ou "28,4 km/h"
   paceLabel: string; // Pace | Velocidade
   paceShort: string | null; // 4:44 (sem unidade, para a coluna)
+  hr?: string | null; // 156 BPM
+  kcal?: string | null; // 736 KCAL
 };
 
 function Sep({ color = C.neon, h = 14 }: { color?: string; h?: number }) {
   return <View style={{ width: 2, height: h, backgroundColor: color, marginHorizontal: 8, opacity: 0.9 }} />;
 }
 
-/** J · Chão 3D: marca e tempo em cima, trajeto neon deitado no chão. */
+/** J · Chão 3D: marca e tempo em cima, trajeto neon deitado no chão (sem mapa, só os números). */
 export function ChaoCard({ n, coords, story, halo = 0, W }: { n: ShareNumbers; coords: [number, number][]; story: boolean; halo?: number; W: number }) {
   const routeH = story ? 230 : 160;
+  // sem distância (academia, funcional…): batimento e calorias no lugar de km e pace
+  const linha = [n.dist ? `${n.dist} KM` : n.hr, n.dist ? n.pace?.toUpperCase() : n.kcal].filter((x): x is string => !!x);
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: story ? 26 : 14 }}>
       <Halo strength={halo} style={{ alignItems: 'center', gap: 2 }}>
         <Brand />
-        <Text style={{ fontFamily: NUM_FONT, color: C.neon, fontSize: story ? 66 : 54, lineHeight: story ? 72 : 60, marginTop: 4, ...shadow }}>{n.time}</Text>
-        {n.dist || n.pace ? (
+        <Text style={{ fontFamily: NUM_FONT, color: C.neon, fontSize: story ? 66 : 54, lineHeight: story ? 72 : 60, marginTop: 4, paddingHorizontal: 8, ...shadow }}>{n.time}</Text>
+        {linha.length ? (
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            {n.dist ? <Text style={numSmall}>{n.dist} KM</Text> : null}
-            {n.dist && n.pace ? <Sep color={C.white} /> : null}
-            {n.pace ? <Text style={numSmall}>{n.pace.toUpperCase()}</Text> : null}
+            {linha.map((x, i) => (
+              <View key={x} style={{ flexDirection: 'row', alignItems: 'center' }}>
+                {i ? <Sep color={C.white} /> : null}
+                <Text style={numSmall}>{x}</Text>
+              </View>
+            ))}
           </View>
         ) : null}
       </Halo>
-      <NeonRoute coords={coords} width={W - 8} height={routeH} strokeWidth={3.2} padding={12} tilt={58} />
+      {coords.length > 1 ? <NeonRoute coords={coords} width={W - 8} height={routeH} strokeWidth={3.2} padding={12} tilt={58} /> : null}
     </View>
   );
 }
@@ -338,7 +345,7 @@ export function TrajetoCard({ n, coords, story, halo = 0, W }: { n: ShareNumbers
           {cols.map(([l, v, u, hot]) => (
             <View key={l} style={{ alignItems: 'center' }}>
               <Text style={{ color: C.white, fontSize: 8, fontWeight: '900', letterSpacing: 1.5, textTransform: 'uppercase', ...shadow }}>{l}</Text>
-              <Text style={{ fontFamily: NUM_FONT, color: hot ? C.neon : C.white, fontSize: 32, lineHeight: 36, ...shadow }}>
+              <Text style={{ fontFamily: NUM_FONT, color: hot ? C.neon : C.white, fontSize: 32, lineHeight: 36, paddingHorizontal: 4, ...shadow }}>
                 {v}
                 {u ? <Text style={{ fontSize: 15 }}> {u.toUpperCase()}</Text> : null}
               </Text>
@@ -376,7 +383,7 @@ export function GiganteCard({ n, story, halo = 0, W }: { n: ShareNumbers; story:
             {big}
           </SvgText>
         </Svg>
-        <Text style={{ fontFamily: NUM_FONT, color: C.white, fontSize: story ? 40 : 34, lineHeight: story ? 44 : 38, marginTop: -6, ...shadow }}>{unit}</Text>
+        <Text style={{ fontFamily: NUM_FONT, color: C.white, fontSize: story ? 40 : 34, lineHeight: story ? 44 : 38, marginTop: -6, paddingHorizontal: 6, ...shadow }}>{unit}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
           {n.dist ? <Text style={{ ...numSmall, fontSize: 16, letterSpacing: 0 }}>{n.time}</Text> : null}
           {n.dist && n.pace ? <Sep /> : null}
