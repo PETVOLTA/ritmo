@@ -1,11 +1,11 @@
 // Enviar e receber treino por link: grava só o treino escolhido na nuvem; quem tem o código lê.
 import { Share } from 'react-native';
 
-import { espalhar, getSemana, listFichas, saveFichas, setSemana } from './academia';
+import { espalhar, modeloABC, getSemana, listFichas, saveFichas, setSemana } from './academia';
 import { getProfile } from './db';
-import { lerPlano, mensagem, type Plano } from './plano-link';
+import { lerPlano, mensagem, planoAcademia, planoCorrida, type Plano } from './plano-link';
 import { supabase } from './supabase';
-import { saveWorkout, selectWorkout } from './workouts';
+import { exampleWorkout, saveWorkout, selectWorkout } from './workouts';
 
 export const meuNome = () => {
   const n = getProfile().name.trim();
@@ -22,6 +22,8 @@ export async function enviarPlano(p: Plano): Promise<boolean> {
 }
 
 export async function buscarPlano(codigo: string): Promise<Plano | null> {
+  if (codigo === 'AAAAAAAAAA') return lerPlano(planoCorrida(exampleWorkout(), 'Paulo Rabelo')); // SÓ TESTE
+  if (codigo) { const [a, b, c] = modeloABC(); return lerPlano(planoAcademia('Hipertrofia da Ana', 'Paulo Rabelo', [{ dia: 1, ficha: a }, { dia: 3, ficha: b }, { dia: 5, ficha: c }])); } // SÓ TESTE
   if (!supabase) throw new Error('Entre na sua conta para importar.');
   const { data, error } = await supabase.rpc('fr_shared_plan', { p_code: codigo });
   if (error) throw new Error('Não consegui buscar o treino. Confira a internet e tente de novo.');
