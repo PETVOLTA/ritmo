@@ -194,6 +194,19 @@ export default function RootLayout() {
           <Stack.Screen name="treinos/index" options={{ title: 'Treinos guiados' }} />
           <Stack.Screen name="treinos/[id]" options={{ title: 'Treino', presentation: 'modal' }} />
           <Stack.Screen name="aquecimento" options={{ title: 'Aquecimento', presentation: 'modal' }} />
+          <Stack.Screen name="progresso" options={{ title: 'Progresso' }} />
+          <Stack.Screen name="perfil" options={{ title: 'Perfil' }} />
+          <Stack.Screen name="nutricao/adicionar" options={{ title: 'Adicionar' }} />
+          <Stack.Screen name="nutricao/alimento" options={{ title: '' }} />
+          <Stack.Screen name="nutricao/novo" options={{ title: 'Digitar alimento' }} />
+          <Stack.Screen name="nutricao/codigo" options={{ title: 'Código de barras' }} />
+          <Stack.Screen name="nutricao/refeicao" options={{ title: '' }} />
+          <Stack.Screen name="nutricao/nivel" options={{ title: '' }} />
+          <Stack.Screen name="nutricao/objetivo" options={{ title: '' }} />
+          <Stack.Screen name="nutricao/metas" options={{ title: 'Minhas metas' }} />
+          <Stack.Screen name="nutricao/calorias" options={{ title: 'Meta de calorias' }} />
+          <Stack.Screen name="nutricao/divisao" options={{ title: 'Divisão dos macros' }} />
+          <Stack.Screen name="nutricao/editar" options={{ title: 'Editar metas' }} />
           <Stack.Screen name="academia/ficha/[id]" options={{ title: 'Ficha', presentation: 'modal' }} />
           <Stack.Screen name="academia/treino" options={{ title: 'Treino', presentation: 'modal' }} />
         </Stack.Protected>

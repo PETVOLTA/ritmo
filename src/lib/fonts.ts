@@ -1,10 +1,7 @@
-// Fonte do app inteiro: Exo 2. Para trocar, mude aqui (e o pacote @expo-google-fonts).
-import { Exo2_400Regular, Exo2_500Medium, Exo2_600SemiBold, Exo2_700Bold, Exo2_800ExtraBold } from '@expo-google-fonts/exo-2';
+// Fonte do app inteiro: Sora. Para trocar, mude aqui e em font-map.ts (e o pacote @expo-google-fonts).
+import { Sora_400Regular, Sora_500Medium, Sora_600SemiBold, Sora_700Bold } from '@expo-google-fonts/sora';
 
-import { familia } from './font-map';
-
-export { familia };
-export const APP_FONTS = { Exo2_400Regular, Exo2_500Medium, Exo2_600SemiBold, Exo2_700Bold, Exo2_800ExtraBold };
+export const APP_FONTS = { Sora_400Regular, Sora_500Medium, Sora_600SemiBold, Sora_700Bold };
 /** Para os lugares que não usam o <Text> do app (títulos do sistema, gráficos em SVG). */
-export const FONT_BOLD = 'Exo2_700Bold';
-export const FONT_SEMI = 'Exo2_600SemiBold';
+export const FONT_BOLD = 'Sora_700Bold';
+export const FONT_SEMI = 'Sora_600SemiBold';

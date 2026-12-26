@@ -2,7 +2,7 @@
   "expo": {
     "name": "FLOWRITMO",
     "slug": "flowritmo",
-    "version": "1.7.0",
+    "version": "1.8.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "flowritmo",
@@ -67,6 +67,14 @@
           "locationAlwaysAndWhenInUsePermission": "O FLOWRITMO usa sua localização para gravar o trajeto dos treinos, inclusive com a tela apagada.",
           "locationWhenInUsePermission": "O FLOWRITMO usa sua localização para gravar o trajeto dos treinos.",
           "isIosBackgroundLocationEnabled": true
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "O FLOWRITMO usa a câmera para ler o código de barras dos alimentos.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ],
       [

@@ -1,4 +1,5 @@
-// Metabolismo basal (TMB) e calorias do dia (NDC) — mesmo passo a passo da calculadora da Unimed.
+// Metabolismo basal (TMB) e calorias do dia (NDC) — a mesma conta da aba Nutrição.
+import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 
@@ -6,7 +7,6 @@ import { Text } from "@/components/Text";
 import { Button, Card, Chip, Field, Label, Row } from "@/components/ui";
 import { getProfile, saveProfile } from "@/lib/db";
 import {
-  faixaEmagrecer,
   idadeDe,
   kcal,
   ndc,
@@ -15,6 +15,7 @@ import {
   type Nivel,
   type Sexo,
 } from "@/lib/metabolismo";
+import { getNutri, saveNutri } from "@/lib/nutricao-db";
 import { C, F, R, S } from "@/lib/theme";
 
 const num = (t: string) => Number(t.replace(",", ".")) || 0;
@@ -29,20 +30,18 @@ export default function Metabolismo() {
   const [idade, setIdade] = useState(
     String(idadeDe(p.birthDate, p.birthYear) ?? ""),
   );
-  const [nivel, setNivel] = useState<Nivel>("moderada");
-  const [salvo, setSalvo] = useState(false);
+  const [nivel, setNivel] = useState<Nivel>(getNutri().nivel);
 
   const base = tmb(sexo, num(peso), num(altura), num(idade));
-  const diario = ndc(base, nivel);
-  const emagrecer = faixaEmagrecer(base, diario);
 
   const salvar = () => {
     saveProfile({
       sex: sexo,
       weight: num(peso) || p.weight,
       heightCm: num(altura) || p.heightCm,
+      ...(p.birthDate || !num(idade) ? {} : { birthYear: new Date().getFullYear() - num(idade) }),
     });
-    setSalvo(true);
+    saveNutri({ nivel });
   };
 
   return (
@@ -64,7 +63,6 @@ export default function Metabolismo() {
             active={sexo === "M"}
             onPress={() => {
               setSexo("M");
-              setSalvo(false);
             }}
           />
           <Chip
@@ -72,7 +70,6 @@ export default function Metabolismo() {
             active={sexo === "F"}
             onPress={() => {
               setSexo("F");
-              setSalvo(false);
             }}
           />
         </Row>
@@ -83,7 +80,6 @@ export default function Metabolismo() {
             value={peso}
             onChangeText={(t) => {
               setPeso(t);
-              setSalvo(false);
             }}
           />
           <Field
@@ -92,7 +88,6 @@ export default function Metabolismo() {
             value={altura}
             onChangeText={(t) => {
               setAltura(t);
-              setSalvo(false);
             }}
           />
           <Field
@@ -156,57 +151,25 @@ export default function Metabolismo() {
           );
         })}
         <Text style={{ color: C.muted, fontSize: 13 }}>
-          Toque na rotina mais parecida com a sua. O número é a sua necessidade
-          diária de calorias (NDC).
+          Toque na rotina mais parecida com a sua. O número é quanto seu corpo
+          gasta por dia.
         </Text>
       </View>
 
-      {base ? (
-        <View style={{ gap: S.sm }}>
-          <Label>3ª etapa · Para perder peso</Label>
-          <Card style={{ gap: 4 }}>
-            <Text style={[F.num, { color: C.neon }]}>
-              {emagrecer.min === emagrecer.max
-                ? `${kcal(emagrecer.min)} kcal/dia`
-                : `${kcal(emagrecer.min)} a ${kcal(emagrecer.max)} kcal/dia`}
-            </Text>
-            <Text style={{ color: C.muted }}>
-              Coma de 500 a 600 calorias a menos que a sua NDC. Não fique muito
-              tempo comendo menos que o seu metabolismo basal.
-              {emagrecer.travouNaTmb
-                ? " Aqui a conta já encostou no seu basal, então o limite é ele."
-                : ""}
-            </Text>
-          </Card>
-          <Label>4ª etapa · Para manter o novo peso</Label>
-          <Card style={{ gap: 4 }}>
-            <Text style={[F.num, { color: C.white }]}>
-              {kcal(diario)} kcal/dia
-            </Text>
-            <Text style={{ color: C.muted }}>
-              Quando chegar no peso que quer, refaça a conta com o peso novo e
-              coma até a sua NDC.
-            </Text>
-          </Card>
-        </View>
-      ) : null}
-
       <Button
-        title={
-          salvo ? "Salvo no perfil" : "Salvar peso, altura e sexo no perfil"
-        }
-        icon="checkmark"
-        variant="secondary"
-        onPress={salvar}
-        disabled={salvo}
+        title="Salvar e ver minha meta"
+        disabled={!base}
+        onPress={() => {
+          salvar();
+          router.dismissTo("/nutricao/objetivo");
+        }}
       />
       <View
         style={{ padding: S.md, borderRadius: R.md, backgroundColor: C.card }}
       >
         <Text style={{ color: C.muted, fontSize: 12 }}>
-          Estimativa pela equação de Harris-Benedict, no mesmo formato da
-          calculadora &quot;Magros para sempre&quot; (Halpern e Paiva). Não
-          substitui a orientação de um nutricionista ou médico.
+          Estimativa pela equação de Harris-Benedict. O acompanhamento de um
+          nutricionista ou médico é sempre indicado.
         </Text>
       </View>
     </ScrollView>

@@ -4,7 +4,6 @@ import { File, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, Switch, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
 import { Button, Card, Chip, Field, Icon, Label, ListItem, Row } from '@/components/ui';
@@ -22,7 +21,6 @@ import { C, F, S } from '@/lib/theme';
 import { useData } from '@/lib/useData';
 
 export default function Profile() {
-  const insets = useSafeAreaInsets();
   const p = useData(getProfile);
   const acts = useData(() => listActivities());
   const [edit, setEdit] = useState(false);
@@ -110,7 +108,7 @@ export default function Profile() {
   const totalKm = acts.reduce((s, a) => s + a.distance, 0);
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="never" style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: S.md, paddingTop: insets.top + S.md, gap: S.md, paddingBottom: 140 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: S.md, gap: S.md, paddingBottom: 60 }}>
       <Row style={{ gap: S.md }}>
         <Pressable onPress={pickPhoto}>
           {p.photo ? (
@@ -249,7 +247,7 @@ export default function Profile() {
       <Label>Meus dados</Label>
       <ListItem icon="shoeprints.fill" title="Tênis e bikes" subtitle="Quilometragem de cada equipamento" onPress={() => router.push('/gear')} />
       <ListItem icon="target" title="Metas" onPress={() => router.push('/goals')} />
-      <ListItem icon="flame.fill" title="Metabolismo e calorias" subtitle="Metabolismo basal e quantas calorias comer para manter ou perder peso" onPress={() => router.push('/metabolismo')} />
+      <ListItem icon="flame.fill" title="Metabolismo e calorias" subtitle="Seu metabolismo basal e quanto seu corpo gasta por dia" onPress={() => router.push('/metabolismo')} />
       <ListItem icon="trophy.fill" title="Recordes pessoais" onPress={() => router.push('/records')} />
 
       <Label>Backup</Label>
