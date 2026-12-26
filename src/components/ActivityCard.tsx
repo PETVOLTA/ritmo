@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 import { RouteSvg } from '@/components/charts';
+import { SeloTipo } from '@/components/tipo';
 import { Icon, Stat, styles as ui } from '@/components/ui';
 import { fmtDuration, fmtKm, fmtPace, fmtSpeed, paceFrom } from '@/lib/geo';
 import { C, F, S } from '@/lib/theme';
@@ -28,6 +29,7 @@ export function ActivityCard({ a }: { a: Activity }) {
             {typeLabel(a.type)} · {fmtDate(a.start_ts)}
           </Text>
         </View>
+        {a.tipo && (a.type === 'run' || a.type === 'treadmill') ? <SeloTipo tipo={a.tipo} /> : null}
         {a.avg_hr ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Icon name="heart.fill" size={14} color={C.hr} />

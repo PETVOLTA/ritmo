@@ -45,6 +45,8 @@ export type Activity = {
   cloud_id: string | null; // id na Matilha (Supabase), se já foi enviado
   visibility: Visibility | null; // quem vê na Matilha (null = padrão do perfil)
   guided?: string | null; // JSON das etapas quando foi treino guiado
+  tipo?: 'linear' | 'leve' | 'tiros' | null; // que corrida foi (tipo-corrida.ts)
+  tipo_por?: 'app' | 'pessoa' | null; // quem definiu; o que a pessoa escolheu o app não muda
 };
 
 export type Visibility = 'public' | 'followers' | 'private';

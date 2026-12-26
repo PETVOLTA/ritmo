@@ -158,7 +158,15 @@ export default function Academia() {
       contentInsetAdjustmentBehavior="never"
       style={{ flex: 1, backgroundColor: C.bg }}
       contentContainerStyle={{ padding: S.md, paddingTop: insets.top + S.md, gap: S.md, paddingBottom: 140 }}>
-      <Text style={[F.title, { color: C.white, fontSize: 30 }]}>Academia</Text>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Text style={[F.title, { color: C.white, fontSize: 30 }]}>Academia</Text>
+        <Pressable
+          onPress={() => router.push('/importar')}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 7, borderWidth: 1.5, borderColor: C.neon, borderRadius: 99, paddingHorizontal: 14, height: 40 }}>
+          <Icon name="square.and.arrow.down" size={16} color={C.neon} />
+          <Text style={{ color: C.neon, fontWeight: '800', fontSize: 14 }}>Importar</Text>
+        </Pressable>
+      </Row>
 
       {sessao ? (
         <Pressable
@@ -251,7 +259,14 @@ export default function Academia() {
         </View>
       ) : null}
 
-      <Text style={{ color: C.gray, textAlign: 'center', fontSize: 12 }}>Em breve: receba a ficha do seu personal direto no app.</Text>
+      <Pressable onPress={() => router.push('/academia/enviar')} style={{ backgroundColor: C.card, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Icon name="paperplane.fill" size={20} color={C.neon} />
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: C.white, fontWeight: '800', fontSize: 15 }}>Enviar treino para alguém</Text>
+          <Text style={{ color: C.muted, fontSize: 13 }}>É personal? Monte aqui e mande para o aluno pelo WhatsApp</Text>
+        </View>
+        <Icon name="chevron.right" size={14} color={C.gray} />
+      </Pressable>
     </ScrollView>
   );
 }

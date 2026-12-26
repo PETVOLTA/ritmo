@@ -329,6 +329,7 @@ export default function FichaEditor() {
                 setTimeout(() => comecarFicha(f), 350);
               }}
             />
+            {salva ? <Button title="Enviar para alguém" icon="paperplane.fill" variant="secondary" onPress={() => router.push({ pathname: '/academia/enviar', params: { ficha: f.id } })} /> : null}
             {salva ? <Button title="Apagar ficha" variant="ghost" onPress={remove} /> : null}
           </View>
         ) : null}
