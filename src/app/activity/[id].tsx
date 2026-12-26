@@ -175,6 +175,8 @@ export default function ActivityDetail() {
             {a.description ? <Text style={[F.body, { color: C.white, opacity: 0.85 }]}>{a.description}</Text> : null}
           </View>
 
+          <TipoCard a={a} chave={hr.length} />
+
           <MatilhaCard localId={a.id} cloudId={a.cloud_id} visibility={a.visibility} hasTrack={track.length > 1} sprint={sprint} />
 
           <Card style={{ gap: S.lg }}>
@@ -220,7 +222,6 @@ export default function ActivityDetail() {
             ) : null}
           </Card>
 
-          <TipoCard a={a} chave={hr.length} />
           {guided?.laps.some((l) => l.kind === 'station') ? <HyroxResult g={guided} weight={profile.weight} /> : null}
           {gym?.items.length ? <GymResult r={gym} /> : null}
 
