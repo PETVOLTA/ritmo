@@ -86,7 +86,7 @@ export default function AlimentoTela() {
           ))}
           {!a.medidas?.some((x) => x.g === 100) ? <Chip label="100 g" active={g === 100} onPress={() => setTexto('100')} /> : null}
         </Row>
-        {a.medidas && a.fonte !== 'Receita' && a.fonte !== 'Você' ? <Text style={{ color: C.gray, fontSize: 12, textAlign: 'center' }}>Medidas caseiras são aproximadas. Na balança fica certinho.</Text> : null}
+        {a.medidas && a.fonte !== 'Receita' && a.fonte !== 'Você' ? <Text style={{ color: C.muted, fontSize: 12, textAlign: 'center' }}>Medidas caseiras são aproximadas. Na balança fica certinho.</Text> : null}
       </Card>
 
       <Card style={{ gap: S.md }}>

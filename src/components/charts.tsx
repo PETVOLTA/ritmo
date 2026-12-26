@@ -184,8 +184,8 @@ export function Bars({
             ) : null,
           )}
           {labels.map((l, i) =>
-            i % Math.ceil(n / 6) === 0 || i === n - 1 ? (
-              <SvgText key={`l${i}`} x={i * (bw + gap) + bw / 2} y={height - 4} fill={C.muted} fontSize={10} fontFamily={FONT_BOLD} textAnchor="middle">
+            (n - 1 - i) % Math.ceil(n / 6) === 0 ? (
+              <SvgText key={`l${i}`} x={i * (bw + gap) + (i === n - 1 ? bw : bw / 2)} y={height - 4} fill={C.muted} fontSize={10} fontFamily={FONT_BOLD} textAnchor={i === n - 1 ? 'end' : 'middle'}>
                 {l}
               </SvgText>
             ) : null,
