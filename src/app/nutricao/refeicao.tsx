@@ -5,7 +5,7 @@ import { BarraMacros, LinhaAlimento, MACROS, resumoMacros } from '@/components/n
 import { Text } from '@/components/Text';
 import { Button, Card, Row } from '@/components/ui';
 import { kcal } from '@/lib/metabolismo';
-import { diaDe, gr, REFEICOES, somar, type Refeicao } from '@/lib/nutricao';
+import { diaDe, gr, REFEICOES, somar, textoQtd, type Refeicao } from '@/lib/nutricao';
 import { apagarItem, itensDoDia, salvarReceita } from '@/lib/nutricao-db';
 import { C, S } from '@/lib/theme';
 import { useData } from '@/lib/useData';
@@ -45,7 +45,7 @@ export default function RefeicaoTela() {
           <LinhaAlimento
             key={i.id}
             nome={i.nome}
-            sub={`${gr(i.gramas)} g · ${resumoMacros(i)}`}
+            sub={`${textoQtd(i)} · ${resumoMacros(i)}`}
             kcalV={i.kcal}
             icone="trash"
             cor={C.muted}

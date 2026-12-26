@@ -8,8 +8,8 @@ import { LinhaAlimento, resumoMacros } from '@/components/nutricao';
 import { Text, TextInput } from '@/components/Text';
 import { Button, Chip, Icon, Row } from '@/components/ui';
 import { kcal } from '@/lib/metabolismo';
-import { buscar, diaDe, gr, porcao, REFEICOES, somar, type Alimento, type Refeicao } from '@/lib/nutricao';
-import { apagarAlimento, buscarPorRef, favoritos, itensDoDia, meusAlimentos, recentes, registrar, repetir, ultimaIgual } from '@/lib/nutricao-db';
+import { buscar, diaDe, porcao, REFEICOES, somar, textoQtd, type Alimento, type Refeicao } from '@/lib/nutricao';
+import { apagarAlimento, buscarPorRef, favoritos, itensDoDia, meusAlimentos, qtdInicial, recentes, registrar, repetir, ultimaIgual } from '@/lib/nutricao-db';
 import { C, F, R, S } from '@/lib/theme';
 import { useData } from '@/lib/useData';
 
@@ -30,7 +30,7 @@ export default function Adicionar() {
   const [texto, setTexto] = useState('');
   const [lista, setLista] = useState<Lista>('recentes');
   const d = useData(() => ({ meus: meusAlimentos(), rec: recentes(), fav: favoritos(), itens: itensDoDia(dia).filter((i) => i.refeicao === refeicao.key), ultima: ultimaIgual(dia, refeicao.key) }), [dia, refeicao.key]);
-  const gramasDe = (a: Alimento) => d.rec.find((r) => r.a.ref === a.ref)?.gramas ?? a.porcao ?? 100;
+  const qtdDe = (a: Alimento) => d.rec.find((r) => r.a.ref === a.ref)?.q ?? qtdInicial(a);
 
   const busca = texto.trim().length > 0;
   const dados = useMemo(() => {
@@ -44,9 +44,12 @@ export default function Adicionar() {
 
   const somar1 = (a: Alimento) => {
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    registrar(dia, refeicao.key, a, gramasDe(a));
+    registrar(dia, refeicao.key, a, qtdDe(a));
   };
-  const abrir = (a: Alimento) => router.push({ pathname: '/nutricao/alimento', params: { ref: a.ref, refeicao: refeicao.key, dia, g: String(gramasDe(a)) } });
+  const abrir = (a: Alimento) => {
+    const q = qtdDe(a);
+    router.push({ pathname: '/nutricao/alimento', params: { ref: a.ref, refeicao: refeicao.key, dia, medida: q.medida, n: String(q.n) } });
+  };
   const total = somar(d.itens);
   const atalho = (icone: string, titulo: string, sub: string, onPress: () => void) => (
     <Pressable onPress={onPress} style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.card, borderRadius: R.md, padding: 14, opacity: pressed ? 0.7 : 1 })}>
@@ -126,12 +129,12 @@ export default function Adicionar() {
         keyExtractor={(a) => a.ref}
         ListHeaderComponent={topo}
         renderItem={({ item: a }) => {
-          const g = gramasDe(a);
-          const m = porcao(a, g);
+          const q = qtdDe(a);
+          const m = porcao(a, q.gramas);
           return (
             <LinhaAlimento
               nome={a.nome}
-              sub={`${a.fonte === 'Receita' ? 'Receita' : `${gr(g)} g`} · ${resumoMacros(m)}${a.marca ? ` · ${a.marca}` : ''}`}
+              sub={`${textoQtd({ ...q, unidade: a.unidade })} · ${resumoMacros(m)}${a.marca ? ` · ${a.marca}` : ''}`}
               kcalV={m.kcal}
               onPress={() => abrir(a)}
               onMais={() => somar1(a)}

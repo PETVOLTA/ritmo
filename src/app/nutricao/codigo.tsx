@@ -25,7 +25,7 @@ export default function Codigo() {
     const params = { refeicao: p.refeicao, dia: p.dia };
     try {
       const a = await porCodigo(codigo);
-      if (a) router.replace({ pathname: '/nutricao/alimento', params: { ...params, ref: a.ref, g: String(a.porcao ?? 100) } });
+      if (a) router.replace({ pathname: '/nutricao/alimento', params: { ...params, ref: a.ref } });
       else router.replace({ pathname: '/nutricao/novo', params: { ...params, codigo } });
     } catch {
       setBuscando(false);

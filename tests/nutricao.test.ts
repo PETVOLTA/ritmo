@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { ALIM, aguaSugerida, alimentoDaTabela, bloqueio, buscar, calcularMeta, codigoValido, deOpenFoodFacts, dividir, MEDIDAS, metaDoDia, mudarDia, nivelPelosTreinos, NUTRI_PADRAO, pisoKcal, por100, porcao, porcentagens, rotuloEstranho, somar, type NutriConfig } from '../src/lib/nutricao';
+import { ALIM, aguaSugerida, alimentoDaTabela, bloqueio, buscar, calcularMeta, codigoValido, deOpenFoodFacts, dividir, MEDIDAS, metaDoDia, mudarDia, nivelPelosTreinos, NUTRI_PADRAO, pisoKcal, por100, porcao, porcentagens, rotuloEstranho, somar, gramasPorMl, kcalDosMacros, textoQtd, unidadesDe, type NutriConfig } from '../src/lib/nutricao';
 
 const paulo = { sexo: 'M' as const, peso: 76, altura: 173, idade: 34 };
 const cfg = (x: Partial<NutriConfig> = {}): NutriConfig => ({ ...NUTRI_PADRAO, pronto: true, nivel: 'alto', ...x });
@@ -90,3 +90,18 @@ assert.equal(deOpenFoodFacts(null), null);
 assert.equal(mudarDia('2026-12-31', 1), '2027-01-01');
 assert.equal(mudarDia('2026-03-01', -1), '2026-02-28');
 console.log('nutrição ok');
+
+// unidades: g, ml e medidas
+const nomes = (ref: string) => unidadesDe(alimentoDaTabela(ref)!).map((u) => u.nome);
+assert.deepEqual(nomes('u1'), ['copo', 'g', 'ml']);
+assert.deepEqual(nomes('t3'), ['colher de sopa cheia', 'g']);
+assert.equal(gramasPorMl(alimentoDaTabela('t260')!), 0.92);
+for (const [q, ml] of [['leite integral pó', null], ['cerveja', 1], ['suco de laranja pera', 1], ['café sem açúcar', 1], ['leite condensado', 1.3], ['chantilly', null], ['peito de frango', null]] as const) assert.equal(gramasPorMl(buscar(q)[0]), ml, q);
+const suco = { ref: 'm1', nome: 'Suco', kcal: 45, p: 0, c: 11, g: 0, unidade: 'ml' as const, fonte: 'Você' as const, medidas: [{ nome: 'copo', g: 200 }] };
+assert.deepEqual(unidadesDe(suco, [{ nome: 'copo', g: 300 }, { nome: 'garrafa', g: 500 }]), [{ nome: 'copo', g: 300 }, { nome: 'garrafa', g: 500 }, { nome: 'ml', g: 1 }]);
+assert.equal(textoQtd({ gramas: 50, medida: 'fatia', n: 2, unidade: 'g' }), '2 × fatia · 50 g');
+assert.equal(textoQtd({ gramas: 184, medida: 'ml', n: 200, unidade: 'g' }), '200 ml');
+assert.equal(textoQtd({ gramas: 200, medida: 'copo', n: 1, unidade: 'ml' }), '1 × copo · 200 ml');
+assert.equal(textoQtd({ gramas: 150 }), '150 g');
+assert.equal(kcalDosMacros({ p: 24, c: 3, g: 1.5 }), 122);
+console.log('unidades ok');

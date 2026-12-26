@@ -134,37 +134,71 @@ export type Alimento = Macros & {
   /** porção comum, para já abrir na quantidade certa */
   porcao?: number | null;
   medidas?: Medida[];
+  /** unidade da base: valores por 100 g ou por 100 ml (rótulo de bebida) */
+  unidade?: 'g' | 'ml';
   fonte: 'TACO' | 'USDA' | 'Open Food Facts' | 'Você' | 'Receita';
 };
+/** Uma unidade da medida e quanto ela pesa (g, ou ml quando a base do alimento é ml). */
 export type Medida = { nome: string; g: number };
 
-/** Medidas caseiras aproximadas dos alimentos mais comuns (a pessoa pode ajustar o peso). */
+/** Medidas caseiras aproximadas dos alimentos mais comuns (a pessoa pode criar a dela). */
 export const MEDIDAS: Record<string, Medida[]> = {
-  t1: [{ nome: '1 colher de sopa cheia', g: 25 }, { nome: '4 colheres', g: 100 }],
-  t3: [{ nome: '1 colher de sopa cheia', g: 25 }, { nome: '4 colheres', g: 100 }],
-  t561: [{ nome: '1 colher de sopa', g: 20 }, { nome: '1 concha', g: 100 }],
-  t567: [{ nome: '1 colher de sopa', g: 20 }, { nome: '1 concha', g: 100 }],
-  t53: [{ nome: '1 pão', g: 50 }],
-  t52: [{ nome: '1 fatia', g: 25 }, { nome: '2 fatias', g: 50 }],
-  t410: [{ nome: '1 filé médio', g: 100 }],
-  t488: [{ nome: '1 ovo', g: 50 }, { nome: '2 ovos', g: 100 }],
-  t490: [{ nome: '1 ovo', g: 50 }, { nome: '2 ovos', g: 100 }],
-  t157: [{ nome: '1 unidade', g: 100 }],
-  t486: [{ nome: '1 clara', g: 33 }],
-  t182: [{ nome: '1 banana', g: 70 }],
-  t179: [{ nome: '1 banana', g: 85 }],
-  t222: [{ nome: '1 maçã', g: 130 }],
-  t7: [{ nome: '1 colher de sopa', g: 15 }, { nome: '3 colheres', g: 45 }],
-  t260: [{ nome: '1 colher de sopa', g: 8 }],
-  t448: [{ nome: '1 pote', g: 170 }],
-  t471: [{ nome: '1 xícara', g: 150 }],
-  u1: [{ nome: '1 copo', g: 200 }],
-  u2: [{ nome: '1 copo', g: 200 }],
-  u3: [{ nome: '1 copo', g: 200 }],
-  u4: [{ nome: '1 pegador', g: 110 }],
-  u5: [{ nome: '1 dose', g: 30 }],
-  u6: [{ nome: '1 colher de sopa', g: 15 }],
+  t1: [{ nome: 'colher de sopa cheia', g: 25 }],
+  t3: [{ nome: 'colher de sopa cheia', g: 25 }],
+  t561: [{ nome: 'concha', g: 100 }, { nome: 'colher de sopa', g: 20 }],
+  t567: [{ nome: 'concha', g: 100 }, { nome: 'colher de sopa', g: 20 }],
+  t53: [{ nome: 'pão', g: 50 }],
+  t52: [{ nome: 'fatia', g: 25 }],
+  t410: [{ nome: 'filé médio', g: 100 }],
+  t488: [{ nome: 'ovo', g: 50 }],
+  t490: [{ nome: 'ovo', g: 50 }],
+  t157: [{ nome: 'tomate', g: 100 }],
+  t486: [{ nome: 'clara', g: 33 }],
+  t182: [{ nome: 'banana', g: 70 }],
+  t179: [{ nome: 'banana', g: 85 }],
+  t222: [{ nome: 'maçã', g: 130 }],
+  t7: [{ nome: 'colher de sopa', g: 15 }],
+  t260: [{ nome: 'colher de sopa', g: 8 }],
+  t448: [{ nome: 'pote', g: 170 }],
+  t471: [{ nome: 'xícara', g: 150 }],
+  u1: [{ nome: 'copo', g: 200 }],
+  u2: [{ nome: 'copo', g: 200 }],
+  u3: [{ nome: 'copo', g: 200 }],
+  u4: [{ nome: 'pegador', g: 110 }],
+  u5: [{ nome: 'dose', g: 30 }],
+  u6: [{ nome: 'colher de sopa', g: 15 }],
 };
+
+/** Quantos gramas tem 1 ml. null = não é líquido (não oferece ml). Só óleo, mel e leite condensado fogem de 1. */
+export function gramasPorMl(a: Pick<Alimento, 'nome' | 'fonte' | 'unidade'>): number | null {
+  if (a.unidade === 'ml') return 1;
+  const t = semAcento(a.nome);
+  if (a.fonte === 'Receita') return null;
+  if (a.fonte === 'TACO' || a.fonte === 'USDA') {
+    if (/\bpo\b|farinha|concentrado|queijo|pao|bolo|canjica|biscoito|chocolate/.test(t)) return null;
+    if (/^(oleo|azeite)/.test(t)) return 0.92;
+    if (/^mel\b/.test(t)) return 1.4;
+    if (/^leite condensado/.test(t)) return 1.3;
+    return /^(leite|suco|refrigerante|cerveja|agua de coco|cafe|cha|bebida|caldo de cana|iogurte)\b/.test(t) ? 1 : null;
+  }
+  return 1; // digitado ou lido no código: a pessoa escolhe
+}
+/** Unidades que dá para usar com o alimento; a primeira é a que abre. */
+export function unidadesDe(a: Alimento, minhas: Medida[] = []): Medida[] {
+  const nomes = new Set(minhas.map((m) => m.nome));
+  const base: Medida[] = a.unidade === 'ml' ? [{ nome: 'ml', g: 1 }] : [{ nome: 'g', g: 1 }];
+  const ml = a.unidade === 'ml' ? null : gramasPorMl(a);
+  if (ml) base.push({ nome: 'ml', g: ml });
+  return [...minhas, ...(a.medidas ?? []).filter((m) => !nomes.has(m.nome)), ...base];
+}
+/** "2 × fatia · 50 g", "200 ml", "150 g" */
+export function textoQtd(x: { gramas: number; medida?: string | null; n?: number | null; unidade?: string | null }): string {
+  const u = x.unidade ?? 'g';
+  if (x.medida && x.n && x.medida !== 'g' && x.medida !== 'ml') return `${gr(x.n)} × ${x.medida} · ${gr(x.gramas)} ${u}`;
+  return x.medida === 'ml' && x.n ? `${gr(x.n)} ml` : `${gr(x.gramas)} ${u}`;
+}
+/** Calorias pelos macros: 4 por grama de proteína e carbo, 9 de gordura. */
+export const kcalDosMacros = (m: { p: number; c: number; g: number }) => Math.round(m.p * 4 + m.c * 4 + m.g * 9);
 
 export const ALIM: Alimento[] = ALIMENTOS.map(([ref, nome, kcal, p, c, g, fibra]) => ({
   ref,
