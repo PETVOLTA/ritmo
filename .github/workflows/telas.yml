@@ -46,14 +46,14 @@ jobs:
             L=$!
             xcrun simctl launch --console-pty "$ID" com.flowritmo.app > "log-$2.txt" 2>&1 &
             P=$!; Q=$L; touch "sys-$2.txt"
-            for i in $(seq 300); do sleep 3; grep -aqE '\[demo\] (FIM|ERRO)' "log-$2.txt" && break; done
+            for i in $(seq 240); do sleep 3; grep -aqE '\[demo\] (FIM|ERRO)' "log-$2.txt" && break; done
             xcrun simctl io "$ID" screenshot "telas/$2-ultima.png"
             grep -ahoE '\[demo\].*' "log-$2.txt" "sys-$2.txt" | awk '!v[$0]++'
-            kill $P $Q 2>/dev/null; xcrun simctl shutdown "$ID"
+            pkill -f fotografo.py; kill $P $Q 2>/dev/null; xcrun simctl shutdown "$ID"
           }
           set +e
-          roda "iPhone 17 Pro (" p17
           roda "iPhone 16e" e16
+          pkill -f fotografo.py; pkill -f 'simctl location'; pkill sleep
           exit 0
       - name: Guardar
         if: always()
