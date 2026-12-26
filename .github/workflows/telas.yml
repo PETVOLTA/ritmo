@@ -40,7 +40,7 @@ jobs:
             xcrun simctl ui "$ID" appearance dark || true
             xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
             xcrun simctl install "$ID" "$APP"
-            xcrun simctl privacy "$ID" grant location-always com.flowritmo.app
+            xcrun simctl privacy "$ID" grant location com.flowritmo.app
             pkill -f fotografo.py; ID="$ID" PRE="$2" python3 scripts/fotografo.py &
             ( while true; do xcrun simctl location "$ID" start --speed=4 --interval=1 48.8584,2.2945 48.8784,2.2945 48.8784,2.3345; sleep 900; done ) &
             L=$!
