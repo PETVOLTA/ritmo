@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { buildFromTrack } from '@/lib/compute';
 import { insertActivity, saveProfile } from '@/lib/db';
 import { alimentoDaTabela, diaDe } from '@/lib/nutricao';
-import { registrar, saveNutri } from '@/lib/nutricao-db';
+import { itensDoDia, registrar, salvarAlimento, salvarMedida, saveNutri } from '@/lib/nutricao-db';
 import type { TrackPoint } from '@/lib/types';
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let rodou = false;
@@ -32,26 +32,20 @@ async function demo() {
   }
   await foto('01-inicio');
   const hoje = diaDe();
-  router.navigate('/(tabs)/nutricao'); await foto('02-nutricao');
-  router.push('/nutricao/nivel'); await foto('03-nivel');
-  saveNutri({ nivel: 'alto' }); router.replace('/nutricao/objetivo'); await foto('04-objetivo');
-  saveNutri({ pronto: true, objetivo: 'emagrecer', ajuste: null, manual: null }); router.dismissAll(); await foto('05-voltou');
-  const cafe = { pathname: '/nutricao/adicionar', params: { refeicao: 'cafe', dia: hoje } } as const;
-  router.push(cafe); await foto('06-adicionar');
-  router.push({ pathname: '/nutricao/alimento', params: { ref: 't53', refeicao: 'cafe', dia: hoje, g: '50' } }); await foto('07-alimento');
-  registrar(hoje, 'cafe', alimentoDaTabela('t53')!, 50); router.back(); await foto('08-adicionou');
-  router.back(); await foto('09-dia');
-  // rápido: apaga a meta e repete tudo com 1 segundo entre um toque e outro
-  saveNutri({ pronto: false }); await espera(1000);
-  router.push('/nutricao/nivel'); await espera(1200);
-  router.replace('/nutricao/objetivo'); await espera(1200);
-  saveNutri({ pronto: true }); router.dismissAll(); await espera(1200);
-  router.push(cafe); await foto('10-rapido');
-  router.back(); await foto('11-rapido-voltou');
-  // editar pelo objetivo e metabolismo
-  router.push('/nutricao/metas'); await espera(5000); router.push('/nutricao/objetivo'); await espera(5000);
-  router.push('/metabolismo'); await espera(5000); router.dismissTo('/nutricao/objetivo'); await foto('12-metabolismo-objetivo');
-  router.replace('/nutricao/editar'); await foto('13-editar'); router.back(); await foto('14-metas');
+  const base = { refeicao: 'cafe', dia: hoje } as const;
+  saveNutri({ pronto: true, objetivo: 'emagrecer', nivel: 'alto' });
+  router.navigate('/(tabs)/nutricao'); await espera(5000);
+  router.push({ pathname: '/nutricao/alimento', params: { ...base, ref: 't52' } }); await foto('02-fatia'); router.back(); await espera(3000);
+  router.push({ pathname: '/nutricao/alimento', params: { ...base, ref: 'u1', medida: 'ml', n: '250' } }); await foto('03-leite-ml'); router.back(); await espera(3000);
+  salvarMedida('t52', { nome: 'fatia', g: 40 }, 'fatia'); salvarMedida('t52', { nome: 'pacote', g: 400 });
+  router.push({ pathname: '/nutricao/alimento', params: { ...base, ref: 't52', medida: 'fatia', n: '2' } }); await foto('04-fatia-editada'); router.back(); await espera(3000);
+  const s = salvarAlimento({ nome: 'Suco integral', marca: 'Teste', fonte: 'Você', porcao: 200, medida: 'copo', unidade: 'ml', kcal: 45, p: 0.5, c: 11, g: 0 });
+  registrar(hoje, 'cafe', alimentoDaTabela('t52')!, { gramas: 80, medida: 'fatia', n: 2 }); registrar(hoje, 'cafe', s, { gramas: 300, medida: 'copo', n: 1.5 }); registrar(hoje, 'cafe', alimentoDaTabela('u1')!, { gramas: 250, medida: 'ml', n: 250 });
+  router.push({ pathname: '/nutricao/refeicao', params: base }); await foto('05-refeicao'); router.back(); await espera(3000);
+  router.push({ pathname: '/nutricao/adicionar', params: base }); await foto('06-adicionar'); router.back(); await espera(3000);
+  router.push({ pathname: '/nutricao/novo', params: { ref: s.ref } }); await foto('07-corrigir'); router.back(); await espera(3000);
+  router.push({ pathname: '/nutricao/alimento', params: { ref: s.ref, item: String(itensDoDia(hoje)[1].id) } }); await foto('08-editar-item'); router.back(); await espera(3000);
+  router.push({ pathname: '/nutricao/novo', params: base }); await foto('09-novo'); router.back();
   await fetch('http://127.0.0.1:8099/FIM').catch(() => null);
   console.log('[demo] FIM');
 }
