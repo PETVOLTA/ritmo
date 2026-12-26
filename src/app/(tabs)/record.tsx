@@ -334,6 +334,7 @@ export default function Record() {
 function LiveView({ onFinish, gpsType }: { onFinish: () => void; gpsType: boolean }) {
   'use no memo'; // valores ao vivo (tempo, GPS) mudam fora do React
   const insets = useSafeAreaInsets();
+  const win = useWindowDimensions();
   const r = rec.useRecorder();
   const t = rec.activeSeconds();
   const speed = rec.currentSpeed();
@@ -359,7 +360,7 @@ function LiveView({ onFinish, gpsType }: { onFinish: () => void; gpsType: boolea
   return (
     <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}>
       {gpsType ? (
-        <View style={{ height: bigMap ? '62%' : gv ? 190 : 300 }}>
+        <View style={{ height: bigMap ? '62%' : gv ? (win.height < 860 ? 150 : 180) : win.height < 860 ? 250 : 275 }}>
           <LiveMap>
             {coords.length > 1 ? <Polyline coordinates={coords} strokeColor="rgba(0,0,0,0.75)" strokeWidth={9} lineJoin="round" lineCap="round" /> : null}
             {coords.length > 1 ? <Polyline coordinates={coords} strokeColor={C.neon} strokeWidth={5} lineJoin="round" lineCap="round" /> : null}

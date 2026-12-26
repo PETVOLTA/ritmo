@@ -1,17 +1,9 @@
 // Treino da Matilha: mapa, números, splits, uivos e comentários.
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, View } from "react-native";
 
+import { Text, TextInput } from "@/components/Text";
 import { KmPaceBars } from "@/components/charts";
 import { RouteMap } from "@/components/RouteMap";
 import { askBlock, askReport } from "@/components/moderation";
