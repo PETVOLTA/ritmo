@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Switch, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { Button, Card, Chip, Empty, Field, Icon, ProgressBar, Row } from '@/components/ui';
 import { deleteGear, listGear, saveGear } from '@/lib/db';
 import { C, F, S } from '@/lib/theme';

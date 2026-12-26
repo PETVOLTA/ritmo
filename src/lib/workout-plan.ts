@@ -23,7 +23,7 @@ export type Step = {
 export type Block =
   | { id: string; type: 'step'; step: Step }
   | { id: string; type: 'repeat'; times: number; steps: Step[]; skipLastRest: boolean };
-export type Workout = { id: string; name: string; blocks: Block[]; tolerance: number; createdAt: number; hyrox?: { division: string } };
+export type Workout = { id: string; name: string; blocks: Block[]; tolerance: number; createdAt: number; hyrox?: { division: string }; /** só aquecimento: depois das etapas a gravação segue livre */ livreDepois?: boolean };
 
 /** Etapa já "desenrolada" na ordem em que acontece. */
 export type FlatStep = Step & { label: string; short: string; rep: number | null; reps: number | null };
@@ -140,7 +140,7 @@ export function stepSpeech(s: FlatStep) {
       ? `${String(+(s.dist / 1000).toFixed(1)).replace('.', ' vírgula ')} quilômetro${s.dist === 1000 ? '' : 's'}`
       : `${s.dist} metros`
     : `${Math.round((s.dur ?? 0) / 60)} minutos`;
-  const pace = s.pace ? `, a ${paceSpeech(s.pace)} por quilômetro` : ', ritmo livre';
+  const pace = s.pace ? `, a ${paceSpeech(s.pace)} por quilômetro` : s.kind === 'warmup' ? '' : ', ritmo livre';
   return `${s.label}. ${amount}${pace}.`;
 }
 /** Pace falado: 230 → "3 e 50"; 420 → "7 minutos". */

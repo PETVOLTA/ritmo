@@ -1,8 +1,9 @@
 // Registro manual: esteira, funcional/Hyrox, ou qualquer treino sem GPS.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, ScrollView, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { ActivityForm, type FormValue } from '@/components/ActivityForm';
 import { Button, Field, Row } from '@/components/ui';
 import { defaultGearFor, getProfile, insertActivity } from '@/lib/db';

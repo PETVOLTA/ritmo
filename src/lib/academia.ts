@@ -1,6 +1,6 @@
 // Academia guardada no iPhone: fichas, treino em andamento e histórico de cargas.
 import { emitDataChange, getActivity, kvGet, kvSet } from './db';
-import type { Ficha, Registro, Sessao } from './academia-plan';
+import { semanaVazia, type Ficha, type Registro, type Semana, type Sessao } from './academia-plan';
 
 export * from './academia-plan';
 
@@ -24,7 +24,22 @@ export function saveFichas(list: Ficha[]) {
 }
 export function deleteFicha(id: string) {
   kvSet('gymFichas', listFichas().filter((f) => f.id !== id));
+  kvSet('gymWeek', getSemana().map((d) => (d?.ficha === id ? null : d)));
   emitDataChange();
+}
+
+// ---------- semana ----------
+export function getSemana(): Semana {
+  const s = kvGet<Semana>('gymWeek', semanaVazia());
+  return s.length === 7 ? s : semanaVazia();
+}
+export function setSemana(s: Semana) {
+  kvSet('gymWeek', s);
+  emitDataChange();
+}
+/** Coloca (ou tira, com null) o treino de um dia: 0 = domingo … 6 = sábado. */
+export function setDia(dia: number, ficha: string | null) {
+  setSemana(getSemana().map((d, i) => (i !== dia ? d : ficha ? (d?.ficha === ficha ? d : { ficha, desde: Date.now() }) : null)));
 }
 
 // ---------- treino em andamento (sobrevive se o app fechar) ----------

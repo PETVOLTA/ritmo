@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
 import { Bars } from '@/components/charts';
 import { Card, Chip, Label, ListItem, ProgressBar, Row, Stat } from '@/components/ui';
 import { listActivities, listGoals, runEffortsWithDates } from '@/lib/db';

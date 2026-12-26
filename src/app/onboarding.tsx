@@ -1,8 +1,9 @@
 // Cadastro do atleta (primeiro acesso): peso, altura, nascimento e sexo.
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, ScrollView, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { Wordmark } from '@/components/Brand';
 import { Button, Chip, Field, Label, Row } from '@/components/ui';
 import { pushProfile } from '@/lib/auth';

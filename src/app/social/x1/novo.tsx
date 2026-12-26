@@ -1,8 +1,9 @@
 // Criar um X1: adversário, distância ou trajeto, dia e horário.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { AthleteRow } from '@/components/social';
 import { Button, Chip, Field, Icon, Label } from '@/components/ui';
 import { fmtKm } from '@/lib/geo';

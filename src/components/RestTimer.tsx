@@ -3,8 +3,9 @@
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { Icon } from '@/components/ui';
 import { kvGet, kvSet } from '@/lib/db';
 import { C } from '@/lib/theme';

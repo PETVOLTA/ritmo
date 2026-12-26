@@ -2,9 +2,10 @@
 // marcação de cada km, botão satélite e tela cheia.
 import { router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 
+import { Text } from '@/components/Text';
 import { Icon } from '@/components/ui';
 import { haversine } from '@/lib/geo';
 import type { LatLon } from '@/lib/social-geo';

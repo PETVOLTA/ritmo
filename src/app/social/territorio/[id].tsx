@@ -1,7 +1,8 @@
 // Trajeto do Território: mapa, Alfa e ranking.
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { RouteMap } from '@/components/RouteMap';
 import { Avatar } from '@/components/social';
 import { Button, Card, Icon, Label, Row } from '@/components/ui';

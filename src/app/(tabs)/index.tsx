@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
 import { ActivityCard } from '@/components/ActivityCard';
 import { Logo } from '@/components/Brand';
 import { Card, Chip, Empty, Icon, Label, ProgressBar, Row, Stat } from '@/components/ui';

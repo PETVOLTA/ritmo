@@ -13,6 +13,7 @@ import { Alert, AppState } from 'react-native';
 import { authErrorMessage, handleAuthLink, profileComplete, useAuth } from '@/lib/auth';
 import { getProfile, kvGet, kvSet, migrateEfforts } from '@/lib/db';
 import { garminStatus, importGarmin, setConnected } from '@/lib/garmin';
+import { APP_FONTS, FONT_BOLD, FONT_SEMI } from '@/lib/fonts';
 import { GPX_MSG, importGpxFile, isGpxUrl } from '@/lib/gpx-import';
 import { importPolar, polarStatus, setPolarConnected } from '@/lib/polar';
 import { backfillRecentHeartRate, importWatchWorkouts } from '@/lib/health';
@@ -67,7 +68,7 @@ function syncCloud() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ RussoOne_400Regular, BarlowCondensed_900Black_Italic, BarlowCondensed_800ExtraBold_Italic });
+  const [fontsLoaded] = useFonts({ ...APP_FONTS, RussoOne_400Regular, BarlowCondensed_900Black_Italic, BarlowCondensed_800ExtraBold_Italic });
   const { session, loaded, enabled, recovering } = useAuth();
   const profile = useData(getProfile);
 
@@ -145,7 +146,8 @@ export default function RootLayout() {
         screenOptions={{
           headerStyle: { backgroundColor: C.bg },
           headerTintColor: C.neon,
-          headerTitleStyle: { color: C.white, fontWeight: '800' },
+          headerTitleStyle: { color: C.white, fontFamily: FONT_BOLD },
+          headerBackTitleStyle: { fontFamily: FONT_SEMI },
           headerShadowVisible: false,
           headerBackTitle: 'Voltar',
           contentStyle: { backgroundColor: C.bg },
@@ -188,6 +190,7 @@ export default function RootLayout() {
           <Stack.Screen name="privacidade" options={{ title: 'Privacidade' }} />
           <Stack.Screen name="treinos/index" options={{ title: 'Treinos guiados' }} />
           <Stack.Screen name="treinos/[id]" options={{ title: 'Treino', presentation: 'modal' }} />
+          <Stack.Screen name="aquecimento" options={{ title: 'Aquecimento', presentation: 'modal' }} />
           <Stack.Screen name="academia/ficha/[id]" options={{ title: 'Ficha', presentation: 'modal' }} />
           <Stack.Screen name="academia/treino" options={{ title: 'Treino', presentation: 'modal' }} />
         </Stack.Protected>

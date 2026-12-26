@@ -3,9 +3,10 @@ import * as ImagePicker from 'expo-image-picker';
 import { File, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
 import { Button, Card, Chip, Field, Icon, Label, ListItem, Row } from '@/components/ui';
 import { effectiveMaxHr, getProfile, kvGet, listActivities, saveProfile } from '@/lib/db';
 import { connectGarmin, disconnectGarmin, importGarmin } from '@/lib/garmin';

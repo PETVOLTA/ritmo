@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { Button, Card, Chip, Field, Label, Row } from '@/components/ui';
 import { listGoals, saveGoal } from '@/lib/db';
 import { C, S } from '@/lib/theme';

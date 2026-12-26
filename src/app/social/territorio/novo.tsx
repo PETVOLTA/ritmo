@@ -2,10 +2,11 @@
 // (ou comece de um treino seu e corte o começo/fim).
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Pressable, View } from 'react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text, TextInput } from '@/components/Text';
 import { Button, Chip, Icon, Row } from '@/components/ui';
 import { getTrack } from '@/lib/db';
 import { fmtKm, simplify } from '@/lib/geo';

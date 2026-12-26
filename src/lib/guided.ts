@@ -23,6 +23,8 @@ type Guided = {
   lastAlertT: number;
   blocks?: Block[];
   laps?: Lap[];
+  /** só aquecimento guiado: depois dele a gravação segue livre */
+  free?: boolean;
 };
 const NONE: Guided = { active: false, name: '', tolerance: 5, steps: [], index: 0, stepStartDist: 0, stepStartT: 0, alert: null, lastAlertT: -999, blocks: [], laps: [] };
 
@@ -38,8 +40,14 @@ function buzz(kind: 'step' | 'warn' | 'done') {
   void Haptics.notificationAsync(type).catch(() => null);
 }
 
+/** Aquecimento terminou e a pessoa já está na parte livre. */
+const naParteLivre = () => g.active && !!g.free && g.index >= g.steps.length;
 export function isGuided() {
-  return g.active;
+  return g.active && !naParteLivre();
+}
+/** Onde a parte livre começou (para o pace médio não contar o aquecimento). */
+export function inicioLivre(): { dist: number; t: number } | null {
+  return naParteLivre() ? { dist: g.stepStartDist, t: g.stepStartT } : null;
 }
 export function guidedName() {
   return g.active ? g.name : null;
@@ -48,9 +56,9 @@ export function guidedName() {
 export function beginGuided(w: Workout) {
   const steps = flatten(w);
   if (!steps.length) return;
-  g = { ...NONE, active: true, name: w.name, tolerance: w.tolerance || 5, steps, blocks: w.blocks, laps: [] };
+  g = { ...NONE, active: true, name: w.name, tolerance: w.tolerance || 5, steps, blocks: w.blocks, laps: [], free: !!w.livreDepois };
   save();
-  say(`Treino ${w.name}. ${stepSpeech(steps[0])}`);
+  say(g.free ? stepSpeech(steps[0]) : `Treino ${w.name}. ${stepSpeech(steps[0])}`);
 }
 
 export function endGuided() {
@@ -71,6 +79,8 @@ export function guidedResult(distance: number, t: number): GuidedResult | null {
   const s = g.steps[g.index];
   if (s && (distance - g.stepStartDist > 10 || (s.kind === 'station' && t - g.stepStartT > 5)))
     laps.push({ kind: s.kind, label: s.label, target: s.pace, startDist: g.stepStartDist, endDist: distance, time: Math.max(0, t - g.stepStartT), st: s.st });
+  if (naParteLivre() && distance - g.stepStartDist > 10)
+    laps.push({ kind: 'run', label: 'Corrida livre', target: null, startDist: g.stepStartDist, endDist: distance, time: Math.max(0, t - g.stepStartT) });
   return { name: g.name, blocks: g.blocks || [], laps };
 }
 
@@ -85,6 +95,10 @@ function goTo(index: number, distance: number, t: number, spoken = true) {
   if (!spoken) return;
   if (index >= g.steps.length) {
     buzz('done');
+    if (g.free) {
+      say('Aquecimento concluído. Agora é a sua corrida livre. Bom treino!');
+      return;
+    }
     say('Treino concluído! Mandou bem. Pode finalizar quando quiser.');
     return;
   }
@@ -113,8 +127,10 @@ export function tickGuided(distance: number, t: number, speed: number | null) {
   // alerta de pace: depois de 20 s e 50 m na etapa, no máximo a cada 25 s
   if (!s.pace || !speed || speed <= 0.5 || doneT < 20 || doneDist < 50) return;
   const pace = 1000 / speed;
-  const tol = g.tolerance;
-  const state = pace > s.pace + tol ? 'slow' : pace < s.pace - tol ? 'fast' : 'ok';
+  // no aquecimento ninguém precisa acelerar: só avisa se estiver rápido demais
+  const aquecendo = s.kind === 'warmup';
+  const tol = aquecendo ? Math.max(20, g.tolerance) : g.tolerance;
+  const state = pace > s.pace + tol ? (aquecendo ? 'ok' : 'slow') : pace < s.pace - tol ? 'fast' : 'ok';
   if (state === g.alert && state === 'ok') return;
   if (state !== 'ok' && t - g.lastAlertT < 25) return;
   if (state === 'ok' && g.alert !== null && g.alert !== 'ok') {
@@ -158,7 +174,7 @@ export type GuidedView = {
 };
 
 export function guidedView(distance: number, t: number): GuidedView | null {
-  if (!g.active) return null;
+  if (!g.active || naParteLivre()) return null;
   const weights = g.steps.map((s) => Math.max(1, stepSeconds(s)));
   const total = weights.reduce((a, b) => a + b, 0);
   const finished = g.index >= g.steps.length;
@@ -185,6 +201,7 @@ export function guidedView(distance: number, t: number): GuidedView | null {
       unit = 'restantes';
     }
   }
+  const folga = s?.kind === 'warmup' ? Math.max(20, g.tolerance) : g.tolerance;
   const doneW = weights.slice(0, g.index).reduce((a, b) => a + b, 0) + (s ? weights[g.index] * part : 0);
   const next = finished ? null : g.steps[g.index + 1];
   return {
@@ -196,7 +213,7 @@ export function guidedView(distance: number, t: number): GuidedView | null {
     remainingUnit: s ? unit : '',
     stepProgress: part,
     target: s?.pace ?? null,
-    range: s?.pace ? `${paceText(s.pace - g.tolerance)} a ${paceText(s.pace + g.tolerance)}` : null,
+    range: s?.pace ? `${paceText(s.pace - folga)} a ${paceText(s.pace + folga)}` : null,
     status: s?.pace ? g.alert : null,
     next: next
       ? next.kind === 'station'
@@ -204,7 +221,9 @@ export function guidedView(distance: number, t: number): GuidedView | null {
         : `${next.label} · ${next.dist ? distText(next.dist) : `${Math.round((next.dur ?? 0) / 60)} min`}${next.pace ? ` a ${paceText(next.pace)}` : ''}`
       : finished
         ? null
-        : 'Fim do treino',
+        : g.free
+          ? 'Corrida livre'
+          : 'Fim do treino',
     progress: finished ? 1 : doneW / total,
     segs: g.steps.map((st, i) => ({ flex: weights[i], color: KIND_COLOR[st.kind], fill: i < g.index ? 1 : i === g.index ? part : 0 })),
     short: s ? s.short : 'Fim',

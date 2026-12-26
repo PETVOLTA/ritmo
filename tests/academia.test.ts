@@ -15,6 +15,12 @@ import {
   seriesFeitas,
   ultimaVez,
   volume,
+  apelidoFicha,
+  espalhar,
+  nomeDoTreino,
+  novaFichaDoDia,
+  tituloFicha,
+  verSemana,
   type Registro,
 } from '../src/lib/academia-plan';
 
@@ -60,3 +66,33 @@ assert.equal(resumoTexto(r), 'Supino reto: 2×10 · até 65 kg');
 assert.equal(caloriasAcademia(3600, 76), 380);
 
 console.log('academia ok');
+
+// ---------- semana ----------
+{
+  const [fa, fb, fc] = modeloABC();
+  const em = (d: number, h = 10) => new Date(2026, 11, d, h).getTime(); // 21/12/2026 é segunda
+  const sem = espalhar([fa, fb, fc], em(1));
+  assert.deepEqual(sem.map((x) => x?.ficha ?? null), [null, fa.id, null, fb.id, null, fc.id, null]);
+  const reg = (f: { id: string }, ts: number): Registro => ({ activityId: null, ts, fichaId: f.id, fichaName: '', items: [] });
+  // quinta: segunda feita, quarta faltou, sexta pendente
+  let v = verSemana(sem, [fa, fb, fc], [reg(fa, em(21))], em(24));
+  assert.deepEqual(v.map((x) => x.status), ['feito', 'pendente', 'faltou', 'pendente', 'pendente', 'pendente', 'pendente']);
+  assert.equal(v.find((x) => x.hoje)?.dia, 4);
+  // repôs o de quarta na quinta
+  v = verSemana(sem, [fa, fb, fc], [reg(fb, em(24)), reg(fa, em(21))], em(24, 20));
+  assert.equal(v[2].status, 'feito');
+  // semana passada não conta; domingo é o último dia
+  v = verSemana(sem, [fa, fb, fc], [reg(fa, em(20))], em(27));
+  assert.equal(v[6].hoje, true);
+  assert.equal(v[0].status, 'faltou');
+  // treino colocado hoje num dia que já passou não vira falta
+  v = verSemana(espalhar([fa, fb, fc], em(24)), [fa, fb, fc], [], em(24));
+  assert.equal(v[0].status, 'pendente');
+  assert.equal(tituloFicha(fb), 'Costas e bíceps');
+  assert.equal(apelidoFicha(fb), 'Ficha B');
+  const nova = novaFichaDoDia(2);
+  assert.equal(tituloFicha(nova), 'Treino de terça');
+  assert.equal(apelidoFicha(nova), null);
+  assert.equal(nomeDoTreino({ ...nova, focus: 'pernas' }), 'Pernas');
+  console.log('semana ok');
+}

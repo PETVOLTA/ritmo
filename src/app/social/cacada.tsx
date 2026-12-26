@@ -1,7 +1,8 @@
 // Caçada 100 m: os 100 m mais rápidos de cada um em trecho plano (tempo aproximado).
 import { router } from 'expo-router';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { Avatar } from '@/components/social';
 import { Card, Icon, Label, Row } from '@/components/ui';
 import { myId, sprintBoard, useAsync } from '@/lib/social';

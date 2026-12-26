@@ -1,10 +1,11 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
+import { FONT_SEMI } from '@/lib/fonts';
 import { C } from '@/lib/theme';
 
 export default function TabsLayout() {
   return (
-    <NativeTabs tintColor={C.neon} backgroundColor={C.bg}>
+    <NativeTabs tintColor={C.neon} backgroundColor={C.bg} labelStyle={{ fontFamily: FONT_SEMI }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} />
         <NativeTabs.Trigger.Label>Início</NativeTabs.Trigger.Label>

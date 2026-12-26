@@ -1,15 +1,18 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Pressable, ScrollView, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text, TextInput } from '@/components/Text';
 import { Button, Field, Icon, Label } from '@/components/ui';
 import { C, S } from '@/lib/theme';
 import { EXTRA_EXERCISES, STATIONS, stationByName } from '@/lib/hyrox';
+import { comAquecimento, PRONTOS, semAquecimento, temAquecimento } from '@/lib/warmup';
 import {
   KIND_COLOR,
   KIND_LABEL,
   distText,
+  etapasDoAquecimento,
   getWorkout,
   newStep,
   paceText,
@@ -215,6 +218,27 @@ export default function EditWorkout() {
       <Stack.Screen options={{ title: existing ? 'Editar treino' : 'Novo treino' }} />
       <ScrollView contentContainerStyle={{ padding: S.md, gap: S.md, paddingBottom: insets.bottom + 120 }} keyboardShouldPersistTaps="handled">
         <Field label="Nome do treino" value={w.name} onChangeText={(name) => setW({ ...w, name })} placeholder="Ex.: 7 tiros de 400 m" />
+
+        {w.hyrox ? null : (
+          <View style={{ gap: 6 }}>
+            <Label>{temAquecimento(w) ? 'Trocar o aquecimento' : 'Aquecimento no seu ritmo'}</Label>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              {(['500', '1k', '2k'] as const).map((k) => (
+                <Pressable
+                  key={k}
+                  onPress={() => setW((x) => comAquecimento(x, etapasDoAquecimento(k)))}
+                  style={{ flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: C.graphite }}>
+                  <Text style={{ color: C.white, fontWeight: '800' }}>{PRONTOS[k].nome}</Text>
+                </Pressable>
+              ))}
+              {temAquecimento(w) ? (
+                <Pressable onPress={() => setW((x) => semAquecimento(x))} style={{ flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.gray }}>
+                  <Text style={{ color: C.muted, fontWeight: '800' }}>Tirar</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          </View>
+        )}
 
         {w.blocks.map((b) =>
           b.type === 'step' ? (

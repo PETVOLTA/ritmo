@@ -1,7 +1,8 @@
 // Perfil de um atleta da Matilha: desempenho, rotas e treinos.
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { Avatar, FeedCard, FollowButton } from '@/components/social';
 import { Button, Card, Icon, Label, Row, Stat } from '@/components/ui';
 import { fmtDuration, fmtKm, fmtPace } from '@/lib/geo';

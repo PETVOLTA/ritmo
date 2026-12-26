@@ -7,7 +7,7 @@ import { useSyncExternalStore } from 'react';
 
 import { db, getProfile, kvGet, kvSet } from './db';
 import { fmtDuration, fmtKm, fmtPace, haversine, maxPlausibleSpeed } from './geo';
-import { beginGuided, endGuided, guidedResult, guidedView, isGuided, skipStep, tickGuided } from './guided';
+import { beginGuided, endGuided, guidedResult, guidedView, inicioLivre, isGuided, skipStep, tickGuided } from './guided';
 import { liveStart, liveStop, liveUpdate, type LiveData } from './live';
 import { isPaceType, typeLabel, type ActivityType, type TrackPoint } from './types';
 import { paceText, type Workout } from './workouts';
@@ -167,6 +167,11 @@ export function skipGuidedStep() {
   pushLive(true);
   notify();
 }
+/** Distância e tempo da parte livre, quando a corrida começou por aquecimento. */
+export function depoisDoAquecimento(): { distance: number; t: number } | null {
+  const i = inicioLivre();
+  return i ? { distance: Math.max(0, distance - i.dist), t: Math.max(0, activeSeconds() - i.t) } : null;
+}
 export function currentGuided() {
   return guidedView(distance, activeSeconds());
 }
@@ -187,12 +192,15 @@ function maybeAnnounce() {
   const profile = getProfile();
   if (!profile.voice) return;
   const every = Math.max(0.5, profile.voiceEveryKm || 1);
+  // corrida livre depois do aquecimento: não anuncia o km que já passou
+  const livre = inicioLivre();
+  if (livre) state.lastAnnouncedKm = Math.max(state.lastAnnouncedKm, Math.floor(livre.dist / 1000 / every) * every);
   const km = Math.floor(distance / 1000 / every) * every;
   if (km <= 0 || km <= state.lastAnnouncedKm) return;
   state.lastAnnouncedKm = km;
   persist();
   const t = activeSeconds();
-  const avg = t / (distance / 1000);
+  const avg = livre && distance - livre.dist > 100 ? (t - livre.t) / ((distance - livre.dist) / 1000) : t / (distance / 1000);
   const [m, s] = fmtPace(avg).split(':');
   const dur = fmtDuration(t).split(':');
   const durText =
@@ -200,7 +208,7 @@ function maybeAnnounce() {
       ? `${Number(dur[0])} hora${dur[0] === '1' ? '' : 's'} e ${Number(dur[1])} minutos`
       : `${Number(dur[0])} minutos e ${Number(dur[1])} segundos`;
   const kmText = Number.isInteger(km) ? `${km}` : km.toFixed(1).replace('.', ' vírgula ');
-  void say(`${kmText} quilômetro${km === 1 ? '' : 's'}. Tempo, ${durText}. Pace médio, ${Number(m)} e ${Number(s)} por quilômetro.`);
+  void say(`${kmText} quilômetro${km === 1 ? '' : 's'}. Tempo, ${durText}. Pace médio${livre ? ' sem o aquecimento' : ''}, ${Number(m)} e ${Number(s)} por quilômetro.`);
 }
 
 // ---------- tempo ----------

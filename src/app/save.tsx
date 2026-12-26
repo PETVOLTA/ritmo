@@ -8,6 +8,7 @@ import { Button, Card, Row, Stat } from '@/components/ui';
 import { buildFromTrack } from '@/lib/compute';
 import { getActivity, getProfile, insertActivity, kvGet } from '@/lib/db';
 import type { GuidedResult } from '@/lib/guided';
+import { paceSemAquecimento } from '@/lib/warmup';
 import { hyroxCalories } from '@/lib/hyrox';
 import { fmtDuration, fmtKm, fmtPace, fmtSpeed, paceFrom } from '@/lib/geo';
 import { saveToHealth, syncActivityHeartRate } from '@/lib/health';
@@ -36,6 +37,8 @@ export default function Save() {
     if (pending?.laps?.some((l) => l.kind === 'station')) return { ...base, calories: hyroxCalories(pending.laps, getProfile().weight).total };
     return base;
   }, [points, form.type, r.startedAt, endTs, active, pending]);
+
+  const semAquec = paceSemAquecimento(pending);
 
   const onSave = () => {
     const id = insertActivity(
@@ -95,6 +98,12 @@ export default function Save() {
               )}
               <Stat label="Elevação" value={String(Math.round(stats.elev_gain))} unit="m" />
               <Stat label="Calorias" value={String(Math.round(stats.calories))} />
+            </Row>
+          ) : null}
+          {stats.max_speed > 0 ? (
+            <Row style={{ justifyContent: 'space-between' }}>
+              <Stat label="Vel. máxima" value={fmtSpeed(stats.max_speed)} unit="km/h" />
+              {isPaceType(form.type) && semAquec ? <Stat label="Pace sem aquecimento" value={fmtPace(semAquec)} unit="/km" /> : null}
             </Row>
           ) : null}
           {coords.length > 1 ? (

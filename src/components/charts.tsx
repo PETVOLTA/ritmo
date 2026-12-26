@@ -1,8 +1,10 @@
 // Gráficos leves em SVG (sem biblioteca extra).
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Defs, LinearGradient, Line, Path, Polyline, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
+import { Text } from '@/components/Text';
+import { FONT_BOLD } from '@/lib/fonts';
 import { C } from '@/lib/theme';
 
 type Pt = { x: number; y: number };
@@ -121,7 +123,7 @@ export function AreaChart({
           <Path d={area} fill="url(#g)" />
           <Polyline points={line} stroke={color} strokeWidth={2} fill="none" />
           <Line x1={0} x2={width} y1={py(avg)} y2={py(avg)} stroke={C.white} strokeOpacity={0.35} strokeDasharray="4 4" />
-          <SvgText x={4} y={12} fill={C.muted} fontSize={11} fontWeight="700">
+          <SvgText x={4} y={12} fill={C.muted} fontSize={11} fontFamily={FONT_BOLD}>
             {`média ${formatY(avg)}`}
           </SvgText>
           {sel != null ? (
@@ -176,14 +178,14 @@ export function Bars({
           })}
           {values.map((v, i) =>
             v > 0 && (i === n - 1 || v === max) ? (
-              <SvgText key={`v${i}`} x={i * (bw + gap) + bw / 2} y={12 + H - (v / max) * H} fill={C.white} fontSize={10} fontWeight="800" textAnchor="middle">
+              <SvgText key={`v${i}`} x={i * (bw + gap) + bw / 2} y={12 + H - (v / max) * H} fill={C.white} fontSize={10} fontFamily={FONT_BOLD} textAnchor="middle">
                 {format(v)}
               </SvgText>
             ) : null,
           )}
           {labels.map((l, i) =>
             i % Math.ceil(n / 6) === 0 || i === n - 1 ? (
-              <SvgText key={`l${i}`} x={i * (bw + gap) + bw / 2} y={height - 4} fill={C.muted} fontSize={10} fontWeight="700" textAnchor="middle">
+              <SvgText key={`l${i}`} x={i * (bw + gap) + bw / 2} y={height - 4} fill={C.muted} fontSize={10} fontFamily={FONT_BOLD} textAnchor="middle">
                 {l}
               </SvgText>
             ) : null,
@@ -317,14 +319,14 @@ export function KmPaceBars({ splits, formatPace }: { splits: { km: number; pace:
           })}
           {splits.map((s, i) =>
             s.pace === min || n <= 12 ? (
-              <SvgText key={`t${i}`} x={i * (bw + gap) + bw / 2} y={height - 18} fill={s.pace === min ? C.neon : C.muted} fontSize={n > 12 ? 8 : 10} fontWeight="800" textAnchor="middle">
+              <SvgText key={`t${i}`} x={i * (bw + gap) + bw / 2} y={height - 18} fill={s.pace === min ? C.neon : C.muted} fontSize={n > 12 ? 8 : 10} fontFamily={FONT_BOLD} textAnchor="middle">
                 {formatPace(s.pace)}
               </SvgText>
             ) : null,
           )}
           {splits.map((s, i) =>
             i % Math.ceil(n / 12) === 0 ? (
-              <SvgText key={`k${i}`} x={i * (bw + gap) + bw / 2} y={height - 4} fill={C.gray} fontSize={9} fontWeight="700" textAnchor="middle">
+              <SvgText key={`k${i}`} x={i * (bw + gap) + bw / 2} y={height - 4} fill={C.gray} fontSize={9} fontFamily={FONT_BOLD} textAnchor="middle">
                 {`${Math.ceil(s.km)}`}
               </SvgText>
             ) : null,

@@ -16,9 +16,9 @@ export const C = {
 } as const;
 
 export const F = {
-  // SF Pro do iOS em pesos fortes; números tabulares para não "pular" no cronômetro
-  hero: { fontSize: 72, fontWeight: '900' as const, fontVariant: ['tabular-nums' as const], letterSpacing: -2 },
-  big: { fontSize: 40, fontWeight: '800' as const, fontVariant: ['tabular-nums' as const], letterSpacing: -1 },
+  // Exo 2 (ver fonts.ts e components/Text.tsx); números tabulares para não "pular" no cronômetro
+  hero: { fontSize: 72, fontWeight: '900' as const, fontVariant: ['tabular-nums' as const], letterSpacing: -1 },
+  big: { fontSize: 40, fontWeight: '800' as const, fontVariant: ['tabular-nums' as const], letterSpacing: -0.5 },
   num: { fontSize: 26, fontWeight: '800' as const, fontVariant: ['tabular-nums' as const] },
   title: { fontSize: 22, fontWeight: '800' as const },
   h2: { fontSize: 17, fontWeight: '700' as const },

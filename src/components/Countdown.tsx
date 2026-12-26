@@ -1,9 +1,10 @@
 // Contagem 3, 2, 1, Já! antes de começar a gravar (bipe/vibração e voz a cada número).
 import * as Haptics from 'expo-haptics';
+import { AnimatedText, Text } from '@/components/Text';
 import { say } from '@/lib/voice';
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
-import Animated, { ZoomIn } from 'react-native-reanimated';
+import { Modal, Pressable, View } from 'react-native';
+import { ZoomIn } from 'react-native-reanimated';
 
 import { C } from '@/lib/theme';
 
@@ -57,9 +58,9 @@ export function Countdown({ subtitle, onDone, onCancel }: { subtitle?: string; o
             shadowOpacity: 0.45,
             shadowRadius: 40,
           }}>
-          <Animated.Text key={i} entering={ZoomIn.duration(250)} style={{ color: go ? C.bg : C.neon, fontSize: go ? 92 : 170, fontWeight: '900', letterSpacing: -4 }}>
+          <AnimatedText key={i} entering={ZoomIn.duration(250)} style={{ color: go ? C.bg : C.neon, fontSize: go ? 92 : 170, fontWeight: '900', letterSpacing: -4 }}>
             {STEPS[i]}
-          </Animated.Text>
+          </AnimatedText>
         </View>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           {STEPS.map((s, k) => (

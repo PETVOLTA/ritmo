@@ -1,7 +1,8 @@
 // "Escolha seu relógio": passo a passo para cada marca mandar os treinos ao app Saúde (de onde o FLOWRITMO lê).
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { Card, Icon, Label } from '@/components/ui';
 import { C, S } from '@/lib/theme';
 

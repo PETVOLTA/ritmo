@@ -1,9 +1,10 @@
 // Tela aberta pelo link do e-mail de "esqueci minha senha".
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, ScrollView, Text } from 'react-native';
+import { Alert, KeyboardAvoidingView, ScrollView } from 'react-native';
 import * as Linking from 'expo-linking';
 
+import { Text } from '@/components/Text';
 import { Button, Field } from '@/components/ui';
 import { authErrorMessage, handleAuthLink, updatePassword, useAuth } from '@/lib/auth';
 import { C, F, S } from '@/lib/theme';

@@ -2,9 +2,10 @@
 // ou escuro. Usadas em share/[id] (atividade) e share/treino/[id] (treino planejado).
 import { Image } from 'expo-image';
 import { useState, type ReactNode } from 'react';
-import { Text, View, type ViewStyle } from 'react-native';
+import { View, type ViewStyle } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
+import { Text } from '@/components/Text';
 import { BRAND_FONT } from '@/components/Brand';
 import { NeonRoute } from '@/components/NeonRoute';
 import type { Lap } from '@/lib/guided';

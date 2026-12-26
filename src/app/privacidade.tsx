@@ -1,9 +1,10 @@
 // Privacidade da Matilha: zona perto de casa, quem vê meus treinos, @usuário.
 import * as Location from 'expo-location';
 import { useState } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { Alert, ScrollView, View } from 'react-native';
 import MapView, { Circle, Marker } from 'react-native-maps';
 
+import { Text } from '@/components/Text';
 import { Button, Card, Chip, Field, Label } from '@/components/ui';
 import { getProfile, listActivities, saveProfile } from '@/lib/db';
 import { ensureAthlete, setUsername, syncActivity } from '@/lib/social';

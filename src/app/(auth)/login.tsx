@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
 import { Wordmark } from '@/components/Brand';
 import { Button, Field } from '@/components/ui';
 import { authErrorMessage, signIn } from '@/lib/auth';

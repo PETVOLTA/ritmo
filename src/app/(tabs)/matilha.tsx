@@ -1,9 +1,10 @@
 // Aba Matilha: feed dos amigos + atalhos para X1, Território e Caçada 100 m.
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
 import { FeedCard } from '@/components/social';
 import { Button, Empty, Icon } from '@/components/ui';
 import { useAuth } from '@/lib/auth';

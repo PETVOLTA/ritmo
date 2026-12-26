@@ -1,8 +1,9 @@
 import * as Haptics from 'expo-haptics';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 
+import { Text, TextInput } from '@/components/Text';
 import { C, F, R, S } from '@/lib/theme';
 
 export function Icon({ name, size = 22, color = C.white }: { name: string; size?: number; color?: string }) {

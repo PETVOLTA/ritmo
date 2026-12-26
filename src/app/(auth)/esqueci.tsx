@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, ScrollView, Text } from 'react-native';
+import { Alert, KeyboardAvoidingView, ScrollView } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { Button, Field, Icon } from '@/components/ui';
 import { authErrorMessage, sendPasswordReset } from '@/lib/auth';
 import { C, F, S } from '@/lib/theme';

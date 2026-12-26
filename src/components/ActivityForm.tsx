@@ -2,8 +2,9 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { File, Paths } from 'expo-file-system';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { Chip, Field, Icon, Label } from '@/components/ui';
 import { getProfile, listGear } from '@/lib/db';
 import { C, R, S } from '@/lib/theme';

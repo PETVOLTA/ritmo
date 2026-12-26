@@ -1,9 +1,10 @@
 // Peças da Matilha: avatar, card do feed, botão de uivo.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
+import { Text } from '@/components/Text';
 import { RouteSvg } from '@/components/charts';
 import { Icon, Stat, styles as ui } from '@/components/ui';
 import { fmtDuration, fmtKm, fmtPace, fmtSpeed, paceFrom } from '@/lib/geo';

@@ -1,8 +1,9 @@
 // Detalhe do X1: aceitar/recusar, placar e vencedor.
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { Avatar, challengeTitle, challengeWhen } from '@/components/social';
 import { Button, Card, Icon, Label, Row } from '@/components/ui';
 import { fmtDuration, fmtPace } from '@/lib/geo';

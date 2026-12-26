@@ -1,22 +1,25 @@
+import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActionSheetIOS, Alert, Linking, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { Marker, Polyline } from 'react-native-maps';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
 import { Countdown } from '@/components/Countdown';
 import { GuidedPanel } from '@/components/GuidedPanel';
 import { RestTimer } from '@/components/RestTimer';
 import { LiveMap } from '@/components/LiveMap';
-import { Button, Chip, Icon, Label, Row } from '@/components/ui';
+import { Button, Icon, Label, Row } from '@/components/ui';
 import { getProfile, saveProfile } from '@/lib/db';
 import { useData } from '@/lib/useData';
-import { distText, getWorkout, selectWorkout, selectedWorkoutId, totals } from '@/lib/workouts';
-import { fmtDuration, fmtKm, fmtPace, fmtSpeed } from '@/lib/geo';
+import { comAquecimento, livreComAquecimento, metrosAquecimento, temAquecimento } from '@/lib/warmup';
+import { aquecimentoEscolhido, distText, escolherAquecimento, etapasDoAquecimento, getWorkout, listWorkouts, selectWorkout, selectedWorkoutId, totals } from '@/lib/workouts';
+import { fmtDuration, fmtKm, fmtPace, fmtSpeed, maxSpeed } from '@/lib/geo';
 import * as rec from '@/lib/recorder';
 import { C, F, S } from '@/lib/theme';
-import { ACTIVITY_TYPES, isPaceType, typeLabel } from '@/lib/types';
+import { ACTIVITY_TYPES, isPaceType, typeLabel, type ActivityType } from '@/lib/types';
 
 function useTick(active: boolean) {
   const [, set] = useState(0);
@@ -30,14 +33,62 @@ function useTick(active: boolean) {
   }, [active]);
 }
 
-export default function Record() {
-  'use no memo'; // valores ao vivo (tempo, GPS) mudam fora do React
+const AZUL = '#5C9EFF';
+/** Aparecem direto na tela; o resto fica em "Mais". */
+const PRINCIPAIS: ActivityType[] = ['run', 'walk', 'ride'];
+
+function Opcao({ label, active, onPress, accessibilityHint }: { label: string; active: boolean; onPress: () => void; accessibilityHint?: string }) {
+  return (
+    <Pressable
+      onPress={() => {
+        void Haptics.selectionAsync();
+        onPress();
+      }}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      accessibilityHint={accessibilityHint}
+      style={{
+        flex: 1,
+        height: 46,
+        paddingHorizontal: 4,
+        borderRadius: 15,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: active ? C.neonDim : C.card,
+        borderWidth: 1.5,
+        borderColor: active ? C.neon : C.card,
+      }}>
+      <Text style={{ color: active ? C.neon : C.white, fontWeight: '700', fontSize: 14 }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** Tela antes de começar: livre é o padrão; treino montado é uma escolha à parte (e fica azul). */
+function Inicio() {
+  'use no memo'; // o sinal do GPS muda fora do React
   const insets = useSafeAreaInsets();
+  const win = useWindowDimensions();
   const r = rec.useRecorder();
   const [voice, setVoice] = useState(getProfile().voice);
-  useTick(r.status === 'recording' || r.status === 'paused');
-
+  const [aba, setAba] = useState<'livre' | 'montado'>('livre');
+  const [counting, setCounting] = useState(false);
+  const workout = useData(() => getWorkout(selectedWorkoutId()));
+  const lista = useData(listWorkouts);
+  const aquecKey = useData(aquecimentoEscolhido);
   const gpsType = ACTIVITY_TYPES.find((t) => t.key === r.type)?.gps ?? true;
+  const montado = !!workout || aba === 'montado';
+
+  // treino montado é por GPS e pace: se estava em pedal, esteira ou academia, volta para corrida
+  useEffect(() => {
+    if (montado && !['run', 'walk', 'hike'].includes(r.type)) rec.setType('run');
+  }, [montado, r.type]);
+
+  // aquecimento: só na corrida, e nunca duas vezes (treino que já tem o dele, HYROX)
+  const podeAquecer = r.type === 'run' && !(workout && (temAquecimento(workout) || workout.hyrox));
+  const aquec = useData(() => (aquecKey && podeAquecer ? etapasDoAquecimento(aquecKey) : null), [aquecKey, podeAquecer]);
+  const aquecTexto = aquec ? distText(metrosAquecimento(aquec)) : null;
 
   // liga o GPS ao abrir a aba (só para mostrar o sinal) e desliga ao sair
   useFocusEffect(
@@ -47,35 +98,28 @@ export default function Record() {
     }, []),
   );
 
-  useEffect(() => {
-    if (r.status === 'finished') router.push('/save');
-  }, [r.status]);
-
-  const workout = useData(() => getWorkout(selectedWorkoutId()));
-  const [counting, setCounting] = useState(false);
+  const semGps = () =>
+    Alert.alert('Localização bloqueada', 'Libere a localização para o FLOWRITMO em Ajustes > FLOWRITMO > Localização > "Sempre".', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Abrir Ajustes', onPress: () => Linking.openURL('app-settings:') },
+    ]);
 
   // 1) pede a permissão de localização; 2) contagem 3, 2, 1, Já!; 3) começa a gravar
   const onStart = async () => {
     const perm = await rec.prepare(gpsType);
-    if (perm === 'denied') {
-      Alert.alert('Localização bloqueada', 'Libere a localização para o FLOWRITMO em Ajustes > FLOWRITMO > Localização > "Sempre".', [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Abrir Ajustes', onPress: () => Linking.openURL('app-settings:') },
-      ]);
-      return;
-    }
+    if (perm === 'denied') return semGps();
     setCounting(true);
   };
 
   const begin = async () => {
     setCounting(false);
-    const res = await rec.start(r.type, gpsType, workout);
-    if (res === 'denied') {
-      Alert.alert('Localização bloqueada', 'Libere a localização para o FLOWRITMO em Ajustes > FLOWRITMO > Localização > "Sempre".', [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Abrir Ajustes', onPress: () => Linking.openURL('app-settings:') },
-      ]);
-    } else if (res === 'foreground') {
+    const plano = workout ? (aquec ? comAquecimento(workout, aquec) : workout) : aquec ? livreComAquecimento(aquec) : null;
+    const res = await rec.start(r.type, gpsType, plano);
+    if (res === 'denied') return semGps();
+    // da próxima vez a tela volta para "Livre"
+    selectWorkout(null);
+    escolherAquecimento(null);
+    if (res === 'foreground') {
       Alert.alert(
         'Mantenha o app aberto',
         'Sem a permissão "Sempre", o GPS pode parar com a tela apagada. Para gravar no bolso, vá em Ajustes > FLOWRITMO > Localização > "Sempre".',
@@ -87,6 +131,194 @@ export default function Record() {
     }
   };
 
+  const mais = ACTIVITY_TYPES.filter((t) => !PRINCIPAIS.includes(t.key));
+  const outra = mais.find((t) => t.key === r.type);
+  const abrirMais = () =>
+    ActionSheetIOS.showActionSheetWithOptions(
+      { title: 'Modalidade', options: ['Cancelar', ...mais.map((t) => t.label)], cancelButtonIndex: 0, userInterfaceStyle: 'dark' },
+      (i) => {
+        if (i > 0) rec.setType(mais[i - 1].key);
+      },
+    );
+
+  const acc = r.gpsAccuracy;
+  const gpsOk = acc != null && acc <= 20;
+  const cor = workout ? AZUL : C.neon;
+  const nome = r.type === 'gym' ? 'Academia' : r.type === 'workout' ? 'Funcional / Hyrox' : `${typeLabel(r.type)} livre`;
+  const falta = montado && !workout;
+  const alturaMapa = Math.max(170, win.height - insets.top - insets.bottom - (podeAquecer ? 440 : 372));
+
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: C.bg }}
+      contentContainerStyle={{ padding: S.md, paddingTop: insets.top + S.sm, gap: 14, paddingBottom: insets.bottom + 90 }}>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Text style={[F.title, { color: C.white, fontSize: 30 }]}>Gravar</Text>
+        <Row style={{ gap: 14 }}>
+          {gpsType ? (
+            <Row style={{ gap: 7 }}>
+              <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: gpsOk ? C.neon : acc != null ? C.warn : C.gray }} />
+              <Text style={{ color: gpsOk ? C.neon : C.muted, fontWeight: '700', fontSize: 14 }}>
+                {gpsOk ? 'GPS pronto' : acc != null ? `Buscando (±${Math.round(acc)} m)` : 'Ligando GPS…'}
+              </Text>
+            </Row>
+          ) : (
+            <Text style={{ color: C.muted, fontWeight: '700', fontSize: 14 }}>Sem GPS</Text>
+          )}
+          <Pressable
+            hitSlop={10}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: voice }}
+            accessibilityLabel="Aviso por voz a cada quilômetro"
+            onPress={() => {
+              setVoice(!voice);
+              saveProfile({ voice: !voice });
+              void Haptics.selectionAsync();
+            }}
+            style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={voice ? 'speaker.wave.2.fill' : 'speaker.slash.fill'} size={18} color={voice ? C.neon : C.muted} />
+          </Pressable>
+        </Row>
+      </Row>
+
+      <Row style={{ backgroundColor: C.card, borderRadius: 16, padding: 4 }}>
+        {(['livre', 'montado'] as const).map((k) => {
+          const on = (k === 'montado') === montado;
+          return (
+            <Pressable
+              key={k}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              onPress={() => {
+                void Haptics.selectionAsync();
+                setAba(k);
+                if (k === 'livre') selectWorkout(null);
+              }}
+              style={{ flex: 1, height: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? (k === 'livre' ? C.neon : AZUL) : 'transparent' }}>
+              <Text style={{ color: on ? C.bg : C.muted, fontWeight: on ? '900' : '700', fontSize: 16 }}>{k === 'livre' ? 'Livre' : 'Treino montado'}</Text>
+            </Pressable>
+          );
+        })}
+      </Row>
+
+      {montado ? (
+        workout ? (
+          <Row style={{ gap: 12, backgroundColor: C.card, borderRadius: 16, padding: 14, borderWidth: 2, borderColor: AZUL }}>
+            <Pressable style={{ flex: 1 }} onPress={() => router.push(`/treinos/${workout.id}`)} accessibilityHint="Abre o treino para ver ou editar">
+              <Text style={{ color: C.white, fontWeight: '900', fontSize: 18 }} numberOfLines={1}>
+                {workout.name}
+              </Text>
+              <Text style={{ color: C.muted, fontWeight: '600', fontSize: 13 }}>
+                {distText(totals(workout).meters)} · {totals(workout).steps} etapas · avisa tudo por voz
+              </Text>
+            </Pressable>
+            <Pressable onPress={() => selectWorkout(null)} hitSlop={12} accessibilityLabel="Tirar este treino">
+              <Icon name="xmark.circle.fill" size={24} color={C.muted} />
+            </Pressable>
+          </Row>
+        ) : (
+          <View style={{ gap: 8 }}>
+            {lista.slice(0, 4).map((w) => (
+              <Pressable
+                key={w.id}
+                onPress={() => {
+                  void Haptics.selectionAsync();
+                  selectWorkout(w.id);
+                }}
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: pressed ? C.graphite : C.card, borderRadius: 16, padding: 14 })}>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: C.white, fontWeight: '800', fontSize: 16 }} numberOfLines={1}>
+                    {w.name}
+                  </Text>
+                  <Text style={{ color: C.muted, fontWeight: '600', fontSize: 13 }}>
+                    {distText(totals(w).meters)} · {totals(w).steps} etapas
+                  </Text>
+                </View>
+                <Text style={{ color: AZUL, fontWeight: '800' }}>Escolher</Text>
+              </Pressable>
+            ))}
+            <Button title={lista.length ? 'Ver todos ou criar' : 'Criar meu primeiro treino'} icon="plus" variant="secondary" onPress={() => router.push('/treinos')} />
+          </View>
+        )
+      ) : (
+        <Row style={{ gap: 8 }}>
+          {PRINCIPAIS.map((k) => (
+            <Opcao key={k} label={typeLabel(k)} active={r.type === k} onPress={() => rec.setType(k)} />
+          ))}
+          <Opcao label={outra ? outra.label.replace('Funcional / Hyrox', 'Funcional') : 'Mais'} active={!!outra} onPress={abrirMais} accessibilityHint="Trilha, esteira, funcional e academia" />
+        </Row>
+      )}
+
+      {falta ? null : (
+        <Pressable
+          onPress={() => void onStart()}
+          accessibilityRole="button"
+          style={({ pressed }) => ({
+            minHeight: 80,
+            borderRadius: 24,
+            backgroundColor: cor,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 14,
+            paddingHorizontal: 16,
+            transform: [{ scale: pressed ? 0.97 : 1 }],
+            shadowColor: cor,
+            shadowOpacity: 0.45,
+            shadowRadius: 18,
+            shadowOffset: { width: 0, height: 2 },
+          })}>
+          <Icon name="play.fill" size={26} color={C.bg} />
+          <View style={{ flexShrink: 1 }}>
+            <Text style={{ color: C.bg, fontSize: 25, fontWeight: '900', letterSpacing: 0.5 }}>{workout ? 'INICIAR TREINO' : 'INICIAR'}</Text>
+            <Text style={{ color: C.bg, fontWeight: '700', opacity: 0.75, fontSize: 14 }} numberOfLines={1}>
+              {workout ? workout.name : nome}
+              {aquecTexto ? ` · aquecimento ${aquecTexto}` : ''}
+            </Text>
+          </View>
+        </Pressable>
+      )}
+
+      {podeAquecer && !falta ? (
+        <Pressable
+          onPress={() => router.push('/aquecimento')}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: pressed ? C.graphite : C.card, borderRadius: 16, paddingHorizontal: 14, minHeight: 54 })}>
+          <Icon name="flame.fill" size={20} color={aquec ? C.warn : C.muted} />
+          <Text style={{ color: C.white, fontWeight: '700', fontSize: 15, flex: 1 }}>{aquec ? `Aquecimento de ${aquecTexto}` : 'Aquecer antes?'}</Text>
+          {aquec ? (
+            <Pressable onPress={() => escolherAquecimento(null)} hitSlop={12} accessibilityLabel="Tirar o aquecimento">
+              <Icon name="xmark.circle.fill" size={22} color={C.muted} />
+            </Pressable>
+          ) : (
+            <>
+              <Text style={{ color: C.muted, fontWeight: '600', fontSize: 14 }}>Escolher</Text>
+              <Icon name="chevron.right" size={13} color={C.gray} />
+            </>
+          )}
+        </Pressable>
+      ) : null}
+
+      {gpsType && !falta ? (
+        <View style={{ height: alturaMapa, borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: C.graphite }}>
+          <LiveMap />
+        </View>
+      ) : null}
+      {!gpsType && !falta ? <Text style={{ color: C.muted, textAlign: 'center', fontWeight: '600', paddingTop: 8 }}>Grava só o tempo, sem mapa nem distância.</Text> : null}
+
+      {counting ? <Countdown subtitle={workout ? workout.name : nome} onDone={() => void begin()} onCancel={() => setCounting(false)} /> : null}
+    </ScrollView>
+  );
+}
+
+export default function Record() {
+  'use no memo'; // valores ao vivo (tempo, GPS) mudam fora do React
+  const r = rec.useRecorder();
+  useTick(r.status === 'recording' || r.status === 'paused');
+
+  useEffect(() => {
+    if (r.status === 'finished') router.push('/save');
+  }, [r.status]);
+
   const onFinish = () => {
     Alert.alert('Finalizar atividade?', undefined, [
       { text: 'Continuar treinando', style: 'cancel' },
@@ -94,97 +326,8 @@ export default function Record() {
     ]);
   };
 
-  if (r.status === 'idle') {
-    const acc = r.gpsAccuracy;
-    const gpsOk = acc != null && acc <= 20;
-    return (
-      <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: S.md, paddingTop: insets.top + S.md, gap: S.lg, paddingBottom: 140 }}>
-        <Text style={[F.title, { color: C.white, fontSize: 30 }]}>Gravar</Text>
-
-        <View style={{ gap: S.sm }}>
-          <Label>Modalidade</Label>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm }}>
-            {ACTIVITY_TYPES.map((t) => (
-              <Chip key={t.key} label={t.label} icon={t.icon} active={r.type === t.key} onPress={() => rec.setType(t.key)} />
-            ))}
-          </View>
-        </View>
-
-        {gpsType ? (
-          <Row style={{ gap: S.sm, alignSelf: 'center' }}>
-            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: gpsOk ? C.neon : acc != null ? C.warn : C.gray }} />
-            <Text style={{ color: gpsOk ? C.neon : C.muted, fontWeight: '800' }}>
-              {gpsOk ? 'GPS pronto' : acc != null ? `Buscando sinal… (±${Math.round(acc)} m)` : 'Ligando o GPS…'}
-            </Text>
-          </Row>
-        ) : (
-          <Text style={{ color: C.muted, textAlign: 'center', fontWeight: '600' }}>Modo cronômetro — sem GPS</Text>
-        )}
-
-        {gpsType ? (
-          <View style={{ height: 300, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: C.graphite }}>
-            <LiveMap />
-          </View>
-        ) : null}
-
-        <Pressable
-          onPress={() => router.push('/treinos')}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.card, borderRadius: 16, padding: 14, borderWidth: workout ? 2 : 0, borderColor: C.neon }}>
-          <Icon name={workout ? 'list.bullet.rectangle.fill' : 'plus.circle.fill'} size={26} color={workout ? C.neon : C.neon} />
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: C.white, fontWeight: '800', fontSize: 16 }}>{workout ? workout.name : 'Criar treino'}</Text>
-            <Text style={{ color: C.muted, fontWeight: '600', fontSize: 13 }}>
-              {workout
-                ? `Treino guiado · ${distText(totals(workout).meters)} · ${totals(workout).steps} etapas`
-                : 'Monte um treino (tiros, HYROX…) ou escolha um salvo. Sem treino, grava livre.'}
-            </Text>
-          </View>
-          {workout ? (
-            <Pressable onPress={() => selectWorkout(null)} hitSlop={10} accessibilityLabel="Tirar o treino e gravar livre">
-              <Icon name="xmark.circle.fill" size={22} color={C.muted} />
-            </Pressable>
-          ) : (
-            <Icon name="chevron.right" size={14} color={C.gray} />
-          )}
-        </Pressable>
-
-        {counting ? <Countdown subtitle={workout ? workout.name : typeLabel(r.type)} onDone={() => void begin()} onCancel={() => setCounting(false)} /> : null}
-
-        <Pressable
-          onPress={() => void onStart()}
-          style={({ pressed }) => ({
-            alignSelf: 'center',
-            width: 200,
-            height: 200,
-            borderRadius: 100,
-            backgroundColor: C.neon,
-            alignItems: 'center',
-            justifyContent: 'center',
-            transform: [{ scale: pressed ? 0.95 : 1 }],
-            shadowColor: C.neon,
-            shadowOpacity: 0.5,
-            shadowRadius: 30,
-          })}>
-          <Text style={{ color: C.bg, fontSize: 34, fontWeight: '900', letterSpacing: 1 }}>INICIAR</Text>
-          <Text style={{ color: C.bg, fontWeight: '800', opacity: 0.7 }} numberOfLines={1}>{workout ? 'Treino guiado' : typeLabel(r.type)}</Text>
-        </Pressable>
-
-        <Pressable
-          onPress={() => {
-            setVoice(!voice);
-            saveProfile({ voice: !voice });
-          }}
-          style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10 }}>
-          <Icon name={voice ? 'speaker.wave.2.fill' : 'speaker.slash.fill'} size={20} color={voice ? C.neon : C.muted} />
-          <Text style={{ color: voice ? C.white : C.muted, fontWeight: '700' }}>
-            {workout ? 'Treino guiado sempre avisa por voz' : `Aviso por voz a cada km ${voice ? 'ligado' : 'desligado'}`}
-          </Text>
-        </Pressable>
-      </ScrollView>
-    );
-  }
-
-  return <LiveView onFinish={onFinish} gpsType={gpsType} />;
+  if (r.status === 'idle') return <Inicio />;
+  return <LiveView onFinish={onFinish} gpsType={ACTIVITY_TYPES.find((t) => t.key === r.type)?.gps ?? true} />;
 }
 
 function LiveView({ onFinish, gpsType }: { onFinish: () => void; gpsType: boolean }) {
@@ -194,7 +337,10 @@ function LiveView({ onFinish, gpsType }: { onFinish: () => void; gpsType: boolea
   const t = rec.activeSeconds();
   const speed = rec.currentSpeed();
   const paceType = isPaceType(r.type);
-  const avgPace = r.distance > 20 ? t / (r.distance / 1000) : null;
+  // depois do aquecimento, o pace médio é só o da corrida
+  const livre = rec.depoisDoAquecimento();
+  const base = livre && livre.distance > 20 ? livre : { distance: r.distance, t };
+  const avgPace = base.distance > 20 ? base.t / (base.distance / 1000) : null;
   const paused = r.status === 'paused';
   const [bigMap, setBigMap] = useState(false);
   const gv = rec.currentGuided();
@@ -206,6 +352,8 @@ function LiveView({ onFinish, gpsType }: { onFinish: () => void; gpsType: boolea
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [step],
   );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const vmax = useMemo(() => maxSpeed(rec.getPoints(), r.type), [step, r.type]);
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}>
@@ -291,13 +439,18 @@ function LiveView({ onFinish, gpsType }: { onFinish: () => void; gpsType: boolea
                 <Text style={{ color: C.muted, fontWeight: '700' }}>{paceType ? '/km' : 'km/h'}</Text>
               </View>
               <View style={{ alignItems: 'center' }}>
-                <Label>{paceType ? 'Pace médio' : 'Vel. média'}</Label>
+                <Label>{paceType ? (livre ? 'Pace da corrida' : 'Pace médio') : 'Vel. média'}</Label>
                 <Text style={[F.big, { color: C.white }]}>
-                  {paceType ? fmtPace(avgPace) : fmtSpeed(t > 0 ? r.distance / t : 0)}
+                  {paceType ? fmtPace(avgPace) : fmtSpeed(base.t > 0 ? base.distance / base.t : 0)}
                 </Text>
                 <Text style={{ color: C.muted, fontWeight: '700' }}>{paceType ? '/km' : 'km/h'}</Text>
               </View>
             </Row>
+            {vmax > 0 ? (
+              <Text style={{ color: C.muted, fontWeight: '600', textAlign: 'center', fontSize: 15 }}>
+                Vel. máxima <Text style={{ color: C.white, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{fmtSpeed(vmax)}</Text> km/h
+              </Text>
+            ) : null}
           </>
         ) : (
           <RestTimer />

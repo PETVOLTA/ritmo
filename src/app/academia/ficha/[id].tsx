@@ -1,27 +1,36 @@
 // Editor de ficha: nome, exercícios (da biblioteca ou digitados), séries, repetições, carga e descanso.
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text, TextInput } from '@/components/Text';
 import { comecarFicha } from '@/components/academia';
 import { Button, Field, Icon, Label } from '@/components/ui';
 import {
+  apelidoFicha,
+  DIAS,
   GRUPOS,
+  ORDEM_DIAS,
   buscarExercicios,
   deleteFicha,
   exercicioByName,
   fmtKg,
   getFicha,
+  getSemana,
   listFichas,
   novaFicha,
+  novaFichaDoDia,
   novoItem,
   saveFicha,
+  setDia,
+  tituloFicha,
   type Ficha,
   type Grupo,
   type ItemFicha,
 } from '@/lib/academia';
 import { C, F, S } from '@/lib/theme';
+import { useData } from '@/lib/useData';
 
 const DESCANSOS = [30, 45, 60, 90, 120, 180];
 const restText = (s: number) => (s < 60 ? `${s} s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
@@ -206,17 +215,20 @@ function Biblioteca({ onPick, onClose }: { onPick: (name: string, group: Grupo |
 
 export default function FichaEditor() {
   const insets = useSafeAreaInsets();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, dia } = useLocalSearchParams<{ id: string; dia?: string }>();
+  const diaNovo = dia && /^[0-6]$/.test(dia) ? Number(dia) : null;
   const existente = getFicha(id);
-  const [f, setF] = useState<Ficha>(() => existente ?? novaFicha(listFichas()));
+  const [f, setF] = useState<Ficha>(() => existente ?? (diaNovo != null ? novaFichaDoDia(diaNovo) : novaFicha(listFichas())));
   const [picker, setPicker] = useState(!existente);
   const [salva, setSalva] = useState(!!existente);
+  const semana = useData(getSemana);
 
   // salva a cada mudança (ficha nova só entra na lista quando ganha o primeiro exercício)
   const update = (next: Ficha) => {
     setF(next);
     if (salva || next.items.length) {
       saveFicha(next);
+      if (!salva && diaNovo != null) setDia(diaNovo, next.id);
       setSalva(true);
     }
   };
@@ -243,16 +255,45 @@ export default function FichaEditor() {
 
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: C.bg }}>
-      <Stack.Screen options={{ title: f.name || 'Ficha' }} />
+      <Stack.Screen options={{ title: diaNovo != null && !existente ? DIAS[diaNovo] : apelidoFicha(f) ?? tituloFicha(f) }} />
       <ScrollView contentContainerStyle={{ padding: S.md, gap: S.md, paddingBottom: insets.bottom + 40 }} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1 }}>
-            <Field label="Nome" value={f.name} onChangeText={(name) => update({ ...f, name })} placeholder="Ficha A" />
+            <Field label="Nome" value={f.name} onChangeText={(name) => update({ ...f, name })} placeholder="Treino de segunda" />
           </View>
-          <View style={{ flex: 1.4 }}>
-            <Field label="Foco (opcional)" value={f.focus} onChangeText={(focus) => update({ ...f, focus })} placeholder="peito e tríceps" />
+          <View style={{ flex: 1.2 }}>
+            <Field label="O que treina" value={f.focus} onChangeText={(focus) => update({ ...f, focus })} placeholder="peito e tríceps" />
           </View>
         </View>
+
+        {salva ? (
+          <View style={{ gap: 6 }}>
+            <Label>Dias da semana</Label>
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              {ORDEM_DIAS.map((d) => {
+                const on = semana[d]?.ficha === f.id;
+                const outra = !on && semana[d] ? listFichas().find((x) => x.id === semana[d]?.ficha) : null;
+                return (
+                  <Pressable
+                    key={d}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: on }}
+                    accessibilityLabel={DIAS[d]}
+                    onPress={() => {
+                      if (!outra) return setDia(d, on ? null : f.id);
+                      Alert.alert(`${DIAS[d]} já tem treino`, `Trocar "${tituloFicha(outra)}" por este?`, [
+                        { text: 'Cancelar', style: 'cancel' },
+                        { text: 'Trocar', onPress: () => setDia(d, f.id) },
+                      ]);
+                    }}
+                    style={{ flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.neon : C.card, borderWidth: 1, borderColor: on ? C.neon : outra ? C.gray : C.card }}>
+                    <Text style={{ color: on ? C.bg : outra ? C.muted : C.white, fontWeight: '800', fontSize: 13 }}>{DIAS[d].slice(0, 3)}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
 
         {f.items.map((it, i) => (
           <ItemEditor

@@ -114,7 +114,7 @@ const repsNum = (r: string) => {
 export function iniciarSessao(f: Ficha, ultimo: (name: string) => Serie[] | null, now = Date.now()): Sessao {
   return {
     fichaId: f.id,
-    fichaName: f.name,
+    fichaName: nomeDoTreino(f),
     start: now,
     current: 0,
     items: f.items.map((it) => {
@@ -209,4 +209,73 @@ export function resumoTexto(r: Registro): string {
       return `${it.name}: ${it.series.length}×${it.series[0].reps}${max}`;
     })
     .join('\n');
+}
+
+// ---------- semana (segunda a domingo) ----------
+export const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+/** Ordem na tela: a semana começa na segunda. Os números são os do JavaScript (0 = domingo). */
+export const ORDEM_DIAS = [1, 2, 3, 4, 5, 6, 0];
+/** Um treino por dia; `desde` evita cobrar um dia que já tinha passado quando o treino foi colocado. */
+export type Semana = ({ ficha: string; desde: number } | null)[];
+export const semanaVazia = (): Semana => Array.from({ length: 7 }, () => null);
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const nomeDeDia = (n: string) => /^treino de /i.test(n.trim()) || !n.trim();
+/** "Peito e tríceps" (o que a pessoa vai treinar); ficha vazia mostra o nome. */
+export const tituloFicha = (f: Ficha) => (f.focus.trim() || f.items.some((i) => i.group) ? cap(focoDaFicha(f)) : f.name || 'Treino novo');
+/** Nome da ficha só quando diz algo a mais ("Ficha A"). */
+export const apelidoFicha = (f: Ficha) => (nomeDeDia(f.name) ? null : f.name);
+/** Como o treino aparece no histórico e na Matilha. */
+export const nomeDoTreino = (f: Ficha) => (nomeDeDia(f.name) ? tituloFicha(f) : f.name);
+export const novaFichaDoDia = (dia: number): Ficha => ({ id: uid(), name: `Treino de ${DIAS[dia].toLowerCase()}`, focus: '', items: [] });
+
+const SUGESTAO: Record<number, number[]> = { 1: [1], 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 6], 7: [1, 2, 3, 4, 5, 6, 0] };
+/** Espalha as fichas A, B, C… pela semana (3 fichas = segunda, quarta e sexta). */
+export function espalhar(fichas: Ficha[], now = Date.now()): Semana {
+  const s = semanaVazia();
+  const usar = fichas.filter((f) => f.items.length).slice(0, 7);
+  (SUGESTAO[usar.length] ?? []).forEach((dia, i) => (s[dia] = { ficha: usar[i].id, desde: now }));
+  return s;
+}
+
+export type DiaDaSemana = {
+  dia: number;
+  ficha: Ficha | null;
+  hoje: boolean;
+  /** feito · faltou (já passou) · pendente (hoje ou mais pra frente, ou não dá para cobrar) */
+  status: 'feito' | 'faltou' | 'pendente';
+};
+const meiaNoite = (t: number) => {
+  const d = new Date(t);
+  d.setHours(0, 0, 0, 0);
+  return d;
+};
+/** A semana atual: o que é hoje, o que já foi feito e o que ficou para trás (e ainda dá para repor). */
+export function verSemana(semana: Semana, fichas: Ficha[], hist: Registro[], now = Date.now()): DiaDaSemana[] {
+  const hojeD = meiaNoite(now);
+  const pos = ORDEM_DIAS.indexOf(hojeD.getDay());
+  const inicio = (p: number) => new Date(hojeD.getFullYear(), hojeD.getMonth(), hojeD.getDate() - pos + p).getTime();
+  const dias = ORDEM_DIAS.map((dia, p) => {
+    const s = semana[dia];
+    const ficha = s ? (fichas.find((f) => f.id === s.ficha) ?? null) : null;
+    return { dia, p, ficha, hoje: p === pos, desde: s?.desde ?? 0, feito: false };
+  });
+  const feitos = hist.filter((r) => r.fichaId && r.ts >= inicio(0) && r.ts < inicio(7)).sort((a, b) => a.ts - b.ts);
+  const sobra: Registro[] = [];
+  // 1º: treino feito no próprio dia; 2º: o que foi feito em outro dia repõe o que ficou para trás
+  for (const r of feitos) {
+    const d = dias.find((x) => !x.feito && x.ficha?.id === r.fichaId && r.ts >= inicio(x.p) && r.ts < inicio(x.p + 1));
+    if (d) d.feito = true;
+    else sobra.push(r);
+  }
+  for (const r of sobra) {
+    const d = dias.find((x) => !x.feito && x.ficha?.id === r.fichaId);
+    if (d) d.feito = true;
+  }
+  return dias.map(({ dia, p, ficha, hoje, desde, feito }) => ({
+    dia,
+    ficha,
+    hoje,
+    status: feito ? 'feito' : ficha && p < pos && desde < inicio(p + 1) ? 'faltou' : 'pendente',
+  }));
 }

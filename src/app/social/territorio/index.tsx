@@ -2,8 +2,9 @@
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { RouteSvg } from '@/components/charts';
 import { Button, Empty, Icon, Row, styles as ui } from '@/components/ui';
 import { fmtKm, haversine } from '@/lib/geo';

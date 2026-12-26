@@ -1,8 +1,9 @@
 // X1: lista de desafios (convites, em andamento e encerrados).
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { Avatar, challengeTitle, challengeWhen } from '@/components/social';
 import { Button, Empty, Icon, Label, Row, styles as ui } from '@/components/ui';
 import { athletesByIds, type Athlete, type Challenge, listChallenges, myId, useAsync } from '@/lib/social';

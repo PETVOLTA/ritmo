@@ -1,7 +1,8 @@
 // Buscar atletas, seguir e ver quem segue você.
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 
+import { Text, TextInput } from '@/components/Text';
 import { AthleteRow, FollowButton } from '@/components/social';
 import { Chip } from '@/components/ui';
 import { type Athlete, athletesByIds, followers, following, searchAthletes, useAsync } from '@/lib/social';

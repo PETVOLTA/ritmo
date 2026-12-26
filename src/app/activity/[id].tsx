@@ -1,8 +1,9 @@
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActionSheetIOS, ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActionSheetIOS, ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { AreaChart, GradePaceChart, KmPaceBars, SplitBars, ZoneBars } from '@/components/charts';
 import { RouteMap } from '@/components/RouteMap';
 import { Button, Card, Icon, Label, Row, Stat } from '@/components/ui';
@@ -42,6 +43,7 @@ import { VISIBILITY, type Visibility } from '@/lib/types';
 import { GOLD } from '@/components/ShareCards';
 import { hyroxCalories, hyroxSplit } from '@/lib/hyrox';
 import { fmtKg, registroDaAtividade, type Registro } from '@/lib/academia';
+import { paceSemAquecimento } from '@/lib/warmup';
 import type { GuidedResult } from '@/lib/guided';
 import { C, F, R, S } from '@/lib/theme';
 import { isPaceType, typeIcon, typeLabel } from '@/lib/types';
@@ -89,6 +91,7 @@ export default function ActivityDetail() {
   }
 
   const paceType = isPaceType(a.type);
+  const semAquec = paceType ? paceSemAquecimento(guided) : null;
   const maxHr = effectiveMaxHr(profile);
   const zones = hr.length > 1 ? hrZoneTimes(hr, maxHr) : null;
   const zoneTotal = zones ? zones.reduce((s, z) => s + z, 0) : 0;
@@ -192,7 +195,9 @@ export default function ActivityDetail() {
                 ['Tempo total', fmtDuration(a.elapsed_time), ''],
                 a.distance > 0 && (a.elev_gain > 0 || track.some((p) => p[3] != null)) && ['Elevação', String(Math.round(a.elev_gain)), 'm'],
                 ['Calorias', String(Math.round(a.calories)), 'kcal'],
-                a.max_speed > 0 && (paceType ? ['Pace máx.', fmtPace(1000 / a.max_speed), '/km'] : ['Vel. máx.', fmtSpeed(a.max_speed), 'km/h']),
+                a.max_speed > 0 && paceType && ['Pace máx.', fmtPace(1000 / a.max_speed), '/km'],
+                a.max_speed > 0 && ['Vel. máx.', fmtSpeed(a.max_speed), 'km/h'],
+                semAquec && ['Sem aquec.', fmtPace(semAquec), '/km'],
                 a.avg_hr && ['FC média', String(a.avg_hr), 'bpm'],
                 a.max_hr && ['FC máx.', String(a.max_hr), 'bpm'],
                 a.effort && ['Esforço', `${a.effort}/10`, ''],
