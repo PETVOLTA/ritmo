@@ -42,7 +42,7 @@ async function demo() {
     { kind: 'warmup' as const, label: 'Aquecimento leve', target: 420, startDist: 0, endDist: 1000, time: 385 },
     { kind: 'run' as const, label: 'Corrida livre', target: null, startDist: 1000, endDist: base.distance, time: 1365 },
   ];
-  const id = insertActivity({ ...base, title: 'Corrida da noite', source: 'gps', guided: JSON.stringify({ name: 'Corrida livre', blocks: [], laps }) }, pts);
+  const id = insertActivity({ ...base, title: 'Corrida da noite', description: '', source: 'gps', guided: JSON.stringify({ name: 'Corrida livre', blocks: [], laps }) }, pts);
   console.log('[demo] atividade ' + id + ' dist ' + base.distance.toFixed(0) + ' vmax ' + (base.max_speed * 3.6).toFixed(1));
   router.replace('/(tabs)'); await foto('inicio');
   router.navigate('/(tabs)/record'); await foto('gravar-livre');
