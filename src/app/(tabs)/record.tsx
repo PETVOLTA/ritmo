@@ -146,12 +146,13 @@ function Inicio() {
   const cor = workout ? AZUL : C.neon;
   const nome = r.type === 'gym' ? 'Academia' : r.type === 'workout' ? 'Funcional / Hyrox' : `${typeLabel(r.type)} livre`;
   const falta = montado && !workout;
-  const alturaMapa = Math.max(170, win.height - insets.top - insets.bottom - (podeAquecer ? 440 : 372));
+  const alturaMapa = Math.max(170, win.height - insets.top - insets.bottom - (podeAquecer ? 366 : 298));
 
   return (
     <ScrollView
+      contentInsetAdjustmentBehavior="never"
       style={{ flex: 1, backgroundColor: C.bg }}
-      contentContainerStyle={{ padding: S.md, paddingTop: insets.top + S.sm, gap: 14, paddingBottom: insets.bottom + 90 }}>
+      contentContainerStyle={{ padding: S.md, paddingTop: insets.top + S.sm, gap: 14, paddingBottom: insets.bottom + 16 }}>
       <Row style={{ justifyContent: 'space-between' }}>
         <Text style={[F.title, { color: C.white, fontSize: 30 }]}>Gravar</Text>
         <Row style={{ gap: 14 }}>
@@ -458,7 +459,7 @@ function LiveView({ onFinish, gpsType }: { onFinish: () => void; gpsType: boolea
       </View>
       )}
 
-      <View style={{ padding: S.md, paddingBottom: insets.bottom + 90, gap: S.sm }}>
+      <View style={{ padding: S.md, paddingBottom: insets.bottom + S.md, gap: S.sm }}>
         {paused ? (
           <Row style={{ gap: S.sm }}>
             <Button title="Continuar" icon="play.fill" onPress={rec.resume} style={{ flex: 1, minHeight: 68 }} />
