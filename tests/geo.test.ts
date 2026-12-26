@@ -1,7 +1,7 @@
 // Testes da parte de cálculo (rodar com: npx tsx tests/geo.test.ts)
 import assert from 'node:assert/strict';
 
-import { bestEfforts, cumulative, elevationGain, fmtDuration, fmtPace, haversine, movingTime, previewCoords, splits } from '../src/lib/geo';
+import { bestEfforts, cumulative, elevationGain, fmtDuration, fmtPace, haversine, movingTime, previewCoords, splits, tempoSemGps } from '../src/lib/geo';
 import type { TrackPoint } from '../src/lib/types';
 
 // 1 grau de latitude ≈ 111,2 km
@@ -122,3 +122,22 @@ assert.ok(Math.abs(mt.distance - 4000) < 30, `trecho ${mt.distance}`);
 assert.ok(Math.abs(mt.time - 1200) < 15, `tempo trecho ${mt.time}`);
 assert.ok(bestEfforts(long, 'run').some((e) => e.label === '3 km' && Math.abs(e.time - 900) < 5), '3 km');
 console.log('✅ recorte de trecho e 3 km ok');
+
+// GPS parou no meio: 3,94 km em 15 min não pode virar 1:40 (142 km/h)
+{
+  const t0 = 1_700_000_000_000;
+  const buraco: TrackPoint[] = [
+    [t0, -15.3, -49.1, null, 4, 0],
+    [t0 + 5_000, -15.30018, -49.1, null, 4, 0],
+    [t0 + 905_000, -15.3354, -49.1, null, 4, 0],
+    [t0 + 910_000, -15.33558, -49.1, null, 4, 0],
+  ];
+  const d = cumulative(buraco, 'ride').dist[3];
+  const mt = movingTime(buraco, 'ride');
+  assert.ok(Math.abs(mt - 910) < 1);
+  assert.ok((d / mt) * 3.6 < 17);
+  assert.equal(tempoSemGps(buraco), 900);
+  // parado no café no meio do buraco: o tempo não infla além do ritmo mínimo
+  const lento: TrackPoint[] = [[t0, -15.3, -49.1, null, 1, 0], [t0 + 3_600_000, -15.309, -49.1, null, 1, 0]];
+  assert.ok(movingTime(lento, 'run') < 1200);
+}

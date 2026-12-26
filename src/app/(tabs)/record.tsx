@@ -146,7 +146,7 @@ function Inicio() {
   const cor = workout ? AZUL : C.neon;
   const nome = r.type === 'gym' ? 'Academia' : r.type === 'workout' ? 'Funcional / Hyrox' : `${typeLabel(r.type)} livre`;
   const falta = montado && !workout;
-  const alturaMapa = Math.max(170, win.height - insets.top - insets.bottom - (podeAquecer ? 366 : 298));
+  const alturaMapa = Math.max(170, win.height - insets.top - insets.bottom - (podeAquecer ? 366 : workout ? 330 : 298));
 
   return (
     <ScrollView

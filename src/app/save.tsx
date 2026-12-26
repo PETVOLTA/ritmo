@@ -4,13 +4,14 @@ import { Alert, KeyboardAvoidingView, ScrollView, View } from 'react-native';
 
 import { ActivityForm, type FormValue } from '@/components/ActivityForm';
 import { RouteSvg } from '@/components/charts';
+import { Text } from '@/components/Text';
 import { Button, Card, Row, Stat } from '@/components/ui';
 import { buildFromTrack } from '@/lib/compute';
 import { getActivity, getProfile, insertActivity, kvGet } from '@/lib/db';
 import type { GuidedResult } from '@/lib/guided';
 import { paceSemAquecimento } from '@/lib/warmup';
 import { hyroxCalories } from '@/lib/hyrox';
-import { fmtDuration, fmtKm, fmtPace, fmtSpeed, paceFrom } from '@/lib/geo';
+import { fmtDuration, fmtKm, fmtPace, fmtSpeed, paceFrom, tempoSemGps } from '@/lib/geo';
 import { saveToHealth, syncActivityHeartRate } from '@/lib/health';
 import { syncActivity } from '@/lib/social';
 import * as rec from '@/lib/recorder';
@@ -39,6 +40,9 @@ export default function Save() {
   }, [points, form.type, r.startedAt, endTs, active, pending]);
 
   const semAquec = paceSemAquecimento(pending);
+  const semGps = useMemo(() => tempoSemGps(points), [points]);
+  // trocou de corrida para pedal: o nome automático acompanha (o que a pessoa escreveu fica)
+  const mudar = (v: FormValue) => setForm(v.type !== form.type && v.title === autoTitle(form.type, r.startedAt) ? { ...v, title: autoTitle(v.type, r.startedAt) } : v);
 
   const onSave = () => {
     const id = insertActivity(
@@ -106,6 +110,11 @@ export default function Save() {
               {isPaceType(form.type) && semAquec ? <Stat label="Pace sem aquecimento" value={fmtPace(semAquec)} unit="/km" /> : null}
             </Row>
           ) : null}
+          {semGps > 60 ? (
+            <Text style={{ color: C.warn, fontWeight: '600', lineHeight: 20 }}>
+              O GPS ficou uns {Math.round(semGps / 60)} min sem sinal. Nesse trecho o mapa vira linha reta e a distância pode sair menor que a real.
+            </Text>
+          ) : null}
           {coords.length > 1 ? (
             <View style={{ alignItems: 'center', paddingTop: S.sm }}>
               <RouteSvg coords={coords} width={320} height={160} />
@@ -115,7 +124,7 @@ export default function Save() {
 
         <ActivityForm
           value={form}
-          onChange={setForm}
+          onChange={mudar}
           types={ACTIVITY_TYPES.filter((t) => t.gps === gps).map((t) => t.key)}
         />
 
