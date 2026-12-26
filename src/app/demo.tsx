@@ -1,12 +1,11 @@
 // SÓ NO RAMO "telas": enche o app de dados de mentira e passeia pelas telas para o robô fotografar.
 import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
-import { AppState, View } from 'react-native';
+import { View } from 'react-native';
 import { buildFromTrack } from '@/lib/compute';
 import { insertActivity, saveProfile } from '@/lib/db';
-import { diaDe, metaDoDia, mudarDia, alimentoDaTabela, type Refeicao } from '@/lib/nutricao';
-import { getCorpo, getNutri, itensDoDia, porCodigo, registrar, salvarReceita, saveNutri, somarAgua } from '@/lib/nutricao-db';
-import * as rec from '@/lib/recorder';
+import { alimentoDaTabela, diaDe } from '@/lib/nutricao';
+import { itensDoDia, porCodigo, registrar, salvarReceita, saveNutri, somarAgua } from '@/lib/nutricao-db';
 import type { TrackPoint } from '@/lib/types';
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let rodou = false;
@@ -33,47 +32,37 @@ async function demo() {
     }
     id = insertActivity({ ...buildFromTrack(pts, 'run', ini, ini + 1750000, 1750), title: 'Corrida da noite', description: '', source: 'gps' }, pts);
   }
-  router.replace('/(tabs)'); await foto('01-inicio');
-  router.navigate('/(tabs)/nutricao'); await foto('02-nutri-comeco');
-  await tela('/nutricao/nivel', '03-nivel');
-  await tela('/nutricao/objetivo', '04-objetivo');
-  saveNutri({ pronto: true, objetivo: 'emagrecer' });
-  console.log('[demo] meta ' + JSON.stringify(metaDoDia(getCorpo(), getNutri())) + ' nivel ' + getNutri().nivel);
+  router.replace('/(tabs)'); await espera(8000);
+  router.navigate('/(tabs)/nutricao'); await espera(6000);
   const hoje = diaDe();
-  const r = (dia: string, ref: Refeicao, l: [string, number][]) => l.forEach(([k, g]) => registrar(dia, ref, alimentoDaTabela(k)!, g));
-  r(mudarDia(hoje, -1), 'jantar', [['t410', 120], ['t88', 200]]);
-  await tela({ pathname: '/nutricao/adicionar', params: { refeicao: 'cafe', dia: hoje } }, '05-adicionar-primeira');
-  r(hoje, 'cafe', [['t53', 50], ['t488', 100], ['u1', 200]]);
-  r(hoje, 'almoco', [['t3', 150], ['t561', 100], ['t410', 130], ['t157', 80]]);
-  r(hoje, 'lanche', [['t448', 170], ['t182', 70], ['t7', 30]]);
-  salvarReceita('Iogurte com banana e aveia', itensDoDia(hoje).filter((i) => i.refeicao === 'lanche'));
-  somarAgua(hoje, 1500);
-  await foto('06-nutri-dia');
-  await tela({ pathname: '/nutricao/adicionar', params: { refeicao: 'jantar', dia: hoje } }, '07-adicionar');
-  await tela({ pathname: '/nutricao/alimento', params: { ref: 't3', refeicao: 'jantar', dia: hoje, g: '150' } }, '08-alimento');
-  await tela({ pathname: '/nutricao/refeicao', params: { refeicao: 'almoco', dia: hoje } }, '09-refeicao');
-  await tela('/nutricao/metas', '10-metas');
-  await tela('/nutricao/calorias', '11-calorias');
-  await tela('/nutricao/divisao', '12-divisao');
-  await tela('/nutricao/editar', '13-editar');
-  await tela('/nutricao/novo', '14-novo');
-  await tela('/nutricao/codigo', '15-codigo');
-  for (const c of ['7891000100103', '3017620422003', '7894900011517']) console.log('[demo] codigo ' + c + ' ' + (await porCodigo(c).then((a) => JSON.stringify(a), (e) => 'ERRO ' + String(e))));
-  await tela('/progresso', '16-progresso');
-  await tela('/perfil', '17-perfil');
-  await tela('/metabolismo', '18-metabolismo');
-  await tela(`/activity/${id}`, '19-atividade');
-  await tela(`/share/${id}`, '20-compartilhar');
-  router.navigate('/(tabs)/academia'); await foto('21-academia');
-  router.navigate('/(tabs)/record'); await foto('22-gravar');
-  console.log('[demo] start ' + (await rec.start('run', true, null)));
-  for (let i = 0; i < 28; i++) {
-    await espera(5000);
-    const s = rec.getSnapshot();
-    console.log(`[demo] ${i} app=${AppState.currentState} pontos=${s.pointsCount} dist=${s.distance.toFixed(0)} t=${rec.activeSeconds().toFixed(0)} soAberto=${s.foregroundOnly}`);
-    if (i === 5) await avisa('sair');
-    if (i === 20) await avisa('fim');
+  // caminho de quem abre pela primeira vez
+  router.push('/nutricao/nivel'); await espera(5000);
+  saveNutri({ nivel: 'alto' }); router.replace('/nutricao/objetivo'); await foto('01-objetivo');
+  saveNutri({ pronto: true, objetivo: 'emagrecer', ajuste: null, manual: null }); router.dismissAll(); await foto('02-voltou-nutricao');
+  await tela({ pathname: '/nutricao/adicionar', params: { refeicao: 'cafe', dia: hoje } }, '03-adicionar-vazio');
+  await espera(4000);
+  // código de barras de verdade (Open Food Facts), do jeito que a tela da câmera faz
+  let n = 4;
+  for (const c of ['7891000100103', '3017620422003', '7894900011517', '7622300862367']) {
+    router.push({ pathname: '/nutricao/codigo', params: { refeicao: 'cafe', dia: hoje } }); await espera(4000);
+    const a = await porCodigo(c).catch((e) => String(e));
+    if (a && typeof a === 'object') router.replace({ pathname: '/nutricao/alimento', params: { ref: a.ref, refeicao: 'cafe', dia: hoje, g: String(a.porcao ?? 100) } });
+    else router.replace({ pathname: '/nutricao/novo', params: { codigo: c, nome: a === null ? 'NAO ACHOU ' + c : String(a) } });
+    await foto(`0${n++}-codigo-${c}`); router.back(); await espera(4000);
   }
+  registrar(hoje, 'lanche', alimentoDaTabela('t448')!, 170); registrar(hoje, 'lanche', alimentoDaTabela('t182')!, 70);
+  const rec1 = salvarReceita('Iogurte com banana', itensDoDia(hoje));
+  await tela({ pathname: '/nutricao/alimento', params: { ref: rec1.ref, refeicao: 'lanche', dia: hoje, g: String(rec1.porcao) } }, '08-receita');
+  saveNutri({ manual: { kcal: 2222, p: 139, c: 278, g: 62 } }); somarAgua(hoje, 250);
+  await tela('/nutricao/metas', '09-meu-jeito');
+  await foto('10-dia');
+  await tela('/metabolismo', '11-metabolismo');
+  await tela('/progresso', '12-progresso');
+  await tela(`/share/${id}`, '13-compartilhar');
+  // menor de idade: sem meta
+  saveProfile({ birthDate: '2011-03-10' }); await foto('14-menor');
+  await tela('/nutricao/objetivo', '15-menor-objetivo');
+  await fetch('http://127.0.0.1:8099/FIM').catch(() => null);
   console.log('[demo] FIM');
 }
 export default function Demo() {
