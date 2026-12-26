@@ -4,13 +4,14 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/barlow-condensed": "^0.4.1",
-    "@expo-google-fonts/exo-2": "^0.4.2",
     "@expo-google-fonts/russo-one": "^0.4.1",
+    "@expo-google-fonts/sora": "^0.4.2",
     "@expo/ui": "~58.0.30",
     "@kingstinct/react-native-healthkit": "^16.2.0",
     "@supabase/supabase-js": "^2.120.0",
     "expo": "~58.1.0",
     "expo-audio": "~58.0.12",
+    "expo-camera": "~58.0.14",
     "expo-constants": "~58.0.16",
     "expo-device": "~58.0.5",
     "expo-document-picker": "~58.0.5",
@@ -59,7 +60,7 @@
   "scripts": {
     "start": "expo start",
     "ios": "expo run:ios",
-    "test": "tsx tests/geo.test.ts && tsx tests/social.test.ts && tsx tests/workouts.test.ts && tsx tests/metabolismo.test.ts && tsx tests/hyrox.test.ts && tsx tests/garmin.test.ts && tsx tests/academia.test.ts && tsx tests/route-art.test.ts && tsx tests/polar.test.ts && tsx tests/gpx.test.ts && tsx tests/watch-route.test.ts && tsx tests/watch-hyrox.test.ts && tsx tests/watch-plan.test.ts && tsx tests/warmup.test.ts",
+    "test": "tsx tests/geo.test.ts && tsx tests/social.test.ts && tsx tests/workouts.test.ts && tsx tests/metabolismo.test.ts && tsx tests/hyrox.test.ts && tsx tests/garmin.test.ts && tsx tests/academia.test.ts && tsx tests/route-art.test.ts && tsx tests/polar.test.ts && tsx tests/gpx.test.ts && tsx tests/watch-route.test.ts && tsx tests/watch-hyrox.test.ts && tsx tests/watch-plan.test.ts && tsx tests/warmup.test.ts && tsx tests/nutricao.test.ts",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint"
   },

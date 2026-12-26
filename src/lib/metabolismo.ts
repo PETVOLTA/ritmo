@@ -1,18 +1,17 @@
-// Metabolismo basal (TMB) e necessidade diária de calorias (NDC), no mesmo formato da calculadora
-// "Magros para sempre" da Unimed (Halpern & Paiva, revista Veja 2010): peso, altura, idade e sexo.
-// TMB pela equação de Harris-Benedict na versão arredondada (a mesma da Unimed: homem 76 kg, 173 cm, 34 anos = 1.741,00);
-// NDC = TMB × 1,25 / 1,35 / 1,45 (conferido na calculadora: 2.176,25 / 2.350,35 / 2.524,45).
+// Metabolismo basal (TMB) e gasto do dia. TMB pela equação de Harris-Benedict na versão arredondada
+// (homem 76 kg, 173 cm, 34 anos = 1.741). Gasto = TMB × fator de atividade. A mesma conta vale para a Nutrição.
 
 export type Sexo = 'M' | 'F';
-export type Nivel = 'nenhuma' | 'moderada' | 'intensa';
+export type Nivel = 'baixo' | 'leve' | 'alto' | 'muito';
 
-/** Fatores de atividade da NDC. */
-export const FATORES: Record<Nivel, number> = { nenhuma: 1.25, moderada: 1.35, intensa: 1.45 };
+/** Fatores de atividade mais usados (1,2 / 1,375 / 1,55 / 1,725). */
+export const FATORES: Record<Nivel, number> = { baixo: 1.2, leve: 1.375, alto: 1.55, muito: 1.725 };
 
-export const NIVEIS: { key: Nivel; titulo: string; exemplo: string }[] = [
-  { key: 'nenhuma', titulo: 'Nenhuma atividade física', exemplo: 'Rotina sem treinos' },
-  { key: 'moderada', titulo: 'Atividade física moderada', exemplo: 'Meia hora de caminhada, natação ou bicicleta, 4× por semana' },
-  { key: 'intensa', titulo: 'Atividade física intensa', exemplo: 'Uma hora de corrida, pelo menos 4× por semana' },
+export const NIVEIS: { key: Nivel; titulo: string; curto: string; exemplo: string }[] = [
+  { key: 'baixo', titulo: 'Quase nada', curto: 'Quase nada', exemplo: 'Mais sentado, até 5 mil passos por dia' },
+  { key: 'leve', titulo: '1 a 2 treinos por semana', curto: '1 a 2', exemplo: 'Ou de 5 a 10 mil passos por dia' },
+  { key: 'alto', titulo: '3 a 5 treinos por semana', curto: '3 a 5', exemplo: 'Ou de 10 a 15 mil passos por dia' },
+  { key: 'muito', titulo: '6 a 7 treinos por semana', curto: '6 a 7', exemplo: 'Ou trabalho pesado, mais de 15 mil passos' },
 ];
 
 /** Harris-Benedict (kcal/dia). peso em kg, altura em cm, idade em anos. */
@@ -26,13 +25,6 @@ export function tmb(sexo: Sexo, peso: number, alturaCm: number, idade: number): 
 /** Necessidade diária de calorias para manter o peso. */
 export function ndc(tmbKcal: number, nivel: Nivel): number {
   return tmbKcal * FATORES[nivel];
-}
-
-/** Para perder peso: comer de 500 a 600 kcal a menos que a NDC, sem ficar abaixo da TMB. */
-export function faixaEmagrecer(tmbKcal: number, ndcKcal: number): { min: number; max: number; travouNaTmb: boolean } {
-  const max = ndcKcal - 500;
-  const min = ndcKcal - 600;
-  return { min: Math.max(min, tmbKcal), max: Math.max(max, tmbKcal), travouNaTmb: min < tmbKcal };
 }
 
 /** Idade completa a partir de AAAA-MM-DD (ou só do ano). */

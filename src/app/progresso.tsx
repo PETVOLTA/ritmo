@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
 import { Bars } from '@/components/charts';
@@ -16,7 +15,6 @@ type Scope = 'run' | 'ride' | 'all';
 const matches = (a: Activity, s: Scope) => (s === 'all' ? true : s === 'run' ? a.type === 'run' || a.type === 'treadmill' : a.type === 'ride');
 
 export default function Stats() {
-  const insets = useSafeAreaInsets();
   const [scope, setScope] = useState<Scope>('run');
   const [period, setPeriod] = useState<'week' | 'month' | 'year'>('month');
   const all = useData(() => listActivities());
@@ -89,9 +87,7 @@ export default function Stats() {
   });
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="never" style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: S.md, paddingTop: insets.top + S.md, gap: S.md, paddingBottom: 140 }}>
-      <Text style={[F.title, { color: C.white, fontSize: 30 }]}>Progresso</Text>
-
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: S.md, gap: S.md, paddingBottom: 60 }}>
       <Row style={{ gap: S.sm }}>
         <Chip label="Corrida" icon="figure.run" active={scope === 'run'} onPress={() => setScope('run')} />
         <Chip label="Pedal" icon="bicycle" active={scope === 'ride'} onPress={() => setScope('ride')} />

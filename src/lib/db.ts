@@ -49,6 +49,16 @@ CREATE TABLE IF NOT EXISTS goals (
 CREATE TABLE IF NOT EXISTS efforts (activity_id INTEGER NOT NULL, label TEXT NOT NULL, meters REAL NOT NULL, time REAL NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_efforts ON efforts(label, time);
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS nutri_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, dia TEXT NOT NULL, refeicao TEXT NOT NULL, ref TEXT NOT NULL, nome TEXT NOT NULL,
+  gramas REAL NOT NULL, kcal REAL NOT NULL, p REAL NOT NULL, c REAL NOT NULL, g REAL NOT NULL, ts INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS nutri_log_dia ON nutri_log (dia);
+CREATE TABLE IF NOT EXISTS nutri_alimentos (
+  ref TEXT PRIMARY KEY, nome TEXT NOT NULL, marca TEXT, kcal REAL NOT NULL, p REAL NOT NULL, c REAL NOT NULL, g REAL NOT NULL,
+  porcao REAL, codigo TEXT, fonte TEXT NOT NULL, itens TEXT, ts INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS nutri_agua (dia TEXT PRIMARY KEY, ml INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS live_points (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   ts INTEGER NOT NULL, lat REAL NOT NULL, lon REAL NOT NULL,
@@ -385,6 +395,11 @@ export function exportAll() {
     gear: db.getAllSync('SELECT * FROM gear'),
     goals: db.getAllSync('SELECT * FROM goals'),
     profile: getProfile(),
+    nutriLog: db.getAllSync('SELECT * FROM nutri_log'),
+    nutriAlimentos: db.getAllSync('SELECT * FROM nutri_alimentos'),
+    nutriAgua: db.getAllSync('SELECT * FROM nutri_agua'),
+    nutriConfig: kvGet<unknown>('nutri', null),
+    nutriFavoritos: kvGet<unknown>('nutriFavoritos', null),
   };
 }
 
@@ -406,11 +421,16 @@ export function importAll(data: ReturnType<typeof exportAll>) {
     insertRows('heartrate', data.heartrate);
     insertRows('gear', data.gear);
     insertRows('goals', data.goals);
+    insertRows('nutri_log', data.nutriLog ?? []);
+    insertRows('nutri_alimentos', data.nutriAlimentos ?? []);
+    insertRows('nutri_agua', data.nutriAgua ?? []);
     for (const a of data.activities as { id: number; type: ActivityType }[]) {
       const t = (data.tracks as { activity_id: number; data: string }[]).find((x) => x.activity_id === a.id);
       if (t) storeEfforts(a.id, a.type, JSON.parse(t.data));
     }
   });
   if (data.profile) kvSet('profile', data.profile);
+  if (data.nutriConfig) kvSet('nutri', data.nutriConfig);
+  if (data.nutriFavoritos) kvSet('nutriFavoritos', data.nutriFavoritos);
   emitDataChange();
 }

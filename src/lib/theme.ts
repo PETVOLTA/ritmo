@@ -16,7 +16,7 @@ export const C = {
 } as const;
 
 export const F = {
-  // Exo 2 (ver fonts.ts e components/Text.tsx); números tabulares para não "pular" no cronômetro
+  // Sora (ver fonts.ts e components/Text.tsx); números tabulares para não "pular" no cronômetro
   hero: { fontSize: 72, fontWeight: '900' as const, fontVariant: ['tabular-nums' as const], letterSpacing: -1 },
   big: { fontSize: 40, fontWeight: '800' as const, fontVariant: ['tabular-nums' as const], letterSpacing: -0.5 },
   num: { fontSize: 26, fontWeight: '800' as const, fontVariant: ['tabular-nums' as const] },
