@@ -71,11 +71,27 @@ export function movingTime(points: TrackPoint[], type: ActivityType): number {
     if (p[5] !== q[5]) continue;
     const dt = (q[0] - p[0]) / 1000;
     if (dt <= 0) continue;
-    const v = haversine(p[1], p[2], q[1], q[2]) / dt;
-    // intervalos longos sem ponto (ex.: GPS perdido) contam até 30 s
-    if (v >= vmin && v <= vmax) mt += Math.min(dt, 30);
+    const step = haversine(p[1], p[2], q[1], q[2]);
+    const v = step / dt;
+    if (v > vmax) continue;
+    // buraco do GPS: a distância dele conta inteira, então o tempo também conta
+    // (descontando só o que passar do ritmo de "parado"). Senão a velocidade sai absurda.
+    if (dt > 30) mt += vmin > 0 ? Math.min(dt, step / vmin) : dt;
+    else if (v >= vmin) mt += dt;
   }
   return mt;
+}
+
+/** Tempo (s) que o GPS ficou sem sinal com a pessoa andando: nesses trechos o mapa vira linha reta. */
+export function tempoSemGps(points: TrackPoint[]): number {
+  let s = 0;
+  for (let i = 1; i < points.length; i++) {
+    const p = points[i - 1];
+    const q = points[i];
+    const dt = (q[0] - p[0]) / 1000;
+    if (p[5] === q[5] && dt > 60 && haversine(p[1], p[2], q[1], q[2]) > 150) s += dt;
+  }
+  return s;
 }
 
 /** Ganho de elevação com suavização (média móvel) e histerese, para não somar ruído do GPS. */

@@ -328,7 +328,9 @@ export async function start(type: ActivityType, useGps = true, workout: Workout 
     notify();
     return 'ok';
   }
-  const fgOnly = await startGps(perm !== 'always');
+  // Mesmo só com "Durante o uso" o iPhone deixa continuar com a tela apagada, desde que comece com o app
+  // aberto (aparece o aviso azul no topo). O modo que para com a tela apagada fica só de reserva.
+  const fgOnly = await startGps(false);
   state.foregroundOnly = fgOnly;
   persist();
   notify();

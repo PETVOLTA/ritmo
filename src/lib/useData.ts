@@ -55,6 +55,7 @@ export function autoTitle(type: string, ts: number): string {
     hike: ['Trilha', true],
     treadmill: ['Esteira', true],
     workout: ['Treino', false],
+    gym: ['Academia', true],
   };
   const [name, fem] = base[type] ?? ['Atividade', true];
   let p = period;

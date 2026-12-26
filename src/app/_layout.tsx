@@ -1,5 +1,6 @@
 // O import abaixo registra a tarefa de GPS em segundo plano — precisa acontecer logo na abertura do app.
 import { restoreIfNeeded } from '@/lib/recorder';
+import { consertarTempos } from '@/lib/repair';
 
 import { BarlowCondensed_800ExtraBold_Italic, BarlowCondensed_900Black_Italic } from '@expo-google-fonts/barlow-condensed';
 import { RussoOne_400Regular, useFonts } from '@expo-google-fonts/russo-one';
@@ -79,6 +80,8 @@ export default function RootLayout() {
   const [gpxUrl, setGpxUrl] = useState<string | null>(null);
   useEffect(() => {
     if (uid) syncCloud();
+    const t = setTimeout(() => void consertarTempos().catch(() => {}), 4000);
+    return () => clearTimeout(t);
   }, [uid]);
 
   useEffect(() => {
