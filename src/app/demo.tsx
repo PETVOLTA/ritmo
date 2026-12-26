@@ -1,11 +1,10 @@
 // SÓ NO RAMO "telas": enche o app de dados de mentira e passeia pelas telas para o robô fotografar.
 import { router } from 'expo-router';
 import { useEffect } from 'react';
-import { Linking, View } from 'react-native';
+import { View } from 'react-native';
 import { buildFromTrack } from '@/lib/compute';
 import { insertActivity, saveProfile } from '@/lib/db';
-import { buscarPlano, importarPlano } from '@/lib/planos';
-import { identificarTreinos } from '@/lib/tipo-db';
+import { escolherTipo, identificarTreinos } from '@/lib/tipo-db';
 import type { TrackPoint } from '@/lib/types';
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let rodou = false;
@@ -38,15 +37,7 @@ async function demo() {
   await identificarTreinos();
   await foto('01-inicio');
   for (const [n, id] of [['02-tiros', tiros], ['03-linear', linear], ['04-leve', leve]] as const) { router.push(`/activity/${id}`); await foto(n); router.back(); await espera(3000); }
-  router.navigate('/(tabs)/academia'); await foto('05-academia');
-  router.push('/importar'); await foto('06-importar'); router.back(); await espera(3000);
-  router.push({ pathname: '/importar', params: { c: 'BBBBBBBBBB' } }); await foto('07-semana'); router.back(); await espera(3000);
-  importarPlano((await buscarPlano('BBBBBBBBBB'))!, true); await foto('08-importada');
-  router.push('/academia/enviar'); await foto('09-enviar'); router.back(); await espera(3000);
-  router.push({ pathname: '/importar', params: { c: 'AAAAAAAAAA' } }); await foto('10-corrida'); router.back(); await espera(3000);
-  importarPlano((await buscarPlano('AAAAAAAAAA'))!, true); router.push('/treinos'); await foto('11-treinos'); router.back(); await espera(3000);
-  router.navigate('/(tabs)/record'); await foto('12-gravar'); router.navigate('/(tabs)/academia'); await espera(3000);
-  await Linking.openURL('flowritmo://importar?c=BBBBBBBBBB'); await foto('13-pelo-link');
+  escolherTipo(leve, 'linear'); router.push(`/activity/${leve}`); await foto('05-marcado');
   await fetch('http://127.0.0.1:8099/FIM').catch(() => null);
   console.log('[demo] FIM');
 }
