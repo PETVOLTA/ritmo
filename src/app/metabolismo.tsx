@@ -52,7 +52,7 @@ export default function Metabolismo() {
     >
       <Text style={{ color: C.muted }}>
         Descubra quantas calorias seu corpo gasta parado (metabolismo basal) e
-        quanto você precisa comer por dia para manter ou perder peso.
+        quanto gasta no dia com os seus treinos.
       </Text>
 
       <View style={{ gap: S.sm }}>

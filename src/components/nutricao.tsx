@@ -34,7 +34,7 @@ export function Fontes() {
     </Text>
   );
   return (
-    <Text style={{ color: C.gray, fontSize: 12, lineHeight: 18 }}>
+    <Text style={{ color: C.muted, fontSize: 12, lineHeight: 18 }}>
       Alimentos: {link('TACO 4ª edição, NEPA/UNICAMP', 'https://nepa.unicamp.br/publicacoes/tabela-taco-pdf/')} e {link('USDA FoodData Central', 'https://fdc.nal.usda.gov/')}. Código de barras:{' '}
       {link('Open Food Facts', 'https://br.openfoodfacts.org/')} (licença ODbL), cadastrado por voluntários; confira com o rótulo.
     </Text>

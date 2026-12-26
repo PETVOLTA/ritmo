@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, FlatList, Pressable, View } from 'react-native';
+import { Alert, FlatList, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LinhaAlimento, resumoMacros } from '@/components/nutricao';
@@ -84,11 +84,11 @@ export default function Adicionar() {
         </Pressable>
       ) : null}
       {!busca ? (
-        <Row style={{ gap: 6 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ marginHorizontal: -S.md }} contentContainerStyle={{ gap: 6, paddingHorizontal: S.md }}>
           {LISTAS.map((l) => (
             <Chip key={l.key} label={l.nome} active={lista === l.key} onPress={() => setLista(l.key)} />
           ))}
-        </Row>
+        </ScrollView>
       ) : null}
       {sugestoes ? <Text style={{ color: C.muted, fontSize: 13 }}>Os mais comuns para começar. Busque qualquer outro lá em cima.</Text> : null}
     </View>
