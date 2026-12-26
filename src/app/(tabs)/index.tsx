@@ -78,6 +78,7 @@ export default function Feed() {
 
   return (
     <FlatList
+      contentInsetAdjustmentBehavior="never"
       style={{ flex: 1, backgroundColor: C.bg }}
       contentContainerStyle={{ padding: S.md, paddingTop: insets.top + S.sm, paddingBottom: 120, gap: S.md }}
       data={items}

@@ -155,6 +155,7 @@ export default function Academia() {
 
   return (
     <ScrollView
+      contentInsetAdjustmentBehavior="never"
       style={{ flex: 1, backgroundColor: C.bg }}
       contentContainerStyle={{ padding: S.md, paddingTop: insets.top + S.md, gap: S.md, paddingBottom: 140 }}>
       <Text style={[F.title, { color: C.white, fontSize: 30 }]}>Academia</Text>

@@ -64,6 +64,7 @@ export default function Matilha() {
 
   return (
     <FlatList
+      contentInsetAdjustmentBehavior="never"
       style={{ flex: 1, backgroundColor: C.bg }}
       contentContainerStyle={{ padding: S.md, paddingTop: insets.top + S.md, gap: S.md, paddingBottom: 140 }}
       data={items}

@@ -110,7 +110,7 @@ export default function Profile() {
   const totalKm = acts.reduce((s, a) => s + a.distance, 0);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: S.md, paddingTop: insets.top + S.md, gap: S.md, paddingBottom: 140 }}>
+    <ScrollView contentInsetAdjustmentBehavior="never" style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: S.md, paddingTop: insets.top + S.md, gap: S.md, paddingBottom: 140 }}>
       <Row style={{ gap: S.md }}>
         <Pressable onPress={pickPhoto}>
           {p.photo ? (
