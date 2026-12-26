@@ -19,6 +19,7 @@ import { importPolar, polarStatus, setPolarConnected } from '@/lib/polar';
 import { backfillRecentHeartRate, importWatchWorkouts } from '@/lib/health';
 import { syncActivity, syncPending } from '@/lib/social';
 import { C } from '@/lib/theme';
+import { iniciarDemo } from './demo';
 import { useData } from '@/lib/useData';
 import { syncWatchPlans } from '@/lib/watch-sync';
 
@@ -135,6 +136,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
+    if (ready) iniciarDemo();
   }, [ready]);
 
   if (!ready) return null;
