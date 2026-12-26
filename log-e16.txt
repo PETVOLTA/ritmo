@@ -1,0 +1,273 @@
+2026-12-26 05:36:19.465 FLOWRITMO[1521:263892] You've implemented -[<UIApplicationDelegate> application:didReceiveRemoteNotification:fetchCompletionHandler:], but you still need to add "remote-notification" to the list of your supported UIBackgroundModes in your Info.plist.
+2026-12-26 05:36:19.466 FLOWRITMO[1521:263892] _setUpFeatureFlags called with release level 2
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+W1226 05:36:24.955258 160337920 ReactInstance.cpp:312] ReactInstance: evaluateJavaScript() with JS bundle
+I1226 05:44:20.490875 160337920 UIManagerBinding.cpp:150] instanceHandle is null, event of type topMomentumScrollEnd will be dropped
+I1226 05:45:05.424427 160337920 UIManagerBinding.cpp:150] instanceHandle is null, event of type topDisappear will be dropped
+I1226 05:47:17.097539 160337920 UIManagerBinding.cpp:150] instanceHandle is null, event of type topWillDisappear will be dropped
+Received activity update: 1DC97DF2-939E-4269-B3C5-5949E3518A19, active
+2026-12-26 05:49:37.557 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:49:37.560 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:49:38.535 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:49:39.535 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:49:40.631 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:49:41.541 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:49:42.567 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:49:43.549 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:49:44.574 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:49:45.567 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:49:46.771 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:49:47.600 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:49:48.645 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:49:49.606 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:49:50.594 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:49:51.616 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:49:52.606 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:49:53.609 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:49:54.618 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:49:55.625 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:49:56.658 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:49:57.626 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:49:58.616 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:49:59.623 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:50:00.641 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:01.625 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:02.638 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:03.668 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:50:04.640 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:05.651 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:06.658 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:07.661 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:50:08.683 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:09.676 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:10.724 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:11.699 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:50:12.688 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:13.686 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:14.691 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:15.703 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:50:16.705 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:17.730 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:18.715 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:19.717 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:50:20.724 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:21.723 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:22.742 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:23.733 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:50:24.733 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:25.731 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:26.776 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:27.788 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:50:28.751 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:29.761 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:30.777 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:31.784 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:50:32.801 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:33.784 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:34.817 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:35.794 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:50:36.804 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:37.817 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:38.817 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:50:40.050 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:40.847 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:42.161 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Wrapped around the polygon without finishing... :-(
+List has 11 nodes:
+	3 9 6 7 3 13 10 11 3 5 2 
+2026-12-26 05:50:42.999 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:50:44.527 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:46.445 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:46.448 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:47.058 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:50:47.921 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:48.914 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:49.957 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:51.018 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:50:51.943 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:52.940 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:53.944 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:54.940 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:50:55.928 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:56.928 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:57.953 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:50:59.014 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:51:00.027 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:00.958 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:01.956 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:02.987 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:51:03.997 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:05.010 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:05.991 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:06.990 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:51:07.996 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:08.988 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:10.017 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:11.029 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:51:12.010 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:13.118 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:14.021 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:15.022 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:51:16.035 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:17.025 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:18.024 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:19.073 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:51:20.044 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:21.047 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:22.094 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:23.073 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:51:24.161 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:25.075 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:26.072 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:27.088 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:51:28.079 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:29.071 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:30.172 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:31.169 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:51:32.089 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:33.129 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:34.106 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:35.128 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:51:36.121 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:37.130 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:37.132 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:38.120 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:39.127 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:51:40.134 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:41.142 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:42.145 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:43.151 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:51:44.058 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:44.086 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:45.193 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:46.107 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:47.072 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:51:48.080 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:49.204 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:50.075 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:51.083 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:51:52.088 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:53.090 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:54.092 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:55.084 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:51:56.108 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:57.107 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:58.141 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:51:59.105 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:00.111 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:52:01.114 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:02.118 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:03.128 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:04.137 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:52:05.200 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:06.137 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:07.153 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:07.163 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:08.170 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:52:09.170 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:10.225 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:11.167 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:12.162 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:52:13.178 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:14.156 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:15.173 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:16.176 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:52:17.202 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:18.237 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:19.220 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:20.187 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:52:21.204 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:22.189 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:23.202 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:24.192 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:52:25.203 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:26.246 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:27.355 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:28.239 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:52:29.375 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:30.236 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:31.236 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:32.262 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:52:33.245 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:34.256 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:35.246 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:36.259 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:52:37.262 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:38.260 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:39.274 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:40.286 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:52:41.265 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:42.257 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:43.263 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:44.270 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:52:45.277 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:46.268 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:47.291 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:48.294 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:52:49.322 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:50.306 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:51.307 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:52.308 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:52:53.314 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:54.336 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:55.319 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:56.325 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:52:57.333 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:58.321 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:52:59.336 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:53:00.326 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+Updating activity with id: 1DC97DF2-939E-4269-B3C5-5949E3518A19
+2026-12-26 05:53:01.327 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:53:02.330 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
+2026-12-26 05:53:03.335 FLOWRITMO[1521:263892] EXTaskService: Executing task 'ritmo-location' for app 'mainApplication'.
