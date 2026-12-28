@@ -1,11 +1,10 @@
 // Peças dos cards de compartilhar (story/feed). Todas funcionam com fundo transparente (PNG recortado)
 // ou escuro. Usadas em share/[id] (atividade) e share/treino/[id] (treino planejado).
-import { Image } from 'expo-image';
-import { useState, type ReactNode } from 'react';
-import { View, type ViewStyle } from 'react-native';
-import Svg, { Defs, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import { createContext, useContext, useState, type ReactNode } from 'react';
+import type { ViewStyle } from 'react-native';
+import { Defs, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
-import { Text } from '@/components/Text';
+import { Image, Svg, Text, View } from '@/components/arte';
 import { BRAND_FONT } from '@/components/Brand';
 import { NeonRoute } from '@/components/NeonRoute';
 import type { Lap } from '@/lib/guided';
@@ -44,7 +43,12 @@ export function Halo({ strength, children, style }: { strength: number; children
   );
 }
 
+/** Assinatura das artes: só o lobo, sem o nome (escolha da pessoa na tela de compartilhar). */
+export const SoLobo = createContext(false);
+
 export function Brand({ gold = false }: { gold?: boolean }) {
+  const soLobo = useContext(SoLobo) && !gold;
+  if (soLobo) return <Image source={require('../../assets/images/wolf.png')} style={{ width: 40, height: 38 }} contentFit="contain" />;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       <Image

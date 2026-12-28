@@ -1,15 +1,16 @@
 // Gerador de imagens para Instagram (story 9:16 ou feed 4:5), no estilo dos cards do Strava.
-import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import * as MediaLibrary from 'expo-media-library';
 import { useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
-import { useMemo, useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, Alert, ScrollView, View } from 'react-native';
-import Svg, { Defs, LinearGradient as SvgLinearGradient, Rect, Stop } from 'react-native-svg';
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { captureRef } from 'react-native-view-shot';
+import { ActivityIndicator, Alert, ScrollView, type View as RNView } from 'react-native';
+import { Defs, LinearGradient as SvgLinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { Text } from '@/components/Text';
+// fora da arte a escala é 1: estes View/Text valem para a tela inteira
+import { Arte, gerarImagem, Image, Svg, Text, View } from '@/components/arte';
+import { CLEAN, CleanCard, type CleanKind, type Stat } from '@/components/CleanCards';
 import { NeonRoute } from '@/components/NeonRoute';
 import {
   Brand,
@@ -20,6 +21,7 @@ import {
   Halo,
   PeitoCard,
   PRCard,
+  SoLobo,
   SplitsBlock,
   SplitsCard,
   TrajetoCard,
@@ -28,32 +30,35 @@ import {
   type ShareNumbers,
 } from '@/components/ShareCards';
 import { Button, Chip, Label, Row } from '@/components/ui';
-import { activityEfforts, getActivity, getGuided, getTrack } from '@/lib/db';
+import { activityEfforts, getActivity, getGuided, getTrack, kvGet, kvSet } from '@/lib/db';
 import { listWorkouts } from '@/lib/workouts';
-import { bestEfforts, fmtDuration, fmtKm, fmtPace, fmtSpeed, paceFrom, previewCoords, sliceTrack, splits, trackTotals } from '@/lib/geo';
+import { bestEfforts, elevationGain, fmtDuration, fmtKm, fmtPace, fmtSpeed, paceFrom, previewCoords, sliceTrack, splits, trackTotals } from '@/lib/geo';
 import { C, S } from '@/lib/theme';
 import { isPaceType, typeLabel } from '@/lib/types';
 import { fmtDateShort } from '@/lib/useData';
 
-type Template = 'chao' | 'trajeto' | 'gigante' | 'peito' | 'sticker' | 'combo' | 'dark' | 'photo' | 'splits' | 'pr' | 'marcas' | 'treino';
+type Template = CleanKind | 'chao' | 'trajeto' | 'gigante' | 'peito' | 'sticker' | 'combo' | 'dark' | 'photo' | 'splits' | 'pr' | 'marcas' | 'treino';
 type Trecho = 'all' | 'main' | 'custom';
 type Format = 'story' | 'feed';
 
 const W = 300; // largura da prévia; a exportação sai em 1080 px
+const DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 export default function Share() {
-  const params = useLocalSearchParams<{ id: string; tpl?: string }>();
+  const params = useLocalSearchParams<{ id: string; tpl?: string; robo?: string; fmt?: string; lobo?: string; nome?: string }>();
   const id = Number(params.id);
   const a = getActivity(id);
   const track = useMemo(() => getTrack(id), [id]);
   const guided = useMemo(() => getGuided(id), [id]);
   const prs = useMemo(() => activityEfforts(id).filter((e) => e.rank === 1), [id]);
   const fullCoords = useMemo(() => previewCoords(track, 600), [track]);
-  const [tpl, setTpl] = useState<Template>(() =>
+  const [tpl, setTpl] = useState<Template>(() => params.robo ? (params.tpl as Template) :
     params.tpl === 'pr' && prs.length ? 'pr' : prs.length ? 'pr' : 'chao',
   );
-  const [format, setFormat] = useState<Format>('story');
+  const [format, setFormat] = useState<Format>((params.fmt as Format) ?? 'story');
   const [clear, setClear] = useState(true); // fundo transparente (PNG recortado) nos cards de texto
+  const [soLobo, setSoLobo] = useState(() => params.lobo === '1');
   const [halo, setHalo] = useState<HaloLevel>(0.35); // sombra esfumada atrás do PNG (fotos claras)
   const saved = useMemo(() => listWorkouts(), []);
   const [wid, setWid] = useState<string | null>(null); // treino escolhido quando a corrida não foi guiada
@@ -61,7 +66,7 @@ export default function Share() {
   const [busy, setBusy] = useState(false);
   const [prIdx, setPrIdx] = useState(Math.max(0, prs.length - 1)); // por padrão, o PR de maior distância
   const [splitBy, setSplitBy] = useState<'km' | 'etapa'>(guided?.laps.length ? 'etapa' : 'km');
-  const ref = useRef<ComponentRef<typeof View>>(null);
+  const ref = useRef<ComponentRef<typeof RNView>>(null);
 
   // ---- trecho: treino todo, sem aquecimento/desaquecimento, ou escolhido
   const total = useMemo(() => (track.length > 1 && a ? trackTotals(track, a.type).distance : 0), [track, a]);
@@ -88,6 +93,16 @@ export default function Share() {
   const part = useMemo(() => (range && a ? sliceTrack(track, a.type, range.from, range.to) : track), [range, track, a]);
   const coords = useMemo(() => (range ? previewCoords(part, 600) : fullCoords), [range, part, fullCoords]);
 
+  useEffect(() => {
+    if (!params.robo) return;
+    const t = setTimeout(async () => {
+      try {
+        const b64 = await captureRef(ref, { format: 'png', quality: 0.95, result: 'base64' });
+        await fetch('http://127.0.0.1:8099/' + params.nome, { method: 'POST', body: b64 });
+      } catch (e) { console.log('[demo] export ' + String(e)); }
+    }, 4000);
+    return () => clearTimeout(t);
+  }, []); // eslint-disable-line
   if (!a) return null;
   const H = format === 'story' ? (W * 16) / 9 : (W * 5) / 4;
   const paceType = isPaceType(a.type);
@@ -135,16 +150,25 @@ export default function Share() {
     kcal: a.calories > 0 ? `${Math.round(a.calories)} KCAL` : null,
   };
   const story = format === 'story';
-  const transparent = tpl === 'chao' || tpl === 'trajeto' || tpl === 'gigante' || tpl === 'peito' || tpl === 'sticker' || tpl === 'combo' || (clear && (tpl === 'splits' || tpl === 'pr' || tpl === 'marcas' || tpl === 'treino'));
+  const limpo = CLEAN.find((m) => m.key === tpl);
+  const transparent = !!limpo || tpl === 'chao' || tpl === 'trajeto' || tpl === 'gigante' || tpl === 'peito' || tpl === 'sticker' || tpl === 'combo' || (clear && (tpl === 'splits' || tpl === 'pr' || tpl === 'marcas' || tpl === 'treino'));
   const hl = transparent ? halo : 0;
   const plan = guided ? null : saved.find((w) => w.id === wid) || saved[0] || null;
   const splitRows = splitBy === 'etapa' && lapRows.length ? lapRows : kmRows;
 
-  const capture = async () => {
-    const width = 1080;
-    const height = Math.round((1080 * H) / W);
-    return captureRef(ref, { format: transparent ? 'png' : 'jpg', quality: 0.95, width, height, result: 'tmpfile' });
-  };
+  // números dos modelos limpos: os 3 principais e, se houver, mais 3
+  const alts = part.map((x) => x[3]).filter((x): x is number => x != null && Number.isFinite(x));
+  const seis: Stat[] = [
+    ...(stats.slice(0, hasDist ? 3 : 1) as Stat[]),
+    ...(hasDist && alts.length > 2 ? ([['Elevação', `${Math.round(range ? elevationGain(part) : a.elev_gain)} m`]] as Stat[]) : []),
+    ...(!range && a.calories > 0 ? ([['Calorias', `${Math.round(a.calories)} kcal`]] as Stat[]) : []),
+    ...(!range && a.avg_hr ? ([['FC média', `${Math.round(a.avg_hr)} bpm`]] as Stat[]) : []),
+    ...(!range && !hasDist && a.max_hr ? ([['FC máxima', `${Math.round(a.max_hr)} bpm`]] as Stat[]) : []),
+    ...(hasDist && alts.length > 2 ? ([['Alt. máx.', `${Math.round(alts.reduce((m, x) => Math.max(m, x), -Infinity))} m`]] as Stat[]) : []),
+  ].slice(0, 6) as Stat[];
+  const quando = new Date(a.start_ts);
+
+  const capture = () => gerarImagem(ref, transparent);
 
   const onShare = async () => {
     setBusy(true);
@@ -163,7 +187,7 @@ export default function Share() {
     try {
       const perm = await MediaLibrary.requestPermissionsAsync(true);
       if (!perm.granted) {
-        Alert.alert('Sem acesso às fotos', 'Libere em Ajustes > Ritmo > Fotos.');
+        Alert.alert('Sem acesso às fotos', 'Libere em Ajustes > FLOWRITMO > Fotos.');
         return;
       }
       const uri = await capture();
@@ -192,6 +216,21 @@ export default function Share() {
   const routeH = format === 'story' ? 220 : 150;
 
   const canvas = (() => {
+    if (limpo) {
+      return (
+        <CleanCard
+          kind={limpo.key}
+          stats={seis}
+          coords={coords}
+          story={story}
+          soLobo={soLobo}
+          dia={DIAS[quando.getDay()]}
+          data={`${quando.getDate()} de ${MESES[quando.getMonth()]}`}
+          destaque={hasDist ? `${fmtKm(dist)} KM` : fmtDuration(time)}
+          W={W}
+        />
+      );
+    }
     switch (tpl) {
       case 'chao':
         return <ChaoCard n={n} coords={coords} story={story} halo={hl} W={W} />;
@@ -319,16 +358,28 @@ export default function Share() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: S.md, gap: S.md, paddingBottom: 60, alignItems: 'center' }}>
       {/* fundo xadrez só na prévia do modelo transparente — não entra na imagem */}
-      <View style={{ width: W, height: H, borderRadius: 12, overflow: 'hidden', backgroundColor: transparent ? '#3A3C40' : C.bg }}>
-        {transparent ? <Checker w={W} h={H} /> : null}
-        <View ref={ref} collapsable={false} style={{ width: W, height: H, backgroundColor: transparent ? 'transparent' : C.bg }}>
-          {canvas}
-        </View>
-      </View>
+      <Arte
+        arteRef={ref}
+        w={W}
+        h={H}
+        fundo={transparent ? 'transparent' : C.bg}
+        atras={
+          transparent ? (
+            <View style={{ flex: 1, backgroundColor: '#3A3C40' }}>
+              <Checker w={W} h={H} />
+            </View>
+          ) : null
+        }
+      >
+        <SoLobo.Provider value={soLobo}>{canvas}</SoLobo.Provider>
+      </Arte>
 
       <View style={{ alignSelf: 'stretch', gap: S.sm }}>
         <Label>Modelo</Label>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: S.sm }}>
+          {CLEAN.filter((m) => !m.rota || coords.length > 1).map((m) => (
+            <Chip key={m.key} label={m.label} active={tpl === m.key} onPress={() => setTpl(m.key)} />
+          ))}
           <Chip label={coords.length > 1 ? 'Chão 3D' : 'Tempo neon'} active={tpl === 'chao'} onPress={() => setTpl('chao')} />
           {coords.length > 1 ? <Chip label="Trajeto neon" active={tpl === 'trajeto'} onPress={() => setTpl('trajeto')} /> : null}
           <Chip label="Número gigante" active={tpl === 'gigante'} onPress={() => setTpl('gigante')} />
@@ -342,6 +393,24 @@ export default function Share() {
           {marcas.length ? <Chip label="Marcas" active={tpl === 'marcas'} onPress={() => setTpl('marcas')} /> : null}
           {guided || saved.length ? <Chip label="Treino" active={tpl === 'treino'} onPress={() => setTpl('treino')} /> : null}
         </ScrollView>
+        {tpl !== 'pr' && tpl !== 'peito' ? (
+          <>
+            <Label>Assinatura</Label>
+            <Row style={{ gap: S.sm }}>
+              {[false, true].map((v) => (
+                <Chip
+                  key={String(v)}
+                  label={v ? 'Só o lobo' : 'Lobo + nome'}
+                  active={soLobo === v}
+                  onPress={() => {
+                    setSoLobo(v);
+                    kvSet('shareSoLobo', v);
+                  }}
+                />
+              ))}
+            </Row>
+          </>
+        ) : null}
         {tpl === 'treino' && !guided && saved.length ? (
           <>
             <Label>Qual treino</Label>
@@ -352,7 +421,7 @@ export default function Share() {
             </ScrollView>
           </>
         ) : null}
-        {transparent && tpl !== 'peito' ? (
+        {transparent && !limpo && tpl !== 'peito' ? (
           <>
             <Label>Sombra atrás (para fotos claras)</Label>
             <Row style={{ gap: S.sm }}>

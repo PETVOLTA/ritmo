@@ -5,12 +5,6 @@ import { View } from 'react-native';
 import { buildFromTrack } from '@/lib/compute';
 import { insertActivity, saveProfile } from '@/lib/db';
 import { identificarTreinos } from '@/lib/tipo-db';
-import { espalhar, modeloABC, saveFichas, setSemana } from '@/lib/academia';
-import { hyroxWorkout } from '@/lib/hyrox';
-import { alimentoDaTabela, diaDe, type Refeicao } from '@/lib/nutricao';
-import { registrar, saveNutri, somarAgua } from '@/lib/nutricao-db';
-import * as rec from '@/lib/recorder';
-import { exampleWorkout, saveWorkout, selectWorkout } from '@/lib/workouts';
 import type { TrackPoint } from '@/lib/types';
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let rodou = false;
@@ -31,7 +25,7 @@ async function demo() {
     let t = 0;
     for (const [s, v] of tr)
       for (let i = 0; i < s; i += 2) {
-        pts.push([ini + t * 1000, -15.31 + Math.sin(d / 900) * 0.006, -49.11 + Math.cos(d / 900) * 0.006, 640, v, 0]);
+        pts.push([ini + t * 1000, -15.31 + Math.sin(d / 900) * 0.006, -49.11 + Math.cos(d / 900) * 0.006, 640 + 9 * Math.sin(d / 700), v, 0]);
         d += v * 2 * (1 + Math.sin(t / 9) * 0.03);
         t += 2;
       }
@@ -40,25 +34,22 @@ async function demo() {
   const tiros = corrida(0, 'Tiros na pista', [[600, 2.6], ...Array.from({ length: 6 }, () => [[95, 4.2], [120, 2.2]] as [number, number][]).flat(), [300, 2.5]]);
   const linear = corrida(1, 'Corrida da noite', [[2400, 3.3]]);
   const leve = corrida(3, 'Rodagem leve', [[2400, 2.5]]);
-  void tiros; void linear; void leve;
+  void linear; void leve;
   await identificarTreinos();
-  const hoje = diaDe();
-  const cfg = { pronto: true, objetivo: 'render', nivel: 'alto', ajuste: null, manual: null } as const;
-  saveNutri({ ...cfg });
-  const r = (ref: Refeicao, l: [string, number, string, number][]) => l.forEach(([k, g, medida, n]) => registrar(hoje, ref, alimentoDaTabela(k)!, { gramas: g, medida, n }));
-  r('cafe', [['t53', 100, 'pão', 2], ['t488', 100, 'ovo', 2], ['u1', 200, 'copo', 1], ['t182', 70, 'banana', 1]]);
-  r('almoco', [['t3', 200, 'g', 200], ['t561', 150, 'g', 150], ['t410', 150, 'g', 150], ['t157', 100, 'tomate', 1]]);
-  r('lanche', [['t448', 170, 'pote', 1], ['t7', 45, 'colher de sopa', 3], ['t182', 140, 'banana', 2]]);
-  somarAgua(hoje, 2000);
-  const f = modeloABC(); saveFichas(f); setSemana(espalhar(f)); router.navigate('/(tabs)/academia'); await foto('06-academia');
-  router.navigate('/(tabs)/record'); await espera(4000); router.push('/aquecimento'); await foto('07-aquecimento'); router.back(); await espera(3000);
-  const w = exampleWorkout();
-  for (const b of w.blocks) if (b.type === 'repeat') for (const x of b.steps) if (x.kind === 'work') x.pace = 250;
-  saveWorkout(w); selectWorkout(w.id); await foto('08-gravar');
-  console.log('[demo] ' + (await rec.start('run', true, w))); await espera(9000); rec.skipGuidedStep(); await foto('09-tiro'); await espera(8000); await foto('10-tiro-b');
-  rec.discard(); await espera(4000);
-  const hx = hyroxWorkout('open-m', 'completo'); saveWorkout(hx); selectWorkout(hx.id); await foto('11-gravar-hyrox');
-  await rec.start('run', true, hx); await espera(6000); rec.skipGuidedStep(); await foto('12-hyrox');
+  const lista: [string, string, string, string, number][] = [
+    ...['rota3', 'lateralrota', 'lateral', 'coluna', 'grade', 'linha', 'etiqueta'].flatMap((k) => [[k, 'story', '0', `${k}-nome`, 1], [k, 'story', '1', `${k}-lobo`, 0], [k, 'feed', '0', `${k}-feed`, 0]] as [string, string, string, string, number][]),
+    ...['chao', 'trajeto', 'gigante', 'peito', 'sticker', 'combo', 'dark', 'splits', 'marcas', 'pr'].map((k) => [k, 'story', '0', `velho-${k}`, 1] as [string, string, string, string, number]),
+    ['chao', 'story', '1', 'velho-chao-lobo', 0],
+  ];
+  const semRota = insertActivity({ type: 'gym', title: 'Academia', description: '', start_ts: Date.now() - 9e7, end_ts: Date.now() - 8.7e7, distance: 0, moving_time: 3120, elapsed_time: 3120, elev_gain: 0, max_speed: 0, calories: 410, gear_id: null, effort: null, photo_uri: null, avg_hr: 128, max_hr: 161, manual: 1, preview: null, source: 'manual' }, null);
+  for (const [tpl, fmt, lobo, nome, f] of lista) {
+    router.push({ pathname: '/share/[id]', params: { id: String(tiros), tpl, fmt, lobo, nome, robo: '1' } } as never);
+    await espera(7500); if (f) await avisa(nome); router.back(); await espera(1500);
+  }
+  for (const tpl of ['coluna', 'grade', 'linha', 'etiqueta', 'lateral']) {
+    router.push({ pathname: '/share/[id]', params: { id: String(semRota), tpl, fmt: 'story', lobo: '0', nome: `gym-${tpl}`, robo: '1' } } as never);
+    await espera(7500); router.back(); await espera(1500);
+  }
   await fetch('http://127.0.0.1:8099/FIM').catch(() => null);
   console.log('[demo] FIM');
 }
