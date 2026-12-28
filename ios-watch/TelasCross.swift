@@ -238,7 +238,13 @@ struct WodAgora: View {
                     if w.contaRounds { Dado(valor: w.formato == .fortime ? "\(p.rounds.count)/\(w.rounds)" : "\(p.rounds.count)", nome: "rounds", menor: true) }
                     Coracao()
                 }
-                Text(w.movs.isEmpty ? w.titulo : w.movs.map(\.curto).joined(separator: " · ")).font(.system(size: 12, weight: .semibold)).foregroundStyle(Cor.apagado)
+                Text(w.movs.isEmpty ? w.titulo : w.movs.map(\.curto).joined(separator: " · "))
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Cor.apagado)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 2)
             if !blocos {
