@@ -1,0 +1,9 @@
+Using the default simulator configuration
+[3044:1228/175843.511260:ERROR:bus.cc(397)] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[3044:1228/175843.511320:ERROR:bus.cc(397)] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+
+DevTools listening on ws://127.0.0.1:37595/devtools/browser/f64a15ec-465d-438c-a84c-d7d53991ba32
+[3194:1228/175843.524737:ERROR:sandbox_linux.cc(377)] InitializeSandbox() called with multiple threads in process gpu-process.
+[3044:1228/175843.551903:ERROR:bus.cc(397)] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[3194:1228/175843.554104:ERROR:gpu_memory_buffer_support_x11.cc(44)] dri3 extension not supported.
+[3044:1228/175909.509516:ERROR:bus.cc(397)] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
