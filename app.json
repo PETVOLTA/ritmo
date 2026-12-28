@@ -5,10 +5,10 @@
     "appName": "FLOWRITMO Treino",
     "appType": "app",
     "extType": "workout",
-    "version": { "code": 2, "name": "0.1.1" },
+    "version": { "code": 3, "name": "0.2.0" },
     "icon": "icon.png",
     "vender": "FLOWRITMO",
-    "description": "Guia de tiros dentro da corrida do relogio"
+    "description": "Guia de tiros e HYROX dentro do treino do relogio"
   },
   "permissions": ["data:user.hd.workout", "data:user.hd.heart_rate", "device:os.local_storage"],
   "runtime": { "apiVersion": { "compatible": "3.6", "target": "3.6", "minVersion": "3.6" } },
@@ -22,7 +22,7 @@
               "name": "FLOWRITMO",
               "icon": "icon.png",
               "window": { "isPinned": 1 },
-              "runtime": { "ability": [{ "type": 1, "subType": [1, 2, 11] }] }
+              "runtime": { "ability": [{ "type": 1, "subType": [1, 2, 5, 11, 20, 24, 49, 50, 51, 52, 109, 130, 192] }] }
             }
           ]
         }
