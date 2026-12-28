@@ -5,8 +5,8 @@ import { useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Alert, ScrollView, View } from 'react-native';
-import { captureRef } from 'react-native-view-shot';
 
+import { Arte, gerarImagem } from '@/components/arte';
 import { Checker, WorkoutCard, type HaloLevel } from '@/components/ShareCards';
 import { Button, Chip, Label, Row } from '@/components/ui';
 import { C, S } from '@/lib/theme';
@@ -24,8 +24,7 @@ export default function ShareWorkout() {
   if (!w) return null;
   const H = format === 'story' ? (W * 16) / 9 : (W * 5) / 4;
 
-  const capture = () =>
-    captureRef(ref, { format: clear ? 'png' : 'jpg', quality: 0.95, width: 1080, height: Math.round((1080 * H) / W), result: 'tmpfile' });
+  const capture = () => gerarImagem(ref, clear);
 
   const onShare = async () => {
     setBusy(true);
@@ -60,12 +59,21 @@ export default function ShareWorkout() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: S.md, gap: S.md, paddingBottom: 60, alignItems: 'center' }}>
-      <View style={{ width: W, height: H, borderRadius: 12, overflow: 'hidden', backgroundColor: clear ? '#3A3C40' : C.bg }}>
-        {clear ? <Checker w={W} h={H} /> : null}
-        <View ref={ref} collapsable={false} style={{ width: W, height: H, backgroundColor: clear ? 'transparent' : C.bg }}>
-          <WorkoutCard name={w.name} blocks={w.blocks} halo={clear ? halo : 0} />
-        </View>
-      </View>
+      <Arte
+        arteRef={ref}
+        w={W}
+        h={H}
+        fundo={clear ? 'transparent' : C.bg}
+        atras={
+          clear ? (
+            <View style={{ flex: 1, backgroundColor: '#3A3C40' }}>
+              <Checker w={W} h={H} />
+            </View>
+          ) : null
+        }
+      >
+        <WorkoutCard name={w.name} blocks={w.blocks} halo={clear ? halo : 0} />
+      </Arte>
       <View style={{ alignSelf: 'stretch', gap: S.sm }}>
         <Label>Fundo</Label>
         <Row style={{ gap: S.sm }}>

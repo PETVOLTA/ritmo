@@ -1,7 +1,7 @@
 // Trajeto em neon (brilho verde em camadas + núcleo claro), usado em todos os cards de compartilhar.
-import { View } from 'react-native';
-import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
+import { Circle, Ellipse, G, Path } from 'react-native-svg';
 
+import { Svg, View } from '@/components/arte';
 import { pathD, routePoints } from '@/lib/route-art';
 import { C } from '@/lib/theme';
 
@@ -13,6 +13,7 @@ export function NeonRoute({
   padding,
   showEnds = true,
   tilt = 0,
+  limpo = false,
 }: {
   coords: [number, number][];
   width: number;
@@ -22,6 +23,8 @@ export function NeonRoute({
   showEnds?: boolean;
   /** graus de inclinação para trás (0 = de cima; ~58 = deitado no chão) */
   tilt?: number;
+  /** linha sólida, sem brilho em volta (borda nítida) */
+  limpo?: boolean;
 }) {
   if (coords.length < 2) return <View style={{ width, height }} />;
   const sw = strokeWidth;
@@ -29,7 +32,9 @@ export function NeonRoute({
   const d = pathD(pts);
   const s = pts[0];
   const e = pts[pts.length - 1];
-  const glow = [
+  const glow = limpo
+    ? []
+    : [
     { w: sw * 7, o: 0.07 },
     { w: sw * 4.5, o: 0.12 },
     { w: sw * 2.6, o: 0.28 },
@@ -44,12 +49,12 @@ export function NeonRoute({
           <Path key={g.w} d={d} stroke={C.neon} strokeOpacity={g.o} strokeWidth={g.w} />
         ))}
         <Path d={d} stroke={C.neon} strokeWidth={sw} />
-        <Path d={d} stroke="#E9FFE9" strokeOpacity={0.9} strokeWidth={Math.max(1, sw * 0.32)} />
+        {limpo ? null : <Path d={d} stroke="#E9FFE9" strokeOpacity={0.9} strokeWidth={Math.max(1, sw * 0.32)} />}
       </G>
       {showEnds ? (
         <>
-          {dot(s, C.neon, sw * 1.9)}
-          {dot(e, C.white, sw * 1.6)}
+          {limpo ? null : dot(s, C.neon, sw * 1.9)}
+          {dot(limpo ? s : e, C.white, sw * 1.6)}
         </>
       ) : null}
     </Svg>
