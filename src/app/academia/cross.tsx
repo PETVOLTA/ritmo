@@ -2,8 +2,8 @@
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, Stack, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActionSheetIOS, Alert, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActionSheetIOS, Alert, KeyboardAvoidingView, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colocarWod, Formatos, LinhaWod, NUM } from '@/components/cross';
@@ -55,6 +55,8 @@ import { C, F, S } from '@/lib/theme';
 import { say } from '@/lib/voice';
 
 const GOLD = '#FFC24D';
+/** Fora da tela para o título não ser refeito a cada segundo */
+const TITULO = { cross: { title: 'Cross' }, wod: { title: 'WOD' }, hoje: { title: 'Treino de hoje' } };
 const hora = () => Date.now();
 const vibra = (forte: boolean) =>
   void (forte ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success) : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)).catch(() => null);
@@ -84,12 +86,16 @@ function avisar(w: Wod, antes: number, agora: number) {
   }
 }
 
+/** Largura aproximada de cada letra na fonte dos números (em relação ao tamanho). */
+const largura = (t: string) => [...t].reduce((a, c) => a + (/[:.\s·]/.test(c) ? 0.32 : 0.52), 0);
+/** Número gigante que sempre cabe na tela. O tamanho sai da conta: pedir para o iPhone ajustar a cada segundo pesa demais. */
 function Numero({ children, cor = C.white, tam = 128 }: { children: string; cor?: string; tam?: number }) {
+  const { width } = useWindowDimensions();
+  const fs = Math.floor(Math.min(tam, (width - 2 * S.md - 20) / largura(children)));
   return (
     <Text
       numberOfLines={1}
-      adjustsFontSizeToFit
-      style={{ fontFamily: NUM, color: cor, fontSize: tam, lineHeight: tam * 1.04, textAlign: 'center', fontVariant: ['tabular-nums'], paddingHorizontal: 10 }}>
+      style={{ fontFamily: NUM, color: cor, fontSize: fs, lineHeight: Math.ceil(fs * 1.06), textAlign: 'center', fontVariant: ['tabular-nums'], paddingHorizontal: 10 }}>
       {children}
     </Text>
   );
@@ -137,11 +143,13 @@ export default function CrossAoVivo() {
   const [escolhendo, setEscolhendo] = useState(false);
   const ref = useRef(s);
   const antes = useRef<{ ini: number; e: number } | null>(null);
+  const tela = useRef('');
   const toque = useRef(0);
 
   const save = (n: SessaoCross) => {
     ref.current = n;
     setS(n);
+    setAgora(hora());
     setCross(n);
   };
   // volta do editor de WOD com uma parte nova
@@ -156,14 +164,22 @@ export default function CrossAoVivo() {
   useEffect(() => {
     const id = setInterval(() => {
       const now = hora();
-      setAgora(now);
       const x = ref.current;
-      const p = x ? parteAtual(x) : null;
-      if (!x || !p?.wod || p.parou != null) {
+      if (!x) return;
+      const p = parteAtual(x);
+      const total = tempoTotal(x, now);
+      const e = p?.wod ? tempoWod(p, total) : null;
+      // confere 10 vezes por segundo, mas só redesenha quando algum número da tela muda
+      const est = p?.wod && e != null ? (e < 0 ? Math.ceil(-e) : JSON.stringify(estadoWod(p.wod, e), ['grande', 'bloco', 'descanso', 'acabou'])) : '';
+      const nova = `${Math.floor(total)}|${est}`;
+      if (nova !== tela.current) {
+        tela.current = nova;
+        setAgora(now);
+      }
+      if (!p?.wod || e == null || p.parou != null) {
         antes.current = null;
         return;
       }
-      const e = tempoWod(p, tempoTotal(x, now));
       const a = antes.current;
       antes.current = { ini: p.ini, e };
       if (a && a.ini === p.ini) avisar(p.wod, a.e, e);
@@ -171,10 +187,16 @@ export default function CrossAoVivo() {
     return () => clearInterval(id);
   }, []);
 
+  // a tela redesenha 10 vezes por segundo: histórico e lista de WODs são lidos do banco uma vez só
+  const atual = s ? parteAtual(s) : null;
+  const usaHist = escolhendo || (!!s && !!atual?.wod && wodAcabou(atual, tempoTotal(s, agora)));
+  const hist = useMemo(() => (usaHist ? historicoCross() : []), [usaHist]);
+  const wods = useMemo(() => (escolhendo ? [...listWods(), ...listClassicos()] : []), [escolhendo]);
+
   if (!s) {
     return (
       <View style={{ flex: 1, backgroundColor: C.bg, justifyContent: 'center', padding: S.md }}>
-        <Stack.Screen options={{ title: 'Cross' }} />
+        <Stack.Screen options={TITULO.cross} />
         <Empty icon="timer" title="Nenhum treino em andamento" text="Na aba Academia, escolha Cross e toque em Começar treino." />
         <Button title="Voltar" variant="secondary" onPress={() => router.back()} />
       </View>
@@ -321,12 +343,12 @@ export default function CrossAoVivo() {
     if (fim) {
       const fechado = fecharParte(s, t);
       const r = placar(fechado.partes[fechado.partes.length - 1])!;
-      const best = melhorResultado(historicoCross(), w);
+      const best = melhorResultado(hist, w);
       const recorde = !!best && melhorQue(w, r, best.placar);
       const temReps = w.formato === 'amrap' || (w.formato === 'fortime' && !r.completo);
       return (
         <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: C.bg }}>
-          <Stack.Screen options={{ title: 'WOD' }} />
+          <Stack.Screen options={TITULO.wod} />
           <ScrollView contentContainerStyle={base} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
             {topo}
             <Text style={[F.title, { color: C.white, textAlign: 'center' }]}>WOD encerrado</Text>
@@ -377,7 +399,7 @@ export default function CrossAoVivo() {
             : `${est.descanso ? 'descanso' : w.formato === 'tabata' ? 'forte' : 'bloco'} · ${est.bloco} de ${est.blocos}`;
     return (
       <View style={{ flex: 1, backgroundColor: C.bg }}>
-        <Stack.Screen options={{ title: 'WOD' }} />
+        <Stack.Screen options={TITULO.wod} />
         <ScrollView contentContainerStyle={{ ...base, paddingBottom: S.md }}>
           {topo}
           <View style={{ gap: 2 }}>
@@ -425,7 +447,6 @@ export default function CrossAoVivo() {
   }
 
   // ---------- treino todo ----------
-  const hist = escolhendo ? historicoCross() : [];
   const escolher = (w: Wod) => {
     if (colocarWod(w)) {
       const x = getCross();
@@ -435,7 +456,7 @@ export default function CrossAoVivo() {
   };
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Stack.Screen options={{ title: 'Treino de hoje' }} />
+      <Stack.Screen options={TITULO.hoje} />
       <ScrollView contentContainerStyle={base} keyboardShouldPersistTaps="handled">
         <View>
           <Numero cor={pausado ? GOLD : C.white}>{mmss(t)}</Numero>
@@ -451,7 +472,7 @@ export default function CrossAoVivo() {
               </Pressable>
             </Row>
             <Formatos onPress={(formato) => router.push({ pathname: '/academia/wod/[id]', params: { id: 'novo', formato, sessao: '1' } })} />
-            {[...listWods(), ...listClassicos()].map((w) => (
+            {wods.map((w) => (
               <LinhaWod key={w.id} w={w} hist={hist} onFazer={() => escolher(w)} />
             ))}
           </View>
