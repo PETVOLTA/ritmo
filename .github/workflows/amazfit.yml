@@ -1,0 +1,40 @@
+# Compila a página do FLOWRITMO para o Amazfit e deixa o pacote na branch amazfit-pacote (instalação por QR Code, só para teste).
+name: Amazfit
+on:
+  workflow_dispatch:
+  push:
+    branches: [amazfit]
+concurrency:
+  group: amazfit
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  amazfit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - name: Compilar
+        run: |
+          timeout 300 npx zeus build < /dev/null
+          ls -la dist
+      - name: Conferir e separar o pacote
+        run: |
+          mkdir -p saida aberto && unzip -q -o dist/*.zab -d aberto
+          find aberto -type f | head -40
+          cat aberto/manifest.json || true
+          for z in $(find aberto -name '*.zpk'); do echo "== $z"; mkdir -p "x/$(basename $z)"; unzip -q -o "$z" -d "x/$(basename $z)"; find "x/$(basename $z)" -name device.zip -exec unzip -l {} \; ; done
+          cp $(find aberto -name '*.zpk') saida/
+          cp aberto/manifest.json saida/ || true
+          ls -la saida
+      - name: Publicar para teste
+        run: |
+          cd saida && git init -q -b amazfit-pacote && git add -A
+          git -c user.name=PETVOLTA -c user.email=actions@users.noreply.github.com commit -qm "Pacote de teste do Amazfit ($GITHUB_SHA)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" amazfit-pacote

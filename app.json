@@ -1,0 +1,39 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 1099871,
+    "appName": "FLOWRITMO",
+    "appType": "app",
+    "extType": "workout",
+    "version": { "code": 1, "name": "0.1.0" },
+    "icon": "icon.png",
+    "vender": "FLOWRITMO",
+    "description": "Guia de tiros dentro da corrida do relogio"
+  },
+  "permissions": ["data:user.hd.workout", "data:user.hd.heart_rate", "device:os.local_storage"],
+  "runtime": { "apiVersion": { "compatible": "3.6", "target": "3.6", "minVersion": "3.6" } },
+  "targets": {
+    "common": {
+      "module": {
+        "data-widget": {
+          "widgets": [
+            {
+              "path": "data-widget/index",
+              "name": "FLOWRITMO",
+              "icon": "icon.png",
+              "window": { "isPinned": 1 },
+              "runtime": { "ability": [{ "type": 1, "subType": [1, 2, 11] }] }
+            }
+          ]
+        }
+      },
+      "platforms": [{ "st": "r" }, { "st": "s" }],
+      "designWidth": 480
+    }
+  },
+  "i18n": {
+    "en-US": { "appName": "FLOWRITMO", "data-widget": { "widgets": [{ "name": "FLOWRITMO" }] } },
+    "pt-BR": { "appName": "FLOWRITMO", "data-widget": { "widgets": [{ "name": "FLOWRITMO" }] } }
+  },
+  "defaultLanguage": "en-US"
+}
