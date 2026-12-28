@@ -5,11 +5,12 @@ import { getDeviceInfo, SCREEN_SHAPE_ROUND } from '@zos/device'
 import { getSportData } from '@zos/app-access'
 import { HeartRate, Vibrator, VIBRATOR_SCENE_SHORT_STRONG, VIBRATOR_SCENE_DURATION, VIBRATOR_SCENE_STRONG_REMINDER } from '@zos/sensor'
 import { setPageBrightTime, resetPageBrightTime, pauseDropWristScreenOff, resetDropWristScreenOff } from '@zos/display'
-import { getDistanceUnit, DISTANCE_UNIT_IMPERIAL } from '@zos/settings'
+import { getDistanceUnit, getLanguage, DISTANCE_UNIT_IMPERIAL } from '@zos/settings'
 import { localStorage } from '@zos/storage'
 import { PLANOS, planoDe, novoGuia, etapaAtual, proximaEtapa, falta, parte, andar, pular, resumo, lerTempo, lerDistancia, lerPace, relogio, ritmo, km } from '../lib/guia'
 import { BasePage } from '@zeppos/zml/base-page'
 import { LOJA } from '../lib/variante'
+import { ehPortugues, ingles } from '../lib/idioma'
 import { lerPlanos, distancia, resultadoGuia, resultadoProva } from '../lib/planos'
 import { DIVISOES, FORMATOS, novaProva, provaDoPlano, etapasDe, terminou, avancar, desfazer, somas, cronometro } from '../lib/hyrox'
 
@@ -43,6 +44,8 @@ const tentar = (f) => {
   }
 }
 
+const PT = tentar(() => ehPortugues(getLanguage())) !== false
+const tr = (t) => (PT ? t : ingles(String(t)))
 let ws = []
 let ref = {}
 let plano = null
@@ -76,7 +79,7 @@ function texto(y, h, tam, txt, cor, extra) {
   const w = createWidget(
     widget.TEXT,
     Object.assign(
-      { x: px(30), y: px(y + Y), w: px(420), h: px(h), text: txt, text_size: px(tam), color: cor === undefined ? BRANCO : cor, font: SORA, align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.ELLIPSIS },
+      { x: px(30), y: px(y + Y), w: px(420), h: px(h), text: tr(txt), text_size: px(tam), color: cor === undefined ? BRANCO : cor, font: SORA, align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.ELLIPSIS },
       extra || {},
     ),
   )
@@ -86,7 +89,7 @@ function texto(y, h, tam, txt, cor, extra) {
 function botao(y, larg, alt, txt, fundo, cor, acao, x, tam) {
   const w = createWidget(widget.BUTTON, {
     x: px(x === undefined ? (480 - larg) / 2 : x), y: px(y + Y), w: px(larg), h: px(alt), radius: px(alt / 2),
-    text: txt, text_size: px(tam || 24), color: cor, font: SORA, normal_color: fundo, press_color: 0x4a514d,
+    text: tr(txt), text_size: px(tam || 24), color: cor, font: SORA, normal_color: fundo, press_color: 0x4a514d,
     click_func: () => {
       const agora = Date.now()
       if (agora - ultimoToque < 1200) return // toque repetido
@@ -432,7 +435,7 @@ function atualizarProva() {
   ref.topo.setProperty(prop.TEXT, prova.trechos.length + 1 + '/' + etapasDe(prova).length + ' · ' + cronometro(dados.t - prova.zeroT))
   if (ref.bpm) ref.bpm.setProperty(prop.TEXT, dados.bpm + ' bpm')
   ref.grande.setProperty(prop.TEXT, cronometro(dados.t - prova.inicioT))
-  if (e.metros && dados.d !== null) ref.detalhe.setProperty(prop.TEXT, e.detalhe + ' · fez ' + Math.max(0, Math.round((dados.d - prova.inicioD) / 10) * 10) + ' m')
+  if (e.metros && dados.d !== null) ref.detalhe.setProperty(prop.TEXT, tr(e.detalhe + ' · fez ' + Math.max(0, Math.round((dados.d - prova.inicioD) / 10) * 10) + ' m'))
 }
 function telaProvaFim() {
   const r = somas(prova)

@@ -15,7 +15,7 @@ export class HeartRate { getLast(){return 0} getCurrent(){return 171} onCurrentC
 export class Vibrator { setMode(m){this.m=m} start(){M.vib.push([M.t,this.m])} stop(){} }
 export const VIBRATOR_SCENE_SHORT_STRONG='bip', VIBRATOR_SCENE_DURATION='longo', VIBRATOR_SCENE_STRONG_REMINDER='forte'
 export const setPageBrightTime=()=>{M.aceso=true}, resetPageBrightTime=()=>{M.aceso=false}, pauseDropWristScreenOff=()=>0, resetDropWristScreenOff=()=>0
-export const getDistanceUnit=()=>0, DISTANCE_UNIT_IMPERIAL=1
+export const getLanguage=()=>M.lingua||20, getDistanceUnit=()=>0, DISTANCE_UNIT_IMPERIAL=1
 export const localStorage={setItem:(k,v)=>{M.ls[k]=v}, getItem:(k)=>M.ls[k], removeItem:(k)=>{delete M.ls[k]}}
 export const BasePage = (o) => ({ httpRequest: (q) => (M.net && globalThis.__http ? globalThis.__http(JSON.stringify(q)).then((x) => JSON.parse(x)) : Promise.reject(Error('sem internet'))), ...o })
 '''
