@@ -161,7 +161,15 @@ export default function Academia() {
       contentInsetAdjustmentBehavior="never"
       style={{ flex: 1, backgroundColor: C.bg }}
       contentContainerStyle={{ padding: S.md, paddingTop: insets.top + S.md, gap: S.md, paddingBottom: 140 }}>
-      <Text style={[F.title, { color: C.white, fontSize: 30 }]}>Academia</Text>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Text style={[F.title, { color: C.white, fontSize: 30 }]}>Academia</Text>
+        <Pressable
+          onPress={() => router.push('/importar')}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 7, borderWidth: 1.5, borderColor: C.neon, borderRadius: 99, paddingHorizontal: 14, height: 40 }}>
+          <Icon name="square.and.arrow.down" size={16} color={C.neon} />
+          <Text style={{ color: C.neon, fontWeight: '800', fontSize: 14 }}>Importar</Text>
+        </Pressable>
+      </Row>
 
       <View style={{ flexDirection: 'row', backgroundColor: C.card, borderRadius: 14, padding: 4 }}>
         {(['musculacao', 'cross'] as const).map((k) => (

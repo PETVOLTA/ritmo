@@ -2,56 +2,85 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { View } from 'react-native';
-import { buildFromTrack } from '@/lib/compute';
-import { insertActivity, saveProfile } from '@/lib/db';
-import { identificarTreinos } from '@/lib/tipo-db';
-import type { TrackPoint } from '@/lib/types';
+import { addCross, comecarWod, getCross, listClassicos, maisRound, mudarReps, novaParte, novaSessao, novoMov, novoWod, registro, resumoCross, saveWod, setCross, tituloTreino, type SessaoCross, type Wod } from '@/lib/cross';
+import { emitDataChange, insertActivity, kvSet, saveProfile } from '@/lib/db';
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let rodou = false;
 export function iniciarDemo() {
   if (rodou) return;
   rodou = true;
-  void demo().catch((e) => console.log('[demo] ERRO ' + String(e?.stack ?? e)));
+  void demo().catch((e) => { console.log('[demo] ERRO ' + String(e?.stack ?? e)); void avisa('ERRO'); });
 }
 async function avisa(n: string) { try { await fetch('http://127.0.0.1:8099/' + n); } catch (e) { console.log('[demo] ' + String(e)); } }
-async function foto(n: string) { await espera(12000); await avisa(n); }
 async function demo() {
-  await espera(3000);
+  await espera(5000);
   saveProfile({ name: 'Paulo', weight: 76, heightCm: 173, sex: 'M', birthDate: '1992-03-10', voice: true });
-  const corrida = (dia: number, titulo: string, tr: [number, number][]) => {
-    const ini = Date.now() - dia * 86400000 - 7200000;
-    const pts: TrackPoint[] = [];
-    let d = 0;
-    let t = 0;
-    for (const [s, v] of tr)
-      for (let i = 0; i < s; i += 2) {
-        pts.push([ini + t * 1000, -15.31 + Math.sin(d / 900) * 0.006, -49.11 + Math.cos(d / 900) * 0.006, 640 + 9 * Math.sin(d / 700), v, 0]);
-        d += v * 2 * (1 + Math.sin(t / 9) * 0.03);
-        t += 2;
-      }
-    return insertActivity({ ...buildFromTrack(pts, 'run', ini, ini + t * 1000, t), title: titulo, description: '', source: 'gps' }, pts);
+  const segunda: Wod = { ...novoWod('amrap'), nome: 'WOD de segunda', movs: [novoMov('Thruster', '10', '43 kg'), novoMov('Kettlebell Swing', '15', '24 kg'), novoMov('Corrida', '200 m')] };
+  const emom: Wod = { ...novoWod('emom'), nome: 'EMOM de força', movs: [novoMov('Power Clean', '10', '50 kg'), novoMov('Burpee', '12')] };
+  saveWod(emom);
+  saveWod(segunda);
+  const [fran] = listClassicos();
+  const tabata: Wod = { ...novoWod('tabata'), movs: [novoMov('Air Squat', ''), novoMov('Sit-up', '')] };
+  const helen = listClassicos().find((w) => w.id === 'helen')!;
+  const grava = (s: SessaoCross, t: number) => {
+    const r = registro(s, t);
+    const id = insertActivity({ type: 'workout', title: tituloTreino(r), description: resumoCross(r), start_ts: s.inicio, end_ts: s.inicio + t * 1000, distance: 0, moving_time: t, elapsed_time: t, elev_gain: 0, max_speed: 0, calories: 512, gear_id: null, effort: null, photo_uri: null, avg_hr: 142, max_hr: 178, manual: 0, preview: null, source: 'gps' }, null);
+    addCross({ ...r, activityId: id });
+    return id;
   };
-  const tiros = corrida(0, 'Tiros na pista', [[600, 2.6], ...Array.from({ length: 6 }, () => [[95, 4.2], [120, 2.2]] as [number, number][]).flat(), [300, 2.5]]);
-  const linear = corrida(1, 'Corrida da noite', [[2400, 3.3]]);
-  const leve = corrida(3, 'Rodagem leve', [[2400, 2.5]]);
-  void linear; void leve;
-  await identificarTreinos();
-  const lista: [string, string, string, string, number][] = [
-    ...['rota3', 'lateralrota', 'lateral', 'coluna', 'grade', 'linha', 'etiqueta'].flatMap((k) => [[k, 'story', '0', `${k}-nome`, 1], [k, 'story', '1', `${k}-lobo`, 0], [k, 'feed', '0', `${k}-feed`, 0]] as [string, string, string, string, number][]),
-    ['chao', 'story', '0', 'velho-chao', 0], ['gigante', 'story', '0', 'velho-gigante', 0],
-    ['chao', 'story', '1', 'velho-chao-lobo', 0],
-  ];
-  const semRota = insertActivity({ type: 'gym', title: 'Academia', description: '', start_ts: Date.now() - 9e7, end_ts: Date.now() - 8.7e7, distance: 0, moving_time: 3120, elapsed_time: 3120, elev_gain: 0, max_speed: 0, calories: 410, gear_id: null, effort: null, photo_uri: null, avg_hr: 128, max_hr: 161, manual: 1, preview: null, source: 'manual' }, null);
-  for (const [tpl, fmt, lobo, nome, f] of lista) {
-    router.push({ pathname: '/share/[id]', params: { id: String(tiros), tpl, fmt, lobo, nome, robo: '1' } } as never);
-    await espera(7500); if (f) await avisa(nome); router.back(); await espera(1500);
+  let f = comecarWod(novaSessao(Date.now() - 5 * 86400000, true), 0, fran);
+  f = { ...f, partes: [{ ...f.partes[0], parou: 292 }] };
+  grava(f, 302);
+  const todo = (ini: number) => {
+    let s = novaSessao(ini, false);
+    s = novaParte(s, 0, 'aquecimento', '');
+    s = novaParte(s, 750, 'forca', 'Força · Back Squat');
+    s = comecarWod(s, 1715, segunda);
+    for (let i = 1; i <= 5; i++) s = maisRound(s, 1725 + i * 130);
+    return mudarReps(s, 8);
+  };
+  const feito = grava(novaParte(todo(Date.now() - 86400000), 2600, 'alongamento', ''), 3120);
+  kvSet('academiaAba', 'cross');
+  emitDataChange();
+  const foto = async (n: string, ms = 5000) => { await espera(ms); await avisa(n); };
+  router.navigate('/(tabs)/academia');
+  await foto('aba', 9000);
+  const vivo = async (nome: string, s: SessaoCross, ms = 4500) => {
+    setCross(s); emitDataChange();
+    router.push('/academia/cross');
+    await foto(nome, ms);
+    router.back();
+    await espera(1800);
+  };
+  const ha = (seg: number) => Date.now() - seg * 1000;
+  await vivo('todo', novaParte(todo(ha(2892)), 2692, 'alongamento', ''));
+  const rodando = (seg: number, w: Wod, antes: number, rounds: number[]) => {
+    let s = novaParte(novaSessao(ha(seg), false), 0, 'aquecimento', '');
+    s = comecarWod(s, antes, w);
+    for (const r of rounds) s = maisRound(s, antes + 10 + r);
+    return s;
+  };
+  await vivo('contagem', rodando(904.5, segunda, 904, []), 3500);
+  await vivo('amrap', rodando(2201, segunda, 1915, [65, 130, 196, 262]));
+  await vivo('emom', rodando(1212, emom, 1000, []));
+  await vivo('tabata', comecarWod(novaSessao(ha(68), true), 0, tabata));
+  await vivo('fortime', rodando(1200, helen, 1000, [98]));
+  await vivo('fim', mudarReps(rodando(2660, segunda, 1915, [65, 130, 196, 262, 330, 420]), 4));
+  let r = comecarWod(novaSessao(ha(320), true), 0, fran);
+  r = { ...r, partes: [{ ...r.partes[0], parou: 281 }] };
+  await vivo('recorde', r);
+  setCross(novaSessao(ha(600), false)); emitDataChange();
+  await foto('andamento');
+  if (!getCross()) console.log('[demo] sumiu a sessão');
+  setCross(null); emitDataChange();
+  for (const [rota, nome] of [[`/academia/wod/${segunda.id}`, 'editar'], ['/academia/wod/novo?formato=tabata', 'novo'], ['/importar?c=AAAAAAAAAA', 'importar'], [`/activity/${feito}`, 'atividade']]) {
+    router.push(rota as never);
+    await foto(nome, 7000);
+    router.back();
+    await espera(1800);
   }
-  for (const tpl of ['coluna', 'grade', 'linha', 'etiqueta', 'lateral']) {
-    router.push({ pathname: '/share/[id]', params: { id: String(semRota), tpl, fmt: 'story', lobo: '0', nome: `gym-${tpl}`, robo: '1' } } as never);
-    await espera(7500); router.back(); await espera(1500);
-  }
-  await fetch('http://127.0.0.1:8099/FIM').catch(() => null);
   console.log('[demo] FIM');
+  await avisa('FIM');
 }
 export default function Demo() {
   useEffect(iniciarDemo, []);

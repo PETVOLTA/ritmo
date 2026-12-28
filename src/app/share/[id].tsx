@@ -45,17 +45,17 @@ const DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quint
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 export default function Share() {
-  const params = useLocalSearchParams<{ id: string; tpl?: string; robo?: string; fmt?: string; lobo?: string; nome?: string }>();
+  const params = useLocalSearchParams<{ id: string; tpl?: string }>();
   const id = Number(params.id);
   const a = getActivity(id);
   const track = useMemo(() => getTrack(id), [id]);
   const guided = useMemo(() => getGuided(id), [id]);
   const prs = useMemo(() => activityEfforts(id).filter((e) => e.rank === 1), [id]);
   const fullCoords = useMemo(() => previewCoords(track, 600), [track]);
-  const [tpl, setTpl] = useState<Template>(() => params.robo ? (params.tpl as Template) :
+  const [tpl, setTpl] = useState<Template>(() =>
     params.tpl === 'pr' && prs.length ? 'pr' : prs.length ? 'pr' : 'chao',
   );
-  const [format, setFormat] = useState<Format>((params.fmt as Format) ?? 'story');
+  const [format, setFormat] = useState<Format>('story');
   const [clear, setClear] = useState(true); // fundo transparente (PNG recortado) nos cards de texto
   const [soLobo, setSoLobo] = useState(() => kvGet<boolean>('shareSoLobo', false));
   const [halo, setHalo] = useState<HaloLevel>(0.35); // sombra esfumada atrás do PNG (fotos claras)
@@ -92,16 +92,6 @@ export default function Share() {
   const part = useMemo(() => (range && a ? sliceTrack(track, a.type, range.from, range.to) : track), [range, track, a]);
   const coords = useMemo(() => (range ? previewCoords(part, 600) : fullCoords), [range, part, fullCoords]);
 
-  useEffect(() => {
-    if (!params.robo) return;
-    const t = setTimeout(async () => {
-      try {
-        const b64 = await captureRef(ref, { format: 'png', quality: 0.95, result: 'base64' });
-        await fetch('http://127.0.0.1:8099/' + params.nome, { method: 'POST', body: b64 });
-      } catch (e) { console.log('[demo] export ' + String(e)); }
-    }, 4000);
-    return () => clearTimeout(t);
-  }, []); // eslint-disable-line
   if (!a) return null;
   const H = format === 'story' ? (W * 16) / 9 : (W * 5) / 4;
   const paceType = isPaceType(a.type);
