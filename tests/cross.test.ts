@@ -127,4 +127,11 @@ assert.equal(X.lerWod({ formato: 'amrap', minutos: 9999, movs: [{ nome: '' }, { 
   assert.equal(readFileSync(arq, 'utf8'), novo, 'rode GRAVAR=1 npx tsx tests/cross.test.ts');
   assert.ok(readFileSync(ponte, 'utf8').includes(`exemploWods = #"${exemplo}"#`));
 }
+{
+  // treino que o app do relógio gravou de verdade no simulador (28/12/2026)
+  const gravado = '{"p":[["aquecimento","Aquecimento",10,null,null],["wod","Teste",15,{"c":60,"d":10,"f":"fortime","k":"","m":0,"n":"Teste","r":3,"t":20,"v":"Rx","x":[["5","Burpee",""]]},[3,0,15,true]],["wod","AMRAP 1 min",60,{"c":60,"d":10,"f":"amrap","k":"","m":1,"n":"AMRAP 1 min","r":1,"t":20,"v":"Rx","x":[]},[11,7,60,true]]],"s":false,"t":127,"v":1}';
+  const r = X.crossDoRelogio(gravado, 1)!;
+  assert.equal(X.resumoCross(r), 'Aquecimento: 0:10\nTeste: 0:15\nFor Time · 3 rounds\n5 Burpee\nAMRAP 1 min: 11 rounds + 7');
+  assert.equal(r.total, 127);
+}
 console.log('cross: ok');

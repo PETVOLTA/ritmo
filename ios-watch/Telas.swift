@@ -236,24 +236,25 @@ struct Controles: View {
                 .buttonStyle(.bordered)
                 .disabled(t.fase == .pausado)
             }
-            if t.cross?.atual?.wod != nil {
-                Button {
-                    t.crossParar()
-                    aba = 1
-                } label: {
-                    Label("Parar o WOD", systemImage: "stopwatch").font(.footnote).frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .disabled(t.fase == .pausado)
-                if t.cross?.atual?.rounds.isEmpty == false {
+            if let p = t.cross?.atual, p.wod != nil {
+                HStack(spacing: 6) {
+                    if !p.rounds.isEmpty {
+                        Button {
+                            t.crossMenosRound()
+                            aba = 1
+                        } label: {
+                            Text("−1 round").font(.footnote).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+                        }
+                    }
                     Button {
-                        t.crossMenosRound()
+                        t.crossParar()
                         aba = 1
                     } label: {
-                        Label("Tirar 1 round", systemImage: "arrow.uturn.backward").font(.footnote).frame(maxWidth: .infinity)
+                        Text("Parar WOD").font(.footnote).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
+                    .disabled(t.fase == .pausado)
                 }
+                .buttonStyle(.bordered)
             }
             if let p = t.prova, !p.trechos.isEmpty {
                 Button {
