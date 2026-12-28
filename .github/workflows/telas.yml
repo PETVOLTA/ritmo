@@ -78,7 +78,7 @@ jobs:
       - name: Guardar
         if: always()
         run: |
-          mkdir pub && cp telas/*.png log-*.txt sys-*.txt pub/ || true
+          mkdir pub && cp telas/*.png telas/*.txt log-*.txt sys-*.txt pub/ || true
           cd pub && git init -q -b iphone-telas && git add -A
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Telas do iPhone"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" iphone-telas

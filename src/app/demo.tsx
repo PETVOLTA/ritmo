@@ -65,7 +65,7 @@ async function demo() {
   await vivo('emom', rodando(1212, emom, 1000, []));
   await vivo('tabata', comecarWod(novaSessao(ha(68), true), 0, tabata));
   await vivo('fortime', rodando(1200, helen, 1000, [98]));
-  await vivo('fim', mudarReps(rodando(2660, segunda, 1915, [65, 130, 196, 262, 330, 420]), 4));
+  await vivo('wodfim', mudarReps(rodando(2660, segunda, 1915, [65, 130, 196, 262, 330, 420]), 4));
   let r = comecarWod(novaSessao(ha(320), true), 0, fran);
   r = { ...r, partes: [{ ...r.partes[0], parou: 281 }] };
   await vivo('recorde', r);
@@ -79,6 +79,10 @@ async function demo() {
     router.back();
     await espera(1800);
   }
+  // o mesmo desenho pesado de antes, para confirmar o que travava
+  router.push('/pesado' as never);
+  await foto('pesado1', 5000);
+  await foto('pesado2', 6000);
   console.log('[demo] FIM');
   await avisa('FIM');
 }
