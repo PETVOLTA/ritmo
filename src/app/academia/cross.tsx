@@ -403,17 +403,17 @@ export default function CrossAoVivo() {
         <ScrollView contentContainerStyle={{ ...base, paddingBottom: S.md }}>
           {topo}
           <View style={{ gap: 2 }}>
-            <Numero cor={contagem || pausado ? GOLD : est.descanso ? '#5C9EFF' : C.white} tam={contagem || est.grande < 60 ? 170 : 150}>
+            <Numero cor={contagem || pausado ? GOLD : est.descanso ? '#5C9EFF' : C.white} tam={contaRounds(w) ? 116 : 150}>
               {contagem ? String(Math.ceil(-e)) : est.desce && est.grande < 60 && w.formato === 'tabata' ? String(est.grande) : mmss(est.grande)}
             </Numero>
             <Text style={{ color: C.muted, fontWeight: '700', textAlign: 'center', fontSize: 16 }}>{legenda}</Text>
           </View>
           {w.formato === 'emom' || w.formato === 'tabata' ? <ProgressBar value={(est.bloco - (contagem ? 1 : 0)) / est.blocos} /> : null}
           {contaRounds(w) ? (
-            <View style={{ alignItems: 'center' }}>
-              <Text style={{ color: C.white, fontSize: 44, fontWeight: '900', fontVariant: ['tabular-nums'] }}>{w.formato === 'fortime' ? `${rounds}/${w.rounds}` : rounds}</Text>
-              <Text style={{ color: C.muted, fontWeight: '700' }}>{rounds === 1 && w.formato === 'amrap' ? 'round' : 'rounds'}</Text>
-            </View>
+            <Row style={{ justifyContent: 'center', alignItems: 'baseline', gap: 8 }}>
+              <Text style={{ color: C.white, fontSize: 40, fontWeight: '900', fontVariant: ['tabular-nums'] }}>{w.formato === 'fortime' ? `${rounds}/${w.rounds}` : rounds}</Text>
+              <Text style={{ color: C.muted, fontWeight: '700', fontSize: 16 }}>{rounds === 1 && w.formato === 'amrap' ? 'round' : 'rounds'}</Text>
+            </Row>
           ) : null}
           <View style={{ gap: 8 }}>
             {w.movs.map((m) => {
@@ -438,7 +438,7 @@ export default function CrossAoVivo() {
           ) : null}
           <Row style={{ gap: 10 }}>
             <Button title={pausado ? 'Continuar' : 'Pausar'} variant="secondary" style={{ flex: 1 }} onPress={alternar} />
-            {rounds ? <Button title="−1 round" variant="ghost" style={{ flex: 1 }} onPress={() => save(menosRound(ref.current ?? s))} /> : null}
+            {rounds ? <Button title="− 1" variant="ghost" style={{ flex: 1 }} onPress={() => save(menosRound(ref.current ?? s))} /> : null}
             <Button title="Parar" variant="ghost" style={{ flex: 1 }} onPress={parar} />
           </Row>
         </View>
