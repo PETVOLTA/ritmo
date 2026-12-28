@@ -4,8 +4,9 @@ import { Fragment, type ReactNode } from 'react';
 import { G, Path } from 'react-native-svg';
 
 import { Image, Svg, Text, View, Zoom } from '@/components/arte';
-import { BRAND_FONT } from '@/components/Brand';
 import { NeonRoute } from '@/components/NeonRoute';
+import { NUM_FONT } from '@/components/ShareCards';
+import { MARCA } from '@/lib/marca-path';
 import { C } from '@/lib/theme';
 
 export type CleanKind = 'lateral' | 'lateralrota' | 'rota3' | 'coluna' | 'grade' | 'linha' | 'etiqueta';
@@ -42,9 +43,12 @@ function Marca({ s, lobo, soLobo }: { s: number; lobo: number; soLobo: boolean }
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <Image source={require('../../assets/images/wolf.png')} style={{ width: h * 1.045, height: h }} contentFit="contain" />
       {soLobo ? null : (
-        <Text style={{ fontFamily: BRAND_FONT, color: C.white, fontSize: s, fontStyle: 'italic', letterSpacing: -0.5, paddingRight: 3 }}>
-          FLOW<Text style={{ color: C.neon }}>RITMO</Text>
-        </Text>
+        <Svg width={(MARCA.w * s) / 1000} height={(MARCA.h * s) / 1000}>
+          <G transform={`scale(${s / 1000}) translate(${-MARCA.x} ${-MARCA.y})`}>
+            <Path d={MARCA.flow} fill={C.white} />
+            <Path d={MARCA.ritmo} fill={C.neon} />
+          </G>
+        </Svg>
       )}
     </View>
   );
@@ -54,8 +58,8 @@ function Numero({ s, align = 'center', grow = false }: { s: Stat; align?: 'cente
   const textAlign = align === 'center' ? ('center' as const) : ('left' as const);
   return (
     <View style={{ alignItems: align, ...(grow ? { flex: 1, minWidth: 0 } : {}) }}>
-      <Text style={{ color: C.white, fontSize: 12, lineHeight: 16, fontWeight: '600', textAlign }}>{s[0]}</Text>
-      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ color: C.white, fontSize: 23, lineHeight: 29, fontWeight: '700', letterSpacing: -0.4, textAlign, fontVariant: ['tabular-nums'] }}>
+      <Text style={{ color: C.white, fontSize: 12, lineHeight: 16, fontWeight: '700', textAlign }}>{s[0]}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ color: C.white, fontSize: 23, lineHeight: 29, fontWeight: '900', letterSpacing: -0.4, textAlign, fontVariant: ['tabular-nums'] }}>
         {s[1]}
       </Text>
     </View>
@@ -83,8 +87,8 @@ function Laterais({ stats, H }: { stats: Stat[]; H: number }) {
           >
             {par.map(([l, v]) => (
               <View key={l} style={{ height: larg / 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Text numberOfLines={1} style={{ color: C.white, fontSize: 12, fontWeight: '600' }}>{l}</Text>
-                <Text numberOfLines={1} style={{ color: C.white, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{v}</Text>
+                <Text numberOfLines={1} style={{ color: C.white, fontSize: 12, fontWeight: '700' }}>{l}</Text>
+                <Text numberOfLines={1} style={{ color: C.white, fontSize: 12, fontWeight: '900', fontVariant: ['tabular-nums'] }}>{v}</Text>
               </View>
             ))}
           </View>
@@ -112,9 +116,9 @@ function Etiqueta({ dia, data, destaque, soLobo }: { dia: string; data: string; 
         <Marca s={20} lobo={56} soLobo={soLobo} />
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 }}>
-        <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: C.white, fontSize: 27, lineHeight: 34, fontWeight: '700', letterSpacing: -0.4 }}>{dia}</Text>
-        <Text style={{ color: C.white, fontSize: 12, lineHeight: 17, fontWeight: '600' }}>{data}</Text>
-        <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: BRAND_FONT, fontStyle: 'italic', color: C.neon, fontSize: 33, lineHeight: 42, marginTop: 14, paddingHorizontal: 5 }}>
+        <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: C.white, fontSize: 27, lineHeight: 34, fontWeight: '900', letterSpacing: -0.4 }}>{dia}</Text>
+        <Text style={{ color: C.white, fontSize: 12, lineHeight: 17, fontWeight: '700' }}>{data}</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: NUM_FONT, color: C.neon, fontSize: 46, lineHeight: 50, marginTop: 10, paddingHorizontal: 6 }}>
           {destaque}
         </Text>
       </View>
@@ -139,7 +143,8 @@ export function CleanCard({ kind, stats, coords, story, soLobo, dia, data, desta
                 <NeonRoute coords={coords} width={252} height={story ? 300 : 230} strokeWidth={4.5} padding={9} limpo />
               </View>
             ) : null}
-            <Laterais stats={stats} H={H} />
+            {/* no feed só cabem 2 pares sem encostar um no outro */}
+            <Laterais stats={story ? stats : stats.slice(0, 4)} H={H} />
           </View>
         );
       case 'rota3':

@@ -38,7 +38,7 @@ async function demo() {
   await identificarTreinos();
   const lista: [string, string, string, string, number][] = [
     ...['rota3', 'lateralrota', 'lateral', 'coluna', 'grade', 'linha', 'etiqueta'].flatMap((k) => [[k, 'story', '0', `${k}-nome`, 1], [k, 'story', '1', `${k}-lobo`, 0], [k, 'feed', '0', `${k}-feed`, 0]] as [string, string, string, string, number][]),
-    ...['chao', 'trajeto', 'gigante', 'peito', 'sticker', 'combo', 'dark', 'splits', 'marcas', 'pr'].map((k) => [k, 'story', '0', `velho-${k}`, 1] as [string, string, string, string, number]),
+    ['chao', 'story', '0', 'velho-chao', 0], ['gigante', 'story', '0', 'velho-gigante', 0],
     ['chao', 'story', '1', 'velho-chao-lobo', 0],
   ];
   const semRota = insertActivity({ type: 'gym', title: 'Academia', description: '', start_ts: Date.now() - 9e7, end_ts: Date.now() - 8.7e7, distance: 0, moving_time: 3120, elapsed_time: 3120, elev_gain: 0, max_speed: 0, calories: 410, gear_id: null, effort: null, photo_uri: null, avg_hr: 128, max_hr: 161, manual: 1, preview: null, source: 'manual' }, null);
