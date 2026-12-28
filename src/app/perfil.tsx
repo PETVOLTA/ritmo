@@ -185,6 +185,7 @@ export default function Profile() {
       <GarminItem />
       <PolarItem />
       <ZeppItem />
+      <AmazfitItem />
       <ListItem
         icon="square.and.arrow.down"
         title="Importar arquivo GPX"
@@ -363,6 +364,20 @@ function PolarItem() {
       subtitle={connected ? 'Treinos do relógio chegam sozinhos · toque para opções' : 'Conexão direta com o Polar Flow: mapa e FC'}
       right={connected ? <Icon name="checkmark.circle.fill" size={22} color={C.neon} /> : undefined}
       onPress={() => void onPress()}
+    />
+  );
+}
+
+/** Página do FLOWRITMO dentro do treino do Amazfit: treinos montados aqui, no relógio. */
+function AmazfitItem() {
+  const ligado = useData(() => kvGet<boolean>('amazfitLigado', false));
+  return (
+    <ListItem
+      icon="stopwatch"
+      title="Treinos no Amazfit"
+      subtitle={ligado ? 'Relógio ligado · seus treinos montados aparecem nele' : 'Leve seus tiros e o seu HYROX para o relógio'}
+      right={ligado ? <Icon name="checkmark.circle.fill" size={22} color={C.neon} /> : undefined}
+      onPress={() => router.push('/amazfit')}
     />
   );
 }

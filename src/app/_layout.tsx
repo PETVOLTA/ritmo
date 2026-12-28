@@ -20,6 +20,7 @@ import { importPolar, polarStatus, setPolarConnected } from '@/lib/polar';
 import { backfillRecentHeartRate, importWatchWorkouts } from '@/lib/health';
 import { acharCodigo } from '@/lib/plano-link';
 import { syncActivity, syncPending } from '@/lib/social';
+import { amazfitStatus, buscarResultadosAmazfit, enviarTreinosAmazfit } from '@/lib/amazfit';
 import { importZepp, setZeppConnected, zeppStatus } from '@/lib/zepp';
 import { identificarTreinos } from '@/lib/tipo-db';
 import { C } from '@/lib/theme';
@@ -75,7 +76,15 @@ function syncCloud() {
     if (!st) return;
     setZeppConnected(st.connected);
     if (st.connected) await importZepp();
-  })().catch(() => null);
+  })()
+    .catch(() => null)
+    // depois dos treinos: página do relógio (manda os montados e junta o tempo de cada etapa)
+    .then(async () => {
+      await amazfitStatus();
+      await enviarTreinosAmazfit();
+      await buscarResultadosAmazfit();
+    })
+    .catch(() => null);
 }
 
 export default function RootLayout() {
@@ -202,6 +211,7 @@ export default function RootLayout() {
           <Stack.Screen name="goals" options={{ title: 'Metas' }} />
           <Stack.Screen name="metabolismo" options={{ title: 'Metabolismo e calorias' }} />
           <Stack.Screen name="relogios" options={{ title: 'Escolha seu relógio' }} />
+          <Stack.Screen name="amazfit" options={{ title: 'Treinos no Amazfit' }} />
           <Stack.Screen name="records" options={{ title: 'Recordes pessoais' }} />
           <Stack.Screen name="mapa/[id]" options={{ title: 'Mapa', presentation: 'fullScreenModal' }} />
           <Stack.Screen name="social/atletas" options={{ title: 'Atletas' }} />
