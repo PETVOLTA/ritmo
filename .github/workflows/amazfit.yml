@@ -30,8 +30,12 @@ jobs:
           find aberto -type f | head -40
           cat aberto/manifest.json || true
           for z in $(find aberto -name '*.zpk'); do echo "== $z"; mkdir -p "x/$(basename $z)"; unzip -q -o "$z" -d "x/$(basename $z)"; find "x/$(basename $z)" -name device.zip -exec unzip -l {} \; ; done
-          cp $(find aberto -name '*.zpk') saida/
-          cp aberto/manifest.json saida/ || true
+          python3 - <<'PY'
+          import json, shutil
+          for z in json.load(open('aberto/manifest.json'))['zpks']:
+              p = z['platforms'][0]
+              shutil.copy('aberto/' + z['name'], f"saida/flowritmo-{p['screenType']}-{p['screenResolution']}-{p['cpuPlatform']}.zpk")
+          PY
           ls -la saida
       - name: Publicar para teste
         run: |
