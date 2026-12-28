@@ -37,6 +37,12 @@ jobs:
               shutil.copy('aberto/' + z['name'], f"saida/flowritmo-{p['screenType']}-{p['screenResolution']}-{p['cpuPlatform']}.zpk")
           PY
           ls -la saida
+      - name: Pacote da loja
+        run: |
+          mkdir -p /tmp/loja && cp -r . /tmp/loja/p && cd /tmp/loja/p && rm -rf dist aberto x saida
+          node teste/loja.mjs && timeout 300 npx zeus build < /dev/null
+          unzip -p dist/*.zab manifest.json; echo
+          cp dist/*.zab "$GITHUB_WORKSPACE/saida/flowritmo-loja.zab"
       - name: Publicar para teste
         run: |
           cd saida && git init -q -b amazfit-pacote && git add -A

@@ -1,3 +1,5 @@
 import { BaseApp } from '@zeppos/zml/base-app'
+import { LOJA } from './lib/variante'
 
-App(BaseApp({ globalData: {}, onCreate() {}, onDestroy() {} }))
+const app = { globalData: {}, onCreate() {}, onDestroy() {} }
+App(LOJA ? app : BaseApp(app))

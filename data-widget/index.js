@@ -9,6 +9,7 @@ import { getDistanceUnit, DISTANCE_UNIT_IMPERIAL } from '@zos/settings'
 import { localStorage } from '@zos/storage'
 import { PLANOS, planoDe, novoGuia, etapaAtual, proximaEtapa, falta, parte, andar, pular, resumo, lerTempo, lerDistancia, lerPace, relogio, ritmo, km } from '../lib/guia'
 import { BasePage } from '@zeppos/zml/base-page'
+import { LOJA } from '../lib/variante'
 import { lerPlanos, distancia, resultadoGuia, resultadoProva } from '../lib/planos'
 import { DIVISOES, FORMATOS, novaProva, provaDoPlano, etapasDe, terminou, avancar, desfazer, somas, cronometro } from '../lib/hyrox'
 
@@ -21,6 +22,7 @@ const BOTAO = 0x26302a
 const NUM = 'fonts/numeros.ttf'
 const SORA = 'fonts/sora.ttf'
 const LUGAR = 'guia'
+const PROVA = LOJA ? 'Prova híbrida' : 'HYROX'
 const ULTIMA = 'ultimoHyrox'
 const CATEGORIA = 'categoria'
 const NUVEM = 'nuvem' // { chave, codigo, ate, ligado, planos }
@@ -241,6 +243,11 @@ function linha(y, nome, resumoTxt, forte, acao) {
 function telaInicio() {
   texto(58, 40, 28, 'FLOWRITMO', VERDE)
   const n = nuvem.planos ? nuvem.planos.length : 0
+  if (LOJA) {
+    if (dados.d !== null) linha(136, 'Tiros', '6 × 400 m ou 5 × 1 km', true, ir('tiros'))
+    linha(dados.d !== null ? 236 : 136, PROVA, 'completa, meia ou estações', dados.d === null, ir('hyrox'))
+    return
+  }
   linha(112, 'Meus treinos', !nuvem.ligado ? 'montados no iPhone' : n ? n + (n === 1 ? ' treino' : ' treinos') + ' do iPhone' : 'monte no iPhone', true, abrirMeus)
   // sem distância (treino de academia, por exemplo) não tem como contar os metros dos tiros
   if (dados.d !== null) linha(206, 'Tiros', '6 × 400 m ou 5 × 1 km', false, ir('tiros'))
@@ -248,7 +255,7 @@ function telaInicio() {
 }
 function telaTiros() {
   texto(58, 40, 28, 'TIROS', VERDE)
-  const lista = [PLANOS[1], PLANOS[2], PLANOS[0]]
+  const lista = LOJA ? [PLANOS[1], PLANOS[2]] : [PLANOS[1], PLANOS[2], PLANOS[0]]
   lista.forEach((p, i) => linha(106 + i * 90, p.nome, p.resumo, i === 0, () => comecar(p)))
   botao(382, 140, 48, 'VOLTAR', BOTAO, BRANCO, ir('inicio'), undefined, 20)
 }
@@ -363,7 +370,7 @@ function telaHyrox() {
     desenhada = ''
     mostrar()
   }, undefined, 21)
-  FORMATOS.forEach((f, n) => linha(108 + n * 90, f[1], f[2], n === 0, () => comecarProva(f[0])))
+  FORMATOS.forEach((f, n) => linha(108 + n * 90, LOJA ? f[1].replace('Meio HYROX', 'Meia prova') : f[1], f[2], n === 0, () => comecarProva(f[0])))
   if (ultima()) {
     botao(384, 120, 48, 'VOLTAR', BOTAO, BRANCO, ir('inicio'), 114, 20)
     botao(384, 120, 48, 'ÚLTIMO', BOTAO, BRANCO, ir('ultima'), 246, 20)
@@ -565,10 +572,10 @@ const bater = () => {
   dados.bpm = b > 0 ? b : '--'
 }
 
-DataWidget(BasePage({
+const opcoes = {
   build() {
-    eu = this
-    nuvem = tentar(() => JSON.parse(ler(NUVEM))) || {}
+    eu = LOJA ? null : this
+    nuvem = (!LOJA && tentar(() => JSON.parse(ler(NUVEM)))) || {}
     if (nuvem.ligado) falar() // já deixa os treinos do iPhone prontos
     tentar(() => {
       coracao = new HeartRate()
@@ -595,4 +602,5 @@ DataWidget(BasePage({
     tentar(() => coracao.offCurrentChange(bater))
     acender(false)
   },
-}))
+}
+DataWidget(LOJA ? opcoes : BasePage(opcoes))
