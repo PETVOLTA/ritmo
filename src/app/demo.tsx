@@ -53,6 +53,14 @@ async function demo() {
     await espera(1800);
   };
   const ha = (seg: number) => Date.now() - seg * 1000;
+  // tela antiga, na mesma ordem em que travou
+  setCross(novaParte(todo(ha(2892)), 2692, 'alongamento', '')); emitDataChange();
+  router.push('/pesado' as never);
+  await foto('pesado1', 5000);
+  await foto('pesado2', 8000);
+  router.back();
+  await espera(3000);
+  await avisa('depois');
   await vivo('todo', novaParte(todo(ha(2892)), 2692, 'alongamento', ''));
   const rodando = (seg: number, w: Wod, antes: number, rounds: number[]) => {
     let s = novaParte(novaSessao(ha(seg), false), 0, 'aquecimento', '');
@@ -79,10 +87,6 @@ async function demo() {
     router.back();
     await espera(1800);
   }
-  // o mesmo desenho pesado de antes, para confirmar o que travava
-  router.push('/pesado' as never);
-  await foto('pesado1', 5000);
-  await foto('pesado2', 6000);
   console.log('[demo] FIM');
   await avisa('FIM');
 }
