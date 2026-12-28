@@ -4,6 +4,7 @@ import { emitDataChange, kvGet, kvSet, personalRecords } from './db';
 import { thresholdPace } from './geo';
 import { etapasAquecimento, MEU_PADRAO, type AquecKey, type Trecho } from './warmup';
 import { syncWatchPlans } from './watch-sync';
+import { enviarTreinosAmazfit } from './amazfit';
 import type { Workout } from './workout-plan';
 
 export * from './workout-plan';
@@ -15,15 +16,19 @@ export function listWorkouts(): Workout[] {
 export function getWorkout(id: string | null | undefined): Workout | null {
   return id ? listWorkouts().find((w) => w.id === id) ?? null : null;
 }
+function mandarParaRelogios() {
+  syncWatchPlans();
+  void enviarTreinosAmazfit().catch(() => null); // sem internet: vai na próxima abertura do app
+}
 export function saveWorkout(w: Workout) {
   const all = listWorkouts().filter((x) => x.id !== w.id);
   kvSet('workouts', [w, ...all]);
-  syncWatchPlans();
+  mandarParaRelogios();
   emitDataChange();
 }
 export function deleteWorkout(id: string) {
   kvSet('workouts', listWorkouts().filter((x) => x.id !== id));
-  syncWatchPlans();
+  mandarParaRelogios();
   if (selectedWorkoutId() === id) selectWorkout(null);
   emitDataChange();
 }

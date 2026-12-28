@@ -9,7 +9,9 @@ import { Opcao } from '@/components/nutricao';
 import { Text } from '@/components/Text';
 import { Button, Card, Field, Icon, Row } from '@/components/ui';
 import { DIAS, fmtKg, getSemana, ORDEM_DIAS, tituloFicha } from '@/lib/academia';
+import { textoMov, tituloFormato } from '@/lib/cross-plan';
 import { acharCodigo, type FichaPlano, type Plano } from '@/lib/plano-link';
+import { emitDataChange, kvSet } from '@/lib/db';
 import { buscarPlano, importarPlano } from '@/lib/planos';
 import { C, F, S } from '@/lib/theme';
 import { distText, flatten, KIND_COLOR, paceText, totals } from '@/lib/workouts';
@@ -76,6 +78,15 @@ export default function Importar() {
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     router.back();
     const corrida = plano.tipo === 'corrida';
+    if (plano.tipo === 'cross') {
+      kvSet('academiaAba', 'cross');
+      emitDataChange();
+      setTimeout(() => {
+        router.navigate('/(tabs)/academia');
+        Alert.alert('WOD importado', 'Está em Meus WODs, na Academia.');
+      }, 400);
+      return;
+    }
     setTimeout(() => {
       router.navigate(corrida ? '/(tabs)/record' : '/(tabs)/academia');
       Alert.alert('Treino importado', corrida ? (usar ? 'Já está escolhido na página Gravar.' : 'Está guardado em Treinos guiados.') : usar ? 'Sua semana já está montada.' : 'As fichas estão em "Sem dia definido", na Academia.');
@@ -85,6 +96,7 @@ export default function Importar() {
   const corrida = plano?.corrida ?? null;
   const ordenadas = plano ? [...plano.fichas].sort((a, b) => (a.dia == null ? 9 : ORDEM_DIAS.indexOf(a.dia)) - (b.dia == null ? 9 : ORDEM_DIAS.indexOf(b.dia))) : [];
   const etapas = corrida ? flatten(corrida) : [];
+  const wod = plano?.wod ?? null;
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Stack.Screen options={{ title: 'Importar treino' }} />
@@ -109,11 +121,16 @@ export default function Importar() {
             </Card>
             <View style={{ gap: 2 }}>
               <Text style={[F.title, { color: C.white }]}>{plano.nome}</Text>
-              <Text style={{ color: C.muted }}>{corrida ? `${distText(totals(corrida).meters)} · ${etapas.length} etapas` : 'Confira antes de colocar na sua semana'}</Text>
+              <Text style={{ color: C.muted }}>{wod ? `${tituloFormato(wod)} · ${wod.nivel}` : corrida ? `${distText(totals(corrida).meters)} · ${etapas.length} etapas` : 'Confira antes de colocar na sua semana'}</Text>
             </View>
             <View>
               {ordenadas.map((f) => (
                 <Linha key={f.ficha.id} f={f} />
+              ))}
+              {wod?.movs.map((m) => (
+                <Text key={m.id} style={{ color: C.white, fontWeight: '700', paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.graphite }}>
+                  {textoMov(m)}
+                </Text>
               ))}
               {etapas.slice(0, 40).map((e, i) => (
                 <Row key={i} style={{ gap: 10, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: C.graphite }}>
@@ -126,6 +143,8 @@ export default function Importar() {
                 </Row>
               ))}
             </View>
+            {wod ? null : (
+              <>
             <Opcao
               titulo={corrida ? 'Usar na próxima corrida' : temSemana ? 'Substituir minha semana' : 'Montar minha semana'}
               sub={corrida ? 'Fica escolhido na página Gravar' : temSemana ? 'Suas fichas de hoje continuam guardadas' : 'Cada treino entra no seu dia'}
@@ -133,6 +152,8 @@ export default function Importar() {
               onPress={() => setUsar(true)}
             />
             <Opcao titulo="Só guardar, uso depois" sub={corrida ? 'Vai para Treinos guiados' : 'Ficam em "Sem dia definido"'} ativo={!usar} onPress={() => setUsar(false)} />
+              </>
+            )}
             {!corrida ? <Text style={{ color: C.muted, fontSize: 13, lineHeight: 19 }}>Ajuste as cargas para o seu nível. Na dúvida, fale com quem montou o treino.</Text> : null}
           </>
         )}

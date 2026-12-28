@@ -45,6 +45,17 @@ enum Demo {
         case "guia": AoVivoGuia().onAppear { encherGuia(t, 0) }
         case "guiadescanso": AoVivoGuia().onAppear { encherGuia(t, 1) }
         case "guialista": AoVivoGuia(aba: 3).onAppear { encherGuia(t, 1) }
+        case "cross": AoVivoCross().onAppear { encherCross(t, 0) }
+        case "crossamrap": AoVivoCross().onAppear { encherCross(t, 1) }
+        case "crossemom": AoVivoCross().onAppear { encherCross(t, 2) }
+        case "crossfortime": AoVivoCross().onAppear { encherCross(t, 3) }
+        case "crosstabata": AoVivoCross().onAppear { encherCross(t, 4) }
+        case "crossfim": AoVivoCross().onAppear { encherCross(t, 5) }
+        case "crosspartes": AoVivoCross(aba: 2).onAppear { encherCross(t, 0) }
+        case "crosscontroles": AoVivoCross(aba: 0).onAppear { encherCross(t, 1) }
+        case "crossresumo": Resumo().onAppear { encherCross(t, 6) }
+        case "crossopcoes": NavigationStack { CrossOpcoes() }
+        case "rodacross": Raiz().onAppear { rodarCross(t) }
         case "hyroxopcoes": NavigationStack { HyroxOpcoes() }
         default: Raiz()
         }
@@ -97,6 +108,61 @@ enum Demo {
             }
             let acabou = plano ? t.guia?.terminou == true : t.prova?.terminou == true
             if acabou, !pediu, t.fase == .ativo || t.fase == .pausado { pediu = true; diz("finalizar"); t.finalizar() }
+            if t.fase == .resumo, !t.conferencia.isEmpty { print("[auto] \(t.conferencia)"); diz("FIM"); r.invalidate() }
+            if n > 90 { diz("DESISTI"); r.invalidate() }
+        }
+    }
+
+    static func encherCross(_ t: Treino, _ qual: Int) {
+        encher(t, qual == 6 ? .resumo : .ativo)
+        let m = { (q: String, n: String, c: String) in MovCross(qtd: q, nome: n, carga: c) }
+        var s = SessaoCross()
+        s.novaParte("aquecimento", "Aquecimento", 0)
+        s.novaParte("forca", "Força", 600)
+        var w = Wod.rapido(.amrap, minutos: 12)
+        w.movs = [m("10", "Thruster", "43 kg"), m("15", "Kettlebell Swing", "24 kg"), m("200 m", "Corrida", "")]
+        var agora = 1565.0
+        if qual == 2 { w = .rapido(.emom, minutos: 12); w.movs = [m("10", "Power Clean", ""), m("12", "Burpee", "")] }
+        if qual == 3 { w = .rapido(.fortime); w.nome = "Fran"; w.movs = [m("21-15-9", "Thruster", "43 kg"), m("21-15-9", "Pull-up", "")] }
+        if qual == 4 { w = .rapido(.tabata); w.movs = [m("", "Air Squat", "")] }
+        if qual > 0 {
+            s.comecarWod(w, 1000)
+            if qual == 1 || qual > 4 { for i in 1...4 { s.maisRound(1010 + Double(i) * 66) } }
+            agora = [0, 1286, 1212, 1231, 1083, 1740, 2600][qual]
+            if qual > 4 { s.mudarReps(8) }
+            if qual == 6 { s.novaParte("alongamento", "Alongamento", 2300); s.fecharParte(2600) }
+        }
+        t.cross = s
+        t.tempoDemo = agora
+        t.tempoFinal = agora
+        t.calorias = 312
+        t.batimento = qual == 0 ? 128 : 163
+    }
+
+    /// Treino inteiro de verdade no simulador: aquece, faz um For Time com voltas e um AMRAP de 1 min, salva.
+    static func rodarCross(_ t: Treino) {
+        func diz(_ q: String) {
+            print("[auto] \(q) fase=\(t.fase) tempo=\(Int(t.tempo())) parte=\(t.cross?.atual?.nome ?? "-") rounds=\(t.cross?.atual?.rounds.count ?? 0) bpm=\(Int(t.batimento)) erro=\(t.erro ?? "-")")
+            fflush(stdout)
+        }
+        t.preparar(.cross, cross: SessaoCross())
+        var n = 0, passo = 0
+        Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { r in
+            n += 1
+            diz("\(n * 5)s passo \(passo)")
+            let fim = t.cross?.atual?.acabou(t.tempo()) == true
+            switch passo {
+            case 0 where t.fase == .ativo: t.crossParte("aquecimento", "Aquecimento"); passo = 1
+            case 1 where t.tempo() > 12:
+                var w = Wod.rapido(.fortime); w.rounds = 3; w.nome = "Teste"; w.movs = [MovCross(qtd: "5", nome: "Burpee", carga: "")]
+                t.crossComecar(w); passo = 2
+            case 2: if fim { t.crossVoltar(); passo = 3 } else { t.crossMarcar() }
+            case 3: t.alternarPausa(); passo = 4
+            case 4: t.alternarPausa(); passo = 5
+            case 5 where t.fase == .ativo: t.crossComecar(.rapido(.amrap, minutos: 1)); passo = 6
+            case 6: if fim { t.crossReps(7); t.finalizar(); passo = 7 } else { t.crossMarcar() }
+            default: break
+            }
             if t.fase == .resumo, !t.conferencia.isEmpty { print("[auto] \(t.conferencia)"); diz("FIM"); r.invalidate() }
             if n > 90 { diz("DESISTI"); r.invalidate() }
         }

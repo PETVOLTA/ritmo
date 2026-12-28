@@ -45,7 +45,7 @@ const MARCAS: Marca[] = [
       'Em "Permitir que o Zepp grave", ligue Treinos e Rotas.',
       'Depois de cada treino, abra o Zepp para o relógio sincronizar.',
     ],
-    obs: 'Use o app Zepp (não o "Zepp Life", que manda só passos e sono).',
+    obs: 'O jeito mais fácil é Perfil → Conectar Amazfit (conexão direta com a Zepp). O caminho acima, pelo app Saúde, também funciona. Use o app Zepp, não o "Zepp Life".',
   },
   {
     key: 'polar',

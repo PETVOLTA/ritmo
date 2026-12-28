@@ -1,12 +1,13 @@
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
-import { ActionSheetIOS, Alert, Pressable, ScrollView, View } from 'react-native';
+import { ActionSheetIOS, ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
 import { Button, Chip, Empty, Icon, Label } from '@/components/ui';
 import { DIVISIONS, FORMATOS, hyroxWorkout, type Division, type Formato } from '@/lib/hyrox';
-import { getProfile } from '@/lib/db';
+import { getProfile, kvGet } from '@/lib/db';
+import { diaGarmin, enviarTreinoGarmin } from '@/lib/garmin';
 import { planoCorrida } from '@/lib/plano-link';
 import { enviarPlano, meuNome } from '@/lib/planos';
 import { C, S } from '@/lib/theme';
@@ -35,6 +36,7 @@ export default function Treinos() {
   const list = useData(listWorkouts);
   const selected = useData(selectedWorkoutId);
   const [hx, setHx] = useState(false);
+  const [enviando, setEnviando] = useState<string | null>(null);
   const [division, setDivision] = useState<Division>(getProfile().sex === 'F' ? 'open-f' : 'open-m');
   const [formato, setFormato] = useState<Formato>('completo');
 
@@ -42,10 +44,34 @@ export default function Treinos() {
     selectWorkout(w.id);
     router.back();
   };
+  const garmin = (w: Workout) => {
+    if (!kvGet<boolean>('garminConnected', false)) {
+      Alert.alert('Conecte o Garmin primeiro', 'Em Perfil, toque em Conectar Garmin. Depois volte aqui e envie o treino.', [
+        { text: 'Agora não', style: 'cancel' },
+        { text: 'Abrir Perfil', onPress: () => router.push('/perfil') },
+      ]);
+      return;
+    }
+    const dias: (string | null)[] = [diaGarmin(0), diaGarmin(1), null];
+    ActionSheetIOS.showActionSheetWithOptions({ title: `Enviar "${w.name}" para o Garmin`, message: 'Quando você vai fazer?', options: ['Cancelar', 'Hoje', 'Amanhã', 'Só guardar na lista de treinos'], cancelButtonIndex: 0, userInterfaceStyle: 'dark' }, (i) => {
+      if (!i) return;
+      setEnviando(w.id);
+      enviarTreinoGarmin(w, dias[i - 1])
+        .then(({ semCalendario }) =>
+          Alert.alert(
+            'Treino enviado!',
+            `Agora sincronize o relógio com o app Garmin Connect. No relógio, abra Corrida e procure em Treinos.${semCalendario ? ' Não deu para marcar o dia no calendário, mas ele está na sua lista de treinos.' : ''}${w.blocks.some((b) => b.type === 'step' && b.step.kind === 'station') ? '\n\nAperte LAP no relógio para fechar cada etapa.' : ''}`,
+          ),
+        )
+        .catch((e: Error) => Alert.alert('Não enviou', e.message))
+        .finally(() => setEnviando(null));
+    });
+  };
   const compartilhar = (w: Workout) =>
-    ActionSheetIOS.showActionSheetWithOptions({ title: w.name, options: ['Cancelar', 'Enviar o treino por link', 'Fazer imagem para postar'], cancelButtonIndex: 0, userInterfaceStyle: 'dark' }, (i) => {
-      if (i === 1) void enviarPlano(planoCorrida(w, meuNome())).catch((e: Error) => Alert.alert('Não enviou', e.message));
-      if (i === 2) router.push(`/share/treino/${w.id}`);
+    ActionSheetIOS.showActionSheetWithOptions({ title: w.name, options: ['Cancelar', 'Enviar para o Garmin', 'Enviar o treino por link', 'Fazer imagem para postar'], cancelButtonIndex: 0, userInterfaceStyle: 'dark' }, (i) => {
+      if (i === 1) setTimeout(() => garmin(w), 350); // espera este menu fechar para abrir o próximo
+      if (i === 2) void enviarPlano(planoCorrida(w, meuNome())).catch((e: Error) => Alert.alert('Não enviou', e.message));
+      if (i === 3) router.push(`/share/treino/${w.id}`);
     });
   const remove = (w: Workout) =>
     Alert.alert(`Apagar "${w.name}"?`, undefined, [
@@ -130,8 +156,8 @@ export default function Treinos() {
                   {distText(tot.meters)} · ~{timeText(tot.seconds)} · {tot.steps} etapas
                 </Text>
               </View>
-              <Pressable onPress={() => compartilhar(w)} hitSlop={8} accessibilityLabel={`Compartilhar ${w.name}`}>
-                <Icon name="square.and.arrow.up" size={20} color={C.white} />
+              <Pressable disabled={enviando === w.id} onPress={() => compartilhar(w)} hitSlop={8} accessibilityLabel={`Compartilhar ${w.name}`}>
+                {enviando === w.id ? <ActivityIndicator color={C.neon} /> : <Icon name="square.and.arrow.up" size={20} color={C.white} />}
               </Pressable>
               <Pressable
                 onPress={() => use(w)}

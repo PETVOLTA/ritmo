@@ -43,6 +43,8 @@ import { sprint100 } from '@/lib/social-geo';
 import { VISIBILITY, type Visibility } from '@/lib/types';
 import { GOLD } from '@/components/ShareCards';
 import { hyroxCalories, hyroxSplit } from '@/lib/hyrox';
+import { CrossResult } from '@/components/cross';
+import { crossDaAtividade } from '@/lib/cross';
 import { fmtKg, registroDaAtividade, type Registro } from '@/lib/academia';
 import { paceSemAquecimento } from '@/lib/warmup';
 import type { GuidedResult } from '@/lib/guided';
@@ -61,6 +63,7 @@ export default function ActivityDetail() {
   const profile = useData(getProfile);
   const guided = useMemo(() => getGuided(id), [id]);
   const gym = useMemo(() => registroDaAtividade(id), [id]);
+  const cross = useMemo(() => crossDaAtividade(id), [id]);
   const [loadingHr, setLoadingHr] = useState(false);
 
   const sprint = useMemo(() => (a ? sprint100(track, a.type) : null), [track, a]);
@@ -224,6 +227,7 @@ export default function ActivityDetail() {
 
           {guided?.laps.some((l) => l.kind === 'station') ? <HyroxResult g={guided} weight={profile.weight} /> : null}
           {gym?.items.length ? <GymResult r={gym} /> : null}
+          {cross?.partes.length ? <CrossResult r={cross} /> : null}
 
           {a.photo_uri ? <Image source={{ uri: a.photo_uri }} style={{ width: '100%', height: 300, borderRadius: R.md }} contentFit="cover" /> : null}
 

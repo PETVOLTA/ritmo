@@ -35,6 +35,9 @@ final class Treino: NSObject, ObservableObject {
     @Published var prova: Prova?
     /// Só nos treinos montados no iPhone (tiros, intervalados)
     @Published var guia: Guia?
+    /// Só no Cross
+    @Published var cross: SessaoCross?
+    private var crossAntes: Double?
     @Published var erro: String?
 
     private let saude = HKHealthStore()
@@ -81,12 +84,13 @@ final class Treino: NSObject, ObservableObject {
         if p.temEstacao { preparar(.hyrox, prova: Prova(plano: p)) } else { preparar(esteira ? .esteira : .corrida, guia: Guia(p)) }
     }
 
-    func preparar(_ m: Modalidade, prova nova: Prova? = nil, guia novo: Guia? = nil) {
+    func preparar(_ m: Modalidade, prova nova: Prova? = nil, guia novo: Guia? = nil, cross sessaoCross: SessaoCross? = nil) {
         guard fase == .parado else { return }
         limpar()
         modalidade = m
         prova = nova
         guia = novo
+        cross = sessaoCross
         fase = .salvando // tela de espera enquanto pede as permissões
         let minha = ficha
         Task { @MainActor in
@@ -118,6 +122,7 @@ final class Treino: NSObject, ObservableObject {
                 self.gps.startUpdatingLocation() // já vai achando o sinal durante a contagem
             }
             self.fase = .contagem
+            if self.cross != nil { self.comecar() } // o WOD tem a contagem dele; o treino inteiro começa na hora
         }
     }
 
@@ -169,6 +174,7 @@ final class Treino: NSObject, ObservableObject {
             fase = .ativo
             prova?.guardar()
             guia?.guardar()
+            cross?.guardar()
             WKInterfaceDevice.current().play(.start)
             b.beginCollection(withStart: agora) { ok, e in
                 guard !ok else { return }
@@ -182,7 +188,7 @@ final class Treino: NSObject, ObservableObject {
     private func fonte(_ config: HKWorkoutConfiguration) -> HKLiveWorkoutDataSource {
         let f = HKLiveWorkoutDataSource(healthStore: saude, workoutConfiguration: config)
         // no treino funcional o sistema não mede distância sozinho; as corridas do HYROX precisam dela
-        if config.activityType == .crossTraining { f.enableCollection(for: HKQuantityType(.distanceWalkingRunning), predicate: nil) }
+        if modalidade == .hyrox { f.enableCollection(for: HKQuantityType(.distanceWalkingRunning), predicate: nil) }
         return f
     }
 
@@ -201,6 +207,12 @@ final class Treino: NSObject, ObservableObject {
 
     private func ligarGuia() {
         relogio?.invalidate()
+        if cross != nil {
+            let r = Timer(timeInterval: 0.2, repeats: true) { [weak self] _ in self?.guiarCross() }
+            RunLoop.main.add(r, forMode: .common)
+            relogio = r
+            return
+        }
         guard guia != nil else { return }
         let r = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.guiar() }
         RunLoop.main.add(r, forMode: .common)
@@ -249,9 +261,14 @@ final class Treino: NSObject, ObservableObject {
         saude.recoverActiveWorkoutSession { s, _ in
             guard let s else { return }
             DispatchQueue.main.async {
-                let guardada = Prova.guardada(), guiada = Guia.guardada()
+                let guardada = Prova.guardada(), guiada = Guia.guardada(), doCross = SessaoCross.guardada()
                 self.limpar()
                 self.modalidade = Modalidade(config: s.workoutConfiguration)
+                if self.modalidade == .hyrox, guardada == nil, let doCross {
+                    self.modalidade = .cross
+                    self.cross = doCross
+                    doCross.guardar()
+                }
                 let b = s.associatedWorkoutBuilder()
                 b.dataSource = self.fonte(s.workoutConfiguration)
                 if self.modalidade == .corrida || self.modalidade == .esteira, let guiada {
@@ -301,11 +318,100 @@ final class Treino: NSObject, ObservableObject {
         if acabou, fase == .pausado { sessao?.resume() }
     }
 
+    // MARK: Cross
+
+    private func guiarCross() {
+        guard fase == .ativo, let p = cross?.atual, let w = p.wod, p.parou == nil else { crossAntes = nil; return }
+        let e = p.tempoWod(tempo())
+        defer { crossAntes = e }
+        guard let antes = crossAntes, e > antes else { return }
+        let r = WKInterfaceDevice.current()
+        if antes < 0 {
+            let falta = Int((-e).rounded(.up))
+            if e >= 0 { r.play(.start) } else if falta <= 3, falta != Int((-antes).rounded(.up)) { r.play(.click) }
+            return
+        }
+        switch w.aviso(antes, e) {
+        case .bloco: r.play(.start)
+        case .descanso: r.play(.stop)
+        case .minuto: r.play(.notification)
+        case .tres, .dois, .um: r.play(.click)
+        case .fim: crossAcabou()
+        case nil: break
+        }
+    }
+
+    /// Só o WOD: o tempo do treino para junto, como no HYROX; falta só confirmar.
+    private func crossAcabou() {
+        WKInterfaceDevice.current().play(.success)
+        cross?.guardar()
+        if cross?.soWod == true { sessao?.pause() }
+    }
+
+    /// +1 round ou terminei
+    func crossMarcar() {
+        guard fase == .ativo, let p = cross?.atual, let w = p.wod, !p.acabou(tempo()), Date().timeIntervalSince(ultimoToque) > 1 else { return }
+        ultimoToque = Date()
+        if w.contaRounds { cross?.maisRound(tempo()) } else { cross?.terminar(tempo()) }
+        if cross?.atual?.acabou(tempo()) == true { crossAcabou() } else {
+            WKInterfaceDevice.current().play(.directionUp)
+            cross?.guardar()
+        }
+    }
+
+    func crossMenosRound() {
+        guard let p = cross?.atual, !p.rounds.isEmpty else { return }
+        cross?.menosRound()
+        cross?.guardar()
+        WKInterfaceDevice.current().play(.click)
+        if p.parou != nil, cross?.soWod == true, fase == .pausado { sessao?.resume() }
+    }
+
+    func crossParar() {
+        guard fase == .ativo, let p = cross?.atual, p.wod != nil, !p.acabou(tempo()) else { return }
+        if p.tempoWod(tempo()) > 0 {
+            cross?.terminar(tempo())
+            crossAcabou()
+        } else {
+            cross?.desistir()
+            cross?.soWod = false
+            cross?.guardar()
+        }
+    }
+
+    func crossReps(_ n: Int) {
+        cross?.mudarReps(n)
+        cross?.guardar()
+    }
+
+    /// Fecha o WOD e volta para o tempo do treino inteiro
+    func crossVoltar() {
+        cross?.fecharParte(tempo())
+        cross?.soWod = false
+        cross?.guardar()
+        if fase == .pausado { sessao?.resume() }
+    }
+
+    func crossParte(_ tipo: String, _ nome: String) {
+        guard fase == .ativo else { return }
+        cross?.novaParte(tipo, nome, tempo())
+        cross?.guardar()
+        WKInterfaceDevice.current().play(.click)
+    }
+
+    func crossComecar(_ w: Wod) {
+        guard fase == .ativo else { return }
+        cross?.comecarWod(w, tempo())
+        cross?.guardar()
+        WKInterfaceDevice.current().play(.click)
+    }
+
     func finalizar() {
         guard let sessao, fase == .ativo || fase == .pausado else { return }
         tempoFinal = tempo()
         prova?.fecharParcial(tempo: tempoFinal, distancia: distancia)
         guia?.fecharParcial(t: tempoFinal, d: max(distancia, maiorEstimativa))
+        cross?.fecharParte(tempoFinal)
         fase = .salvando
         let fim = Date()
         sessao.stopActivity(with: fim) // continua em .stopped, no delegate
@@ -350,6 +456,7 @@ final class Treino: NSObject, ObservableObject {
                 "FlowritmoPausas": pausas(b.workoutEvents, fim),
             ]
             if let prova { marcas.merge(prova.marcas) { $1 } }
+            if let m = cross?.paraSaude(tempoFinal) { marcas["FlowritmoCross"] = m }
             if let g = guia, !g.trechos.isEmpty, let m = g.paraSaude { marcas["FlowritmoPlano"] = m }
             try? await b.addMetadata(marcas)
             passo = "salvando"
@@ -444,7 +551,7 @@ final class Treino: NSObject, ObservableObject {
             if km > 0 { parciais = [Parcial(km: km, segundos: 0)] }
             return
         }
-        guard prova == nil, guia == nil, km > (parciais.last?.km ?? 0) else { return } // no HYROX e nos treinos guiados quem conta são as etapas
+        guard prova == nil, guia == nil, cross == nil, km > (parciais.last?.km ?? 0) else { return } // no HYROX e nos treinos guiados quem conta são as etapas
         let p = Parcial(km: km, segundos: t - tempoUltimoKm)
         tempoUltimoKm = t
         parciais.append(p)
@@ -486,6 +593,9 @@ final class Treino: NSObject, ObservableObject {
         semLocalizacao = false
         prova = nil
         guia = nil
+        cross = nil
+        crossAntes = nil
+        SessaoCross.esquecer()
         relogio?.invalidate()
         relogio = nil
         medidaEm = .distantPast

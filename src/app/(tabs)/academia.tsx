@@ -5,6 +5,7 @@ import { ActionSheetIOS, AppState, Pressable, ScrollView, View } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { comecarFicha } from '@/components/academia';
+import { AbaCross, CrossEmAndamento } from '@/components/cross';
 import { Text } from '@/components/Text';
 import { Button, Icon, Label, Row } from '@/components/ui';
 import {
@@ -29,6 +30,7 @@ import {
   type DiaDaSemana,
   type Ficha,
 } from '@/lib/academia';
+import { emitDataChange, kvGet, kvSet } from '@/lib/db';
 import { C, F, S } from '@/lib/theme';
 import { useData } from '@/lib/useData';
 
@@ -140,6 +142,7 @@ export default function Academia() {
   const hist = useData(historico);
   const sessao = useData(getSessao);
   const semana = useData(getSemana);
+  const aba = useData(() => kvGet<'musculacao' | 'cross'>('academiaAba', 'musculacao'));
   // relê a data ao abrir a aba ou voltar para o app: o "hoje" muda à meia-noite
   const [agora, setAgora] = useState(() => Date.now());
   useFocusEffect(useCallback(() => setAgora(Date.now()), []));
@@ -160,6 +163,24 @@ export default function Academia() {
       contentContainerStyle={{ padding: S.md, paddingTop: insets.top + S.md, gap: S.md, paddingBottom: 140 }}>
       <Text style={[F.title, { color: C.white, fontSize: 30 }]}>Academia</Text>
 
+      <View style={{ flexDirection: 'row', backgroundColor: C.card, borderRadius: 14, padding: 4 }}>
+        {(['musculacao', 'cross'] as const).map((k) => (
+          <Pressable
+            key={k}
+            onPress={() => {
+              kvSet('academiaAba', k);
+              emitDataChange();
+            }}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: aba === k }}
+            style={{ flex: 1, height: 42, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: aba === k ? C.neon : 'transparent' }}>
+            <Text style={{ color: aba === k ? C.bg : C.muted, fontWeight: '800', fontSize: 15 }}>{k === 'cross' ? 'Cross' : 'Musculação'}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {aba === 'cross' ? <AbaCross /> : <CrossEmAndamento />}
+
       {sessao ? (
         <Pressable
           onPress={() => router.push('/academia/treino')}
@@ -172,6 +193,8 @@ export default function Academia() {
         </Pressable>
       ) : null}
 
+      {aba === 'cross' ? null : (
+        <>
       {!montada ? (
         <View style={{ backgroundColor: C.neonDim, borderRadius: 18, padding: 16, gap: 12 }}>
           <View style={{ gap: 3 }}>
@@ -251,7 +274,16 @@ export default function Academia() {
         </View>
       ) : null}
 
-      <Text style={{ color: C.gray, textAlign: 'center', fontSize: 12 }}>Em breve: receba a ficha do seu personal direto no app.</Text>
+      <Pressable onPress={() => router.push('/academia/enviar')} style={{ backgroundColor: C.card, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Icon name="paperplane.fill" size={20} color={C.neon} />
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: C.white, fontWeight: '800', fontSize: 15 }}>Enviar treino para alguém</Text>
+          <Text style={{ color: C.muted, fontSize: 13 }}>É personal? Monte aqui e mande para o aluno pelo WhatsApp</Text>
+        </View>
+        <Icon name="chevron.right" size={14} color={C.gray} />
+      </Pressable>
+        </>
+      )}
     </ScrollView>
   );
 }

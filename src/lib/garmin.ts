@@ -5,6 +5,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { emitDataChange, getProfile, insertActivity, kvGet, kvSet, overlappingActivity, saveHeartRate, updateActivity } from './db';
 import { convertGarmin, type GarminPush } from './garmin-convert';
 import { supabase } from './supabase';
+import type { Workout } from './workout-plan';
 
 const SERVER = 'https://easytime-henna.vercel.app';
 const RETURN = 'flowritmo://garmin';
@@ -37,6 +38,7 @@ export async function connectGarmin(): Promise<boolean> {
 
 export async function disconnectGarmin() {
   await fetch(`${SERVER}/api/garmin/disconnect`, { method: 'POST', headers: await authHeader() });
+  kvSet('garminTreinos', {}); // outra conta da Garmin tem outros números de treino
   setConnected(false);
 }
 
@@ -97,4 +99,28 @@ export async function importGarmin(): Promise<number> {
   kvSet('garminImported', [...done].slice(-2000));
   if (added) emitDataChange();
   return added;
+}
+
+type Enviado = { workoutId: string; scheduleId: string | null };
+
+/** Dia no formato da Garmin, na hora do iPhone. `mais` = quantos dias para a frente. */
+export function diaGarmin(mais = 0, agora = new Date()): string {
+  const d = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + mais);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** Manda um treino montado para o Garmin Connect. `data` marca no calendário (null = só na lista de treinos). */
+export async function enviarTreinoGarmin(w: Workout, data: string | null): Promise<{ semCalendario: boolean }> {
+  const enviados = kvGet<Record<string, Enviado>>('garminTreinos', {});
+  const r = await fetch(`${SERVER}/api/garmin/workout`, {
+    method: 'POST',
+    headers: { ...(await authHeader()), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ treino: { name: w.name, tolerance: w.tolerance, blocks: w.blocks }, data, anterior: enviados[w.id] ?? null }),
+  }).catch(() => null);
+  if (!r) throw new Error('Sem internet agora. Tente de novo.');
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.workoutId) throw new Error(j.error || 'Não foi possível enviar agora. Tente de novo.');
+  // guarda o número do treino na Garmin: enviar de novo atualiza o mesmo, sem duplicar
+  kvSet('garminTreinos', { ...enviados, [w.id]: { workoutId: String(j.workoutId), scheduleId: j.scheduleId ? String(j.scheduleId) : null } });
+  return { semCalendario: Boolean(j.semCalendario) };
 }

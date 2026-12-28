@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { modeloABC } from '../src/lib/academia-plan';
-import { acharCodigo, lerPlano, mensagem, planoAcademia, planoCorrida } from '../src/lib/plano-link';
+import { novoMov, novoWod, textoMov } from '../src/lib/cross-plan';
+import { acharCodigo, lerPlano, mensagem, planoAcademia, planoCorrida, planoCross } from '../src/lib/plano-link';
 import { hyroxWorkout } from '../src/lib/hyrox';
 import { exampleWorkout, flatten } from '../src/lib/workout-plan';
 
@@ -32,4 +33,12 @@ assert.equal(acharCodigo(mensagem(r, 'AB12CD34EF')), 'AB12CD34EF');
 assert.equal(acharCodigo('flowritmo://importar?c=ab12cd34ef'), 'AB12CD34EF');
 assert.equal(acharCodigo(' ab12c-d34ef '), 'AB12CD34EF');
 for (const x of ['', 'oi', 'AB12CD34E', 'https://x.com/t/ZZZZZZZZZZ']) assert.equal(acharCodigo(x), null);
+{
+  const wod = { ...novoWod('amrap'), nome: 'WOD de segunda', movs: [novoMov('Thruster', '10', '43 kg')] };
+  const p = lerPlano(JSON.parse(JSON.stringify(planoCross(wod, 'Paulo'))))!;
+  assert.deepEqual([p.tipo, p.nome, p.de, p.wod!.minutos, textoMov(p.wod!.movs[0])], ['cross', 'WOD de segunda', 'Paulo', 12, '10 Thruster (43 kg)']);
+  assert.notEqual(p.wod!.id, wod.id);
+  assert.match(mensagem(p, 'ABCDEF0123'), /Seu WOD no FLOWRITMO/);
+  assert.equal(lerPlano({ v: 1, tipo: 'cross', wod: {} }), null);
+}
 console.log('plano por link ok');

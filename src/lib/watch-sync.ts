@@ -1,7 +1,8 @@
 // Mantém os treinos montados sempre iguais no app do Apple Watch.
 import { requireOptionalNativeModule } from 'expo';
 
-import { kvGet, kvSet } from './db';
+import { classicos, melhorResultado, textoPlacar, wodParaRelogio, type RegistroCross, type Wod } from './cross-plan';
+import { getActivity, getProfile, kvGet, kvSet } from './db';
 import { encodePlans, planKey } from './watch-plan';
 import type { Workout } from './workout-plan';
 
@@ -17,7 +18,13 @@ export function syncWatchPlans() {
     const now: Sent = list.map((w) => ({ k: planKey(w), w }));
     const old = kvGet<Sent>('watchPlans', []).filter((x) => !now.some((n) => n.k === x.k));
     kvSet('watchPlans', [...now, ...old].slice(0, 80));
-    Relogio.enviarTreinos(encodePlans(list));
+    const meus = kvGet<Wod[]>('crossWods', []).slice(0, 40);
+    const wods = [...meus, ...classicos(getProfile().sex === 'F').filter((c) => !meus.some((m) => m.id === c.id))];
+    const feitos = kvGet<RegistroCross[]>('crossLog', []).filter((r) => r.activityId == null || getActivity(r.activityId));
+    Relogio.enviarTreinos(encodePlans(list, wods.map((w) => {
+      const m = melhorResultado(feitos, w);
+      return { ...wodParaRelogio(w), ...(m ? { b: textoPlacar(w, m.placar) } : {}) };
+    })));
   } catch {
     // o relógio é um extra: nunca atrapalha o app
   }

@@ -9,7 +9,7 @@ struct Raiz: View {
             switch t.fase {
             case .parado: Inicio()
             case .contagem: Contagem()
-            case .ativo, .pausado: if t.prova != nil { AoVivoHyrox() } else if t.guia != nil { AoVivoGuia() } else { AoVivo() }
+            case .ativo, .pausado: if t.cross != nil { AoVivoCross() } else if t.prova != nil { AoVivoHyrox() } else if t.guia != nil { AoVivoGuia() } else { AoVivo() }
             case .salvando: Espera()
             case .resumo: Resumo()
             }
@@ -33,6 +33,8 @@ struct Inicio: View {
                     Group {
                         if m == .hyrox {
                             NavigationLink { HyroxOpcoes() } label: { linha(m) }
+                        } else if m == .cross {
+                            NavigationLink { CrossOpcoes() } label: { linha(m) }
                         } else {
                             Button { t.preparar(m) } label: { linha(m) }
                         }
@@ -234,6 +236,25 @@ struct Controles: View {
                 .buttonStyle(.bordered)
                 .disabled(t.fase == .pausado)
             }
+            if t.cross?.atual?.wod != nil {
+                Button {
+                    t.crossParar()
+                    aba = 1
+                } label: {
+                    Label("Parar o WOD", systemImage: "stopwatch").font(.footnote).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .disabled(t.fase == .pausado)
+                if t.cross?.atual?.rounds.isEmpty == false {
+                    Button {
+                        t.crossMenosRound()
+                        aba = 1
+                    } label: {
+                        Label("Tirar 1 round", systemImage: "arrow.uturn.backward").font(.footnote).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                }
+            }
             if let p = t.prova, !p.trechos.isEmpty {
                 Button {
                     t.voltarEtapa()
@@ -300,7 +321,7 @@ struct Resumo: View {
                 Label(t.salvandoAinda ? "Terminando de salvar…" : "Treino salvo", systemImage: t.salvandoAinda ? "clock.fill" : "checkmark.circle.fill")
                     .font(.headline)
                     .foregroundStyle(Cor.neon)
-                if let p = t.prova { ResumoHyrox(p: p) } else {
+                if let s = t.cross { ResumoCross(s: s) } else if let p = t.prova { ResumoHyrox(p: p) } else {
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
                     Text(Formato.km(t.distancia)).font(.system(size: 44, weight: .black, design: .rounded).monospacedDigit())
                     Text("km").font(.headline)

@@ -3,8 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as MediaLibrary from 'expo-media-library';
 import { useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
-import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { captureRef } from 'react-native-view-shot';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Alert, ScrollView, type View as RNView } from 'react-native';
 import { Defs, LinearGradient as SvgLinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -58,7 +57,7 @@ export default function Share() {
   );
   const [format, setFormat] = useState<Format>((params.fmt as Format) ?? 'story');
   const [clear, setClear] = useState(true); // fundo transparente (PNG recortado) nos cards de texto
-  const [soLobo, setSoLobo] = useState(() => params.lobo === '1');
+  const [soLobo, setSoLobo] = useState(() => kvGet<boolean>('shareSoLobo', false));
   const [halo, setHalo] = useState<HaloLevel>(0.35); // sombra esfumada atrás do PNG (fotos claras)
   const saved = useMemo(() => listWorkouts(), []);
   const [wid, setWid] = useState<string | null>(null); // treino escolhido quando a corrida não foi guiada
