@@ -10,6 +10,7 @@ import { Button, Card, Chip, Field, Icon, Label, ListItem, Row } from '@/compone
 import { effectiveMaxHr, getProfile, kvGet, listActivities, saveProfile } from '@/lib/db';
 import { connectGarmin, disconnectGarmin, importGarmin } from '@/lib/garmin';
 import { connectPolar, disconnectPolar, importPolar } from '@/lib/polar';
+import { connectZepp, disconnectZepp, importZepp } from '@/lib/zepp';
 import { pickAndRestoreBackup, shareBackup } from '@/lib/files';
 import { fmtKm } from '@/lib/geo';
 import { GPX_MSG, pickGpx } from '@/lib/gpx-import';
@@ -183,6 +184,7 @@ export default function Profile() {
       />
       <GarminItem />
       <PolarItem />
+      <ZeppItem />
       <ListItem
         icon="square.and.arrow.down"
         title="Importar arquivo GPX"
@@ -359,6 +361,41 @@ function PolarItem() {
       icon="link"
       title={busy ? 'Abrindo a Polar…' : connected ? 'Polar conectado' : 'Conectar Polar'}
       subtitle={connected ? 'Treinos do relógio chegam sozinhos · toque para opções' : 'Conexão direta com o Polar Flow: mapa e FC'}
+      right={connected ? <Icon name="checkmark.circle.fill" size={22} color={C.neon} /> : undefined}
+      onPress={() => void onPress()}
+    />
+  );
+}
+
+/** Amazfit: conexão direta com a Zepp (os treinos do relógio chegam sozinhos, com mapa e FC). */
+function ZeppItem() {
+  const connected = useData(() => kvGet<boolean>('zeppConnected', false));
+  const [busy, setBusy] = useState(false);
+  const onPress = async () => {
+    if (busy) return;
+    if (connected) {
+      Alert.alert('Amazfit conectado', 'Os treinos novos do seu relógio chegam sozinhos. Quer desconectar?', [
+        { text: 'Buscar treinos agora', onPress: () => void importZepp().then((n) => Alert.alert(n ? `${n} treino(s) novo(s) do Amazfit` : 'Nenhum treino novo do Amazfit')) },
+        { text: 'Desconectar', style: 'destructive', onPress: () => void disconnectZepp().catch((e) => Alert.alert('Erro', String(e?.message ?? e))) },
+        { text: 'Fechar', style: 'cancel' },
+      ]);
+      return;
+    }
+    setBusy(true);
+    try {
+      const ok = await connectZepp();
+      if (ok) Alert.alert('Amazfit conectado!', 'A partir de agora, cada treino que o relógio sincronizar com o app Zepp aparece aqui sozinho, com mapa e FC. Também pedimos os treinos dos últimos 30 dias, que podem demorar alguns minutos.');
+    } catch (e) {
+      Alert.alert('Não foi possível conectar', String((e as Error)?.message ?? e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <ListItem
+      icon="link"
+      title={busy ? 'Abrindo a Zepp…' : connected ? 'Amazfit conectado' : 'Conectar Amazfit'}
+      subtitle={connected ? 'Treinos do relógio chegam sozinhos · toque para opções' : 'Conexão direta com o app Zepp: mapa e FC'}
       right={connected ? <Icon name="checkmark.circle.fill" size={22} color={C.neon} /> : undefined}
       onPress={() => void onPress()}
     />

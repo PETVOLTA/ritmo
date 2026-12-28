@@ -20,6 +20,7 @@ import { importPolar, polarStatus, setPolarConnected } from '@/lib/polar';
 import { backfillRecentHeartRate, importWatchWorkouts } from '@/lib/health';
 import { acharCodigo } from '@/lib/plano-link';
 import { syncActivity, syncPending } from '@/lib/social';
+import { importZepp, setZeppConnected, zeppStatus } from '@/lib/zepp';
 import { identificarTreinos } from '@/lib/tipo-db';
 import { C } from '@/lib/theme';
 import { useData } from '@/lib/useData';
@@ -67,6 +68,13 @@ function syncCloud() {
     const st = await polarStatus();
     setPolarConnected(st.connected);
     if (st.connected) await importPolar();
+  })().catch(() => null);
+  // Amazfit (Zepp): mesma coisa
+  void (async () => {
+    const st = await zeppStatus();
+    if (!st) return;
+    setZeppConnected(st.connected);
+    if (st.connected) await importZepp();
   })().catch(() => null);
 }
 
