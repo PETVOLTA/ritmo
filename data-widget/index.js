@@ -8,7 +8,9 @@ import { setPageBrightTime, resetPageBrightTime, pauseDropWristScreenOff, resetD
 import { getDistanceUnit, DISTANCE_UNIT_IMPERIAL } from '@zos/settings'
 import { localStorage } from '@zos/storage'
 import { PLANOS, planoDe, novoGuia, etapaAtual, proximaEtapa, falta, parte, andar, pular, resumo, lerTempo, lerDistancia, lerPace, relogio, ritmo, km } from '../lib/guia'
-import { DIVISOES, FORMATOS, novaProva, etapasDe, terminou, avancar, desfazer, somas, cronometro } from '../lib/hyrox'
+import { BasePage } from '@zeppos/zml/base-page'
+import { lerPlanos, distancia, resultadoGuia, resultadoProva } from '../lib/planos'
+import { DIVISOES, FORMATOS, novaProva, provaDoPlano, etapasDe, terminou, avancar, desfazer, somas, cronometro } from '../lib/hyrox'
 
 const VERDE = 0x00f52a
 const AZUL = 0x4db8ff
@@ -21,6 +23,9 @@ const SORA = 'fonts/sora.ttf'
 const LUGAR = 'guia'
 const ULTIMA = 'ultimoHyrox'
 const CATEGORIA = 'categoria'
+const NUVEM = 'nuvem' // { chave, codigo, ate, ligado, planos }
+const FILA = 'fila' // resultados que ainda não chegaram ao servidor
+const SERVIDOR = 'https://easytime-henna.vercel.app/api/amazfit'
 
 const tela = getDeviceInfo()
 const REDONDO = tela.screenShape === SCREEN_SHAPE_ROUND
@@ -44,6 +49,13 @@ let prova = null // HYROX
 let menu = 'inicio'
 let pagina = 0
 let vendo = null // HYROX cuja lista de tempos está na tela
+let eu = null // a página, para usar a internet do celular
+let nuvem = {}
+let aviso = ''
+let pedindo = false
+let versao = 0
+let proximoPedido = 0
+let inicioEpoca = 0
 let mudouEm = 0 // hora do último toque em TERMINEI
 let dados = { t: null, d: null, pace: '--', bpm: '--' }
 let relogioId = null
@@ -120,9 +132,10 @@ function avisar(a) {
   const e = etapaAtual(plano, guia)
   vibrar(a === 'fim' || (e && e.tipo === 'tiro') ? VIBRATOR_SCENE_STRONG_REMINDER : VIBRATOR_SCENE_DURATION)
   guardar()
+  if (a === 'etapa' || a === 'fim') mandarResultado(a === 'fim')
 }
 function guardar() {
-  tentar(() => localStorage.setItem(LUGAR, JSON.stringify({ quando: Date.now(), g: guia, p: prova })))
+  tentar(() => localStorage.setItem(LUGAR, JSON.stringify({ quando: Date.now(), g: guia, p: prova, plano: guia && !planoDe(guia.chave) ? plano : null, e: inicioEpoca })))
 }
 function esquecer() {
   tentar(() => localStorage.removeItem(LUGAR))
@@ -135,14 +148,17 @@ function recuperar() {
     const j = JSON.parse(s)
     const recente = Date.now() - j.quando < 3 * 3600e3
     if (j.p) {
-      if (recente && dados.t >= j.p.inicioT && !terminou(j.p)) prova = j.p
-      else esquecer()
+      if (recente && dados.t >= j.p.inicioT && !terminou(j.p)) {
+        prova = j.p
+        inicioEpoca = j.e || Date.now()
+      } else esquecer()
       return
     }
-    const p = planoDe(j.g.chave)
+    const p = planoDe(j.g.chave) || j.plano
     if (p && recente && dados.t >= j.g.antT && dados.d >= j.g.antD - 20) {
       plano = p
       guia = j.g
+      inicioEpoca = j.e || Date.now()
     } else esquecer()
   })
 }
@@ -190,6 +206,7 @@ function comecar(p) {
   plano = p
   guia = novoGuia(p, dados.t, dados.d || 0)
   teste = { ultimo: Date.now(), buraco: 0, saidas: 0 }
+  inicioEpoca = Date.now()
   acender(true)
   avisar('etapa')
   mostrar()
@@ -214,22 +231,129 @@ const ir = (m) => () => {
   mostrar()
 }
 
+const cabe = (t, n) => (t.length > n ? t.slice(0, n - 2).trim() + '...' : t)
 function linha(y, nome, resumoTxt, forte, acao) {
   botao(y, 360, 84, '', forte ? VERDE : FUNDO, BRANCO, acao)
   // o texto fica por cima do botão e deixa o toque passar
-  texto(y + 9, 36, 26, nome, forte ? 0x000000 : BRANCO).setEnable(false)
+  texto(y + 9, 36, 26, cabe(nome, 22), forte ? 0x000000 : BRANCO).setEnable(false)
   texto(y + 43, 28, 18, resumoTxt, forte ? 0x000000 : CINZA).setEnable(false)
 }
 function telaInicio() {
   texto(58, 40, 28, 'FLOWRITMO', VERDE)
-  const f = [['Tiros', '6 × 400 m ou 5 × 1 km', ir('tiros')], ['HYROX', 'completo, meio ou estações', ir('hyrox')], [PLANOS[0].nome, PLANOS[0].resumo, () => comecar(PLANOS[0])]]
+  const n = nuvem.planos ? nuvem.planos.length : 0
+  linha(112, 'Meus treinos', !nuvem.ligado ? 'montados no iPhone' : n ? n + (n === 1 ? ' treino' : ' treinos') + ' do iPhone' : 'monte no iPhone', true, abrirMeus)
   // sem distância (treino de academia, por exemplo) não tem como contar os metros dos tiros
-  f.filter((x, i) => i === 1 || dados.d !== null).forEach((x, i) => linha(112 + i * 94, x[0], x[1], x[0] === 'HYROX', x[2]))
+  if (dados.d !== null) linha(206, 'Tiros', '6 × 400 m ou 5 × 1 km', false, ir('tiros'))
+  linha(dados.d !== null ? 300 : 206, 'HYROX', 'completo, meio ou estações', false, ir('hyrox'))
 }
 function telaTiros() {
   texto(58, 40, 28, 'TIROS', VERDE)
-  PLANOS.slice(1).forEach((p, i) => linha(122 + i * 98, p.nome, p.resumo, i === 0, () => comecar(p)))
-  botao(338, 150, 52, 'VOLTAR', BOTAO, BRANCO, ir('inicio'))
+  const lista = [PLANOS[1], PLANOS[2], PLANOS[0]]
+  lista.forEach((p, i) => linha(106 + i * 90, p.nome, p.resumo, i === 0, () => comecar(p)))
+  botao(382, 140, 48, 'VOLTAR', BOTAO, BRANCO, ir('inicio'), undefined, 20)
+}
+
+// ---- Meus treinos: ligar o relógio à conta e baixar o que foi montado no iPhone
+
+const guardarNuvem = () => tentar(() => localStorage.setItem(NUVEM, JSON.stringify(nuvem)))
+const fila = () => tentar(() => JSON.parse(ler(FILA))) || []
+function abrirMeus() {
+  menu = 'meus'
+  pagina = 0
+  aviso = ''
+  proximoPedido = 0
+  mostrar()
+  falar()
+}
+function pedirServidor(corpo) {
+  const headers = { 'Content-Type': 'application/json' }
+  if (nuvem.chave) headers.Authorization = 'Bearer ' + nuvem.chave
+  return eu.httpRequest({ method: 'POST', url: SERVIDOR, headers, body: JSON.stringify(corpo), timeout: 15000 }).then((r) => ({ status: r.status, j: typeof r.body === 'string' ? JSON.parse(r.body) : r.body || {} }))
+}
+/** Uma conversa por vez com o servidor: pega o código, espera ligar, baixa os treinos e entrega os resultados. */
+function falar() {
+  if (pedindo || !eu) return
+  const parear = !nuvem.chave
+  if (parear && menu !== 'meus') return // só pede código quando a pessoa abre a tela
+  pedindo = true
+  const mandados = parear ? [] : fila()
+  const acabou = (erro) => {
+    pedindo = false
+    proximoPedido = Date.now() + (erro ? 15000 : 5000)
+    if (menu === 'meus') aviso = erro || ''
+    if (!guia && !prova) tentar(mostrar)
+  }
+  const ok = tentar(() => {
+    pedirServidor(parear ? { acao: 'parear' } : { acao: 'sincronizar', resultados: mandados, semPlanos: !!(guia || prova) }).then(
+      ({ status, j }) => {
+        tentar(() => {
+          if (parear && j.chave) nuvem = { chave: j.chave, codigo: j.codigo, ligado: false, planos: [] }
+          else if (status === 401) nuvem = {} // código venceu ou a conta foi desligada no iPhone
+          else if (j.ligado) {
+            nuvem.ligado = true
+            nuvem.codigo = null
+            if (!(guia || prova)) {
+              const novos = lerPlanos(j.planos)
+              if (JSON.stringify(novos) !== JSON.stringify(nuvem.planos)) versao++ // redesenha a lista
+              nuvem.planos = novos
+            }
+            const foram = j.salvos || []
+            // o que mudou enquanto a resposta vinha continua na fila
+            const antes = {}
+            mandados.forEach((x) => (antes[x.id] = JSON.stringify(x)))
+            localStorage.setItem(FILA, JSON.stringify(fila().filter((x) => foram.indexOf(x.id) < 0 || antes[x.id] !== JSON.stringify(x))))
+          }
+          guardarNuvem()
+        })
+        acabou(status >= 400 && status !== 401 ? 'Servidor fora do ar' : '')
+      },
+      () => acabou('Sem internet no celular'),
+    )
+    return true
+  })
+  if (!ok) acabou('Sem internet no celular')
+}
+function mandarResultado(feito) {
+  tentar(() => {
+    if (!nuvem.ligado) return
+    const r = prova ? resultadoProva(prova, etapasDe(prova)) : resultadoGuia(plano, guia)
+    const id = String(inicioEpoca)
+    const outros = fila().filter((x) => x.id !== id)
+    if (r.l.length) outros.push({ id, inicio: inicioEpoca, fim: Date.now(), feito, r })
+    localStorage.setItem(FILA, JSON.stringify(outros.slice(-8)))
+    falar()
+  })
+}
+function telaMeus() {
+  texto(50, 38, 26, 'MEUS TREINOS', VERDE, { x: px(100), w: px(280) })
+  const voltar = () => botao(388, 140, 48, 'VOLTAR', BOTAO, BRANCO, ir('inicio'), undefined, 20)
+  if (!nuvem.ligado) {
+    if (nuvem.codigo) {
+      texto(92, 60, 21, 'No iPhone: FLOWRITMO, Perfil,\nTreinos no Amazfit', CINZA, { text_style: text_style.WRAP })
+      texto(164, 130, 120, nuvem.codigo.slice(0, 3) + ' ' + nuvem.codigo.slice(3), BRANCO, { font: NUM })
+      texto(304, 60, 20, aviso || 'Digite este código lá.\nEsta tela muda sozinha.', aviso ? AZUL : CINZA, { text_style: text_style.WRAP })
+    } else texto(190, 90, 24, aviso ? aviso + '.\nDeixe o app Zepp aberto.' : 'Buscando o código…', aviso ? BRANCO : CINZA, { text_style: text_style.WRAP })
+    return voltar()
+  }
+  const ps = nuvem.planos || []
+  if (!ps.length) {
+    texto(170, 120, 24, 'Relógio ligado!\nMonte um treino no iPhone,\nem Treinos, e volte aqui.', BRANCO, { text_style: text_style.WRAP })
+    return voltar()
+  }
+  const paginas = Math.ceil(ps.length / 3)
+  if (pagina >= paginas) pagina = 0
+  ps.slice(pagina * 3, pagina * 3 + 3).forEach((p, i) => linha(100 + i * 92, p.nome, p.resumo, i === 0 && !pagina, () => comecarMeu(p)))
+  if (paginas > 1) {
+    botao(388, 120, 48, 'VOLTAR', BOTAO, BRANCO, ir('inicio'), 114, 20)
+    botao(388, 120, 48, 'MAIS ' + (pagina + 1) + '/' + paginas, BOTAO, BRANCO, () => {
+      pagina = (pagina + 1) % paginas
+      mostrar()
+    }, 246, 20)
+  } else voltar()
+}
+function comecarMeu(p) {
+  if (!p.temEstacao) return comecar(p)
+  iniciarProva(provaDoPlano(p, dados.t, dados.d || 0))
 }
 function telaHyrox() {
   const cat = categoria()
@@ -248,7 +372,11 @@ function telaHyrox() {
 
 function comecarProva(formato) {
   if (dados.t === null) return
-  prova = novaProva(categoria(), formato, dados.t, dados.d || 0)
+  iniciarProva(novaProva(categoria(), formato, dados.t, dados.d || 0))
+}
+function iniciarProva(p) {
+  prova = p
+  inicioEpoca = Date.now()
   mudouEm = 0
   pagina = 0
   acender(true)
@@ -263,6 +391,7 @@ function mudarProva(f) {
   if (fim) tentar(() => localStorage.setItem(ULTIMA, JSON.stringify(prova)))
   acender(!fim)
   guardar()
+  mandarResultado(fim)
   mostrar()
 }
 const seguir = () => mudarProva(() => {
@@ -281,13 +410,13 @@ function telaProva() {
   trilho(VERDE)
   encher(n / es.length)
   ref.topo = texto(44, 32, 22, '', BRANCO, { x: px(100), w: px(280) })
-  texto(78, 46, es[n].nome.length > 14 ? 29 : 38, es[n].nome, VERDE)
+  texto(78, 46, es[n].nome.length > 14 ? 29 : 38, cabe(es[n].nome, 20), VERDE)
   ref.detalhe = texto(124, 32, 23, es[n].detalhe, CINZA)
   ref.grande = texto(152, 136, 138, '', BRANCO, { font: NUM })
   botao(296, 280, 84, n + 1 < es.length ? 'TERMINEI' : 'FIM DA PROVA', VERDE, 0x000000, seguir, undefined, 28)
   if (podeDesfazer()) botao(392, 160, 46, 'DESFAZER', BOTAO, BRANCO, voltarEtapa, undefined, 19)
   else {
-    if (n + 1 < es.length) texto(384, 30, 20, 'depois: ' + es[n + 1].nome.replace('Burpee Broad Jump', 'Burpee'), CINZA, { x: px(90), w: px(300) })
+    if (n + 1 < es.length) texto(384, 30, 20, 'depois: ' + cabe(es[n + 1].nome.replace('Burpee Broad Jump', 'Burpee'), 16), CINZA, { x: px(90), w: px(300) })
     ref.bpm = texto(412, 34, 24, '', BRANCO, { x: px(140), w: px(200) })
   }
 }
@@ -304,7 +433,7 @@ function telaProvaFim() {
   encher(1)
   texto(56, 40, 30, 'Mandou bem!', VERDE)
   texto(92, 124, 124, cronometro(r.total), BRANCO, { font: NUM })
-  if (prova.formato === 'estacoes') texto(226, 40, 24, 'nas 8 estações', CINZA)
+  if (!r.corrida) texto(226, 40, 24, 'só nas estações', CINZA)
   else dois(218, cronometro(r.corrida), 'corrida', cronometro(r.estacoes), 'estações')
   botao(302, 260, 60, 'VER TEMPOS', VERDE, 0x000000, () => {
     vendo = prova
@@ -321,7 +450,7 @@ function telaTempos(p, fechar) {
   p.trechos.slice(pagina * 6, pagina * 6 + 6).forEach((x, i) => {
     const e = es[pagina * 6 + i]
     const y = 92 + i * 46
-    texto(y, 40, 22, e.nome, e.chave === 'run' ? CINZA : BRANCO, { x: px(66), w: px(240), align_h: align.LEFT })
+    texto(y, 40, 22, cabe(e.nome, 18), e.chave === 'run' ? CINZA : BRANCO, { x: px(66), w: px(240), align_h: align.LEFT })
     texto(y, 40, 24, cronometro(x[0]), BRANCO, { x: px(306), w: px(108), align_h: align.RIGHT })
   })
   const mais = pagina + 1 < paginas
@@ -334,20 +463,21 @@ function telaTempos(p, fechar) {
     mostrar()
   }, undefined, 20)
 }
+const curto = (e) => e.nome.toLowerCase().replace(/ de .*/, '')
 function telaEtapa(e) {
   const tiro = e.tipo === 'tiro'
   const cor = tiro ? VERDE : AZUL
   trilho(cor)
-  texto(56, 36, 27, e.nome, cor)
+  texto(56, 36, 27, cabe(e.nome.toUpperCase(), 18), cor, { x: px(90), w: px(300) })
   ref.grande = texto(92, 154, 156, '', BRANCO, { font: NUM })
   const pr = proximaEtapa(plano, guia)
-  const seg = !pr ? 'Último trecho' : pr.tipo === 'tiro' ? 'Próximo: ' + pr.nome.toLowerCase().replace(/ de.*/, '') + ' · ' + (pr.metros >= 1000 ? pr.metros / 1000 + ' km' : pr.metros + ' m') : 'Depois: solta'
-  texto(248, 36, 24, tiro ? 'metros faltando' : seg, CINZA)
-  dois(294, dados.pace, 'pace', dados.bpm, 'bpm')
-  botao(382, 150, 52, 'PULAR', BOTAO, BRANCO, () => {
-    avisar(pular(plano, guia, dados.t, dados.d))
+  const seg = !pr ? 'Último trecho' : 'Próximo: ' + curto(pr) + (pr.metros ? ' · ' + distancia(pr.metros) : '')
+  texto(248, 36, 24, e.metros ? 'metros faltando' : seg, CINZA)
+  dois(294, dados.pace, e.pace ? 'alvo ' + ritmo(e.pace) : 'pace', dados.bpm, 'bpm')
+  botao(382, 150, 52, e.metros || e.segundos ? 'PULAR' : 'TERMINEI', BOTAO, BRANCO, () => {
+    avisar(pular(plano, guia, dados.t, dados.d || 0))
     mostrar()
-  })
+  }, undefined, e.metros || e.segundos ? 24 : 21)
 }
 function telaFim() {
   const r = resumo(plano, guia)
@@ -355,7 +485,7 @@ function telaFim() {
   trilho(VERDE)
   encher(1)
   texto(78, 50, 36, 'Treino feito!')
-  dois(150, km(r.metros), 'distância', ritmo(r.pace), 'pace dos tiros')
+  dois(150, km(r.metros), 'distância', r.pace ? ritmo(r.pace) : cronometro(r.tempo), r.pace ? 'pace dos tiros' : 'tempo')
   texto(244, 70, 21, 'Encerre a corrida no relógio.\nEla vai pro app sozinha.', CINZA, { text_style: text_style.WRAP })
   if (plano.chave === 'teste1') texto(318, 28, 17, 'teste: parou ' + teste.buraco + ' s · saiu ' + teste.saidas + '×', AZUL)
   botao(360, 250, 56, 'OUTRO TREINO', BOTAO, BRANCO, sair)
@@ -371,9 +501,10 @@ function qualTela(e) {
   if (guia) return e ? ['etapa' + guia.trechos.length, () => telaEtapa(e)] : ['fim', telaFim]
   if (dados.t === null) return ['espera', telaEspera]
   if (menu === 'tiros') return ['tiros', telaTiros]
+  if (menu === 'meus') return ['meus' + pagina + aviso + (nuvem.codigo || '') + !!nuvem.ligado + versao, telaMeus]
   if (menu === 'hyrox') return ['hyrox', telaHyrox]
   if (menu === 'ultima') return ['ultima' + pagina, () => telaTempos(ultima(), () => (menu = 'hyrox'))]
-  return ['inicio' + (dados.d === null), telaInicio]
+  return ['inicio' + (dados.d === null) + versao, telaInicio]
 }
 function telaEspera() {
   texto(64, 40, 28, 'FLOWRITMO', VERDE)
@@ -390,7 +521,7 @@ function mostrar() {
   if (prova && !vendo && !terminou(prova)) atualizarProva()
   if (!e) return
   const f = falta(plano, guia, dados.t, dados.d)
-  ref.grande.setProperty(prop.TEXT, e.metros ? String(Math.ceil(f / 10 - 0.001) * 10) : relogio(f))
+  ref.grande.setProperty(prop.TEXT, e.metros ? String(Math.ceil(f / 10 - 0.001) * 10) : e.segundos ? relogio(f) : cronometro(dados.t - guia.inicioT))
   ref.a.setProperty(prop.TEXT, dados.pace)
   ref.b.setProperty(prop.TEXT, String(dados.bpm))
   encher(parte(plano, guia, dados.t, dados.d))
@@ -401,6 +532,8 @@ let primeira = true
 let espera = 0
 function volta() {
   medir()
+  // com a tela aberta: confere se já ligou e se chegou treino novo; em treino, só entrega o que ficou na fila
+  if (Date.now() > proximoPedido && ((menu === 'meus' && !guia && !prova && !nuvem.ligado) || (nuvem.ligado && fila().length))) falar()
   // a distância pode chegar um pouco depois do tempo (ou não existir, em treino de academia)
   if (primeira && dados.t !== null && (dados.d !== null || ++espera > 6)) {
     primeira = false
@@ -432,8 +565,11 @@ const bater = () => {
   dados.bpm = b > 0 ? b : '--'
 }
 
-DataWidget({
+DataWidget(BasePage({
   build() {
+    eu = this
+    nuvem = tentar(() => JSON.parse(ler(NUVEM))) || {}
+    if (nuvem.ligado) falar() // já deixa os treinos do iPhone prontos
     tentar(() => {
       coracao = new HeartRate()
       const u = coracao.getLast()
@@ -459,4 +595,4 @@ DataWidget({
     tentar(() => coracao.offCurrentChange(bater))
     acender(false)
   },
-})
+}))

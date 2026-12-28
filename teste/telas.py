@@ -17,9 +17,10 @@ export const VIBRATOR_SCENE_SHORT_STRONG='bip', VIBRATOR_SCENE_DURATION='longo',
 export const setPageBrightTime=()=>{M.aceso=true}, resetPageBrightTime=()=>{M.aceso=false}, pauseDropWristScreenOff=()=>0, resetDropWristScreenOff=()=>0
 export const getDistanceUnit=()=>0, DISTANCE_UNIT_IMPERIAL=1
 export const localStorage={setItem:(k,v)=>{M.ls[k]=v}, getItem:(k)=>M.ls[k], removeItem:(k)=>{delete M.ls[k]}}
+export const BasePage = (o) => ({ httpRequest: (q) => (M.net && globalThis.__http ? globalThis.__http(JSON.stringify(q)).then((x) => JSON.parse(x)) : Promise.reject(Error('sem internet'))), ...o })
 '''
 open('/tmp/mock.mjs', 'w').write(MOCK)
-subprocess.run(['node_modules/.bin/esbuild', 'data-widget/index.js', '--bundle', '--format=iife', '--outfile=/tmp/w.js', '--log-level=error'] + [f'--alias:@zos/{m}=/tmp/mock.mjs' for m in 'ui utils device app-access sensor display settings storage'.split()], check=True)
+subprocess.run(['node_modules/.bin/esbuild', 'data-widget/index.js', '--bundle', '--format=iife', '--outfile=/tmp/w.js', '--log-level=error', '--alias:@zeppos/zml/base-page=/tmp/mock.mjs'] + [f'--alias:@zos/{m}=/tmp/mock.mjs' for m in 'ui utils device app-access sensor display settings storage'.split()], check=True)
 b = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
 HTML = f'''<style>@font-face{{font-family:sora;src:url(data:font/ttf;base64,{b("assets/common.r/fonts/sora.ttf")})}}@font-face{{font-family:numeros;src:url(data:font/ttf;base64,{b("assets/common.r/fonts/numeros.ttf")})}}body{{margin:0;background:#444}}canvas{{display:block}}</style><canvas id=c></canvas>'''
 DESENHO = r'''()=>{const M=__M,c=document.getElementById('c');c.width=M.w;c.height=M.h;const x=c.getContext('2d');x.save();x.beginPath();if(M.redondo)x.arc(M.w/2,M.h/2,M.w/2,0,7);else x.roundRect(0,0,M.w,M.h,86);x.clip();x.fillStyle='#000';x.fillRect(0,0,M.w,M.h);
@@ -27,6 +28,21 @@ const cor=(n)=>'#'+(n>>>0).toString(16).padStart(6,'0'),fonte=(p)=>p.text_size+'
 const fala=(p,cx,cy,w)=>{x.font=fonte(p);x.fillStyle=cor(p.color);x.textAlign='center';x.textBaseline='middle';const ls=String(p.text).split('\n'),lh=p.text_size*1.25;ls.forEach((l,i)=>{const y=cy+(i-(ls.length-1)/2)*lh;const tw=x.measureText(l).width;if(tw>w)M.fora.push(l+' larga');if(M.redondo&&l){const r=M.w/2,dy=Math.max(Math.abs(y-p.text_size*.4-r),Math.abs(y+p.text_size*.4-r)),meia=Math.sqrt(Math.max(0,r*r-dy*dy));if(Math.abs(cx-r)+tw/2>meia-14)M.fora.push(l+' encosta na borda')}const L=p.align_h==='LEFT',R=p.align_h==='RIGHT';x.textAlign=L?'left':R?'right':'center';x.fillText(l,L?p.x:R?p.x+p.w:cx,y)})};
 for(const {t,p} of M.ws){if(t==='TEXT')fala(p,p.x+p.w/2,p.y+p.h/2,p.w);else if(t==='BUTTON'){x.fillStyle=cor(p.normal_color);x.beginPath();x.roundRect(p.x,p.y,p.w,p.h,p.radius);x.fill();fala(p,p.x+p.w/2,p.y+p.h/2,p.w)}else if(t==='FILL_RECT'){x.fillStyle=cor(p.color);x.beginPath();x.roundRect(p.x,p.y,p.w,p.h,p.radius);x.fill()}else if(t==='ARC'){x.strokeStyle=cor(p.color);x.lineWidth=p.line_width;x.lineCap='round';x.beginPath();x.arc(p.x+p.w/2,p.y+p.h/2,p.w/2-p.line_width/2,p.start_angle*Math.PI/180,p.end_angle*Math.PI/180);x.stroke()}}
 x.restore();return M.fora}'''
+SERVIDOR = os.environ.get('SERVIDOR')
+import json, urllib.request, urllib.error
+async def http(q):
+    q = json.loads(q)
+    def vai():
+        assert q['url'].endswith('/api/amazfit')
+        try:
+            with urllib.request.urlopen(urllib.request.Request(SERVIDOR, q['body'].encode(), q['headers'], method=q['method'])) as r: return r.status, r.read().decode()
+        except urllib.error.HTTPError as e: return e.code, e.read().decode()
+    st, corpo = await asyncio.to_thread(vai)
+    return json.dumps({'status': st, 'body': corpo})
+def sql(q, uid='11111111-1111-1111-1111-111111111111'):
+    r = subprocess.run(['psql', '-qAt', '-h', '/tmp', '-p', '5544', '-U', 'postgres', '-c', f"set role authenticated; set app.uid='{uid}'; {q}"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    return r.stdout.strip()
 async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch(); fotos = []
@@ -36,6 +52,7 @@ async def main():
             await pg.clock.install(); await pg.set_content(HTML); await pg.evaluate('Promise.all(["20px sora","20px numeros"].map(f=>document.fonts.load(f)))')
             await pg.evaluate(f'globalThis.__M={{w:{w},h:{h},redondo:{str(red).lower()},ws:[],vib:[],ls:{{}},t:null,d:0}};globalThis.DataWidget=(o)=>__M.o=o')
             js = open('/tmp/w.js').read()
+            if SERVIDOR: await pg.expose_function('__http', http)
             await pg.evaluate(js); await pg.evaluate('__M.o.build()')
             async def foto(n):
                 fora = await pg.evaluate(DESENHO)
@@ -62,7 +79,7 @@ async def main():
                 if await tem('Treino feito'): break
                 await toque('PULAR'); await correr(2, 3)
             await foto('04-fim-tiros'); assert await tem('Treino feito'); await toque('OUTRO TREINO')
-            await pg.evaluate('__M.vib=[]'); await toque('Teste', 0)
+            await toque('Tiros'); await pg.evaluate('__M.vib=[]'); await toque('Teste', 0)
             for _ in range(4): await correr(28, 4)
             await correr(40, 4); assert await tem('teste: parou')
             v = await pg.evaluate('__M.vib.map(x=>x[1]).join(" ")')
@@ -89,6 +106,44 @@ async def main():
             await pg.evaluate('__M.semDist=true;__M.t=3'); await reabrir(); await foto('15-academia'); assert not await tem('Tiros'), 'tiros sem distância'
             await toque('HYROX'); await toque('Só as estações', 0); await correr(30, 0); await toque('TERMINEI'); assert await tem('Sled Push')
             await pg.evaluate('__M.t=2'); await pg.clock.run_for(1500); assert await tem('FLOWRITMO'), 'treino novo não zerou'
+            if SERVIDOR:
+                async def ate(f, oque, n=60):
+                    for _ in range(n):
+                        await pg.clock.run_for(500); await asyncio.sleep(.05)
+                        if await f(): return
+                    raise AssertionError(oque + ': ' + str(await pg.evaluate('JSON.stringify([__M.ls.fila, __M.net, Date.now(), (JSON.parse(__M.ls.nuvem||"{}")).ligado])')) + str(await pg.evaluate('__M.ws.map(w=>w.p.text).filter(Boolean)')))
+                sql('select amazfit_desligar()'); subprocess.run(['psql', '-q', '-h', '/tmp', '-p', '5544', '-U', 'postgres', '-c', 'delete from amazfit_resultados'], check=True)
+                await pg.evaluate('__M.semDist=false;__M.t=20;__M.d=50;__M.ls={}'); await reabrir()
+                await toque('Meus treinos'); await ate(lambda: tem('Sem internet'), 'aviso sem internet'); await foto('20-sem-internet')
+                await pg.evaluate('__M.net=true'); await ate(lambda: tem('Digite este'), 'código'); await foto('21-codigo')
+                cod = await pg.evaluate('JSON.parse(__M.ls.nuvem).codigo')
+                assert sql(f"select amazfit_ligar('{cod}')") == 'ok'
+                await ate(lambda: tem('Relógio ligado'), 'ligar'); await foto('22-ligado')
+                ps = open('/tmp/planos.json').read().replace("'", "''")
+                assert sql(f"select amazfit_salvar('{ps}')") == 't'
+                await toque('VOLTAR'); await toque('Meus treinos'); await ate(lambda: tem('HYROX do box'), 'treinos do iPhone'); await foto('23-lista'); await toque('MAIS 1/2'); await foto('24-lista2'); await toque('MAIS 2/2')
+                res = lambda: json.loads(sql("select coalesce(json_agg(dados order by id), '[]') from amazfit_resultados"))
+                antes = len(res())
+                # HYROX montado: 3 corridas e 3 estações, internet cai no meio
+                await toque('HYROX do box', 0); await correr(150, 4); assert await tem('Corrida 1') and await tem('600 m'); await foto('25-meu-hyrox'); await toque('TERMINEI')
+                await correr(100, 0); await toque('TERMINEI'); await pg.evaluate('__M.net=false'); await correr(150, 4); await toque('TERMINEI'); assert await tem('Assault Bike') and await tem('40 cal'); await foto('26-bike'); await correr(60, 0)
+                await reabrir(); assert await tem('Assault Bike'), 'treino montado não voltou'
+                await toque('TERMINEI'); await correr(100, 4); await toque('TERMINEI'); await correr(70, 0); await pg.evaluate('__M.net=true'); await toque('FIM DA PROVA')
+                async def chegou(): r = res(); return len(r) == antes + 1 and r[-1]['feito'] and len(r[-1]['r']['l']) == 6
+                await ate(chegou, 'resultado do HYROX montado'); open('/tmp/res_hyrox.json', 'w').write(json.dumps(res()[-1]))
+                await toque('OUTRO TREINO') if await tem('OUTRO') else await correr(14, 0)
+                if not await tem('Meus treinos'): await toque('OUTRO TREINO')
+                await pg.clock.run_for(2000); await asyncio.sleep(1.1)
+                # tiros montados, com descanso por distância
+                await toque('Meus treinos'); await ate(lambda: tem('2 de 200'), 'lista'); await toque('2 de 200', 0); await correr(30, 2); assert await tem('AQUECIMENTO'); await correr(35, 3); assert await tem('TIRO 1 DE 2') and await tem('alvo 4:10'), await pg.evaluate('__M.ws.map(w=>w.p.text)'); await foto('27-tiro-alvo')
+                await correr(52, 4); assert await tem('DESCANSO'); await correr(85, 4); 
+                assert await tem('Treino feito'), await pg.evaluate('__M.ws.map(w=>w.p.text)')
+                async def chegou2(): r = res(); return len(r) == antes + 2 and r[-1]['feito'] and len(r[-1]['r']['l']) == 4
+                await ate(chegou2, 'resultado dos tiros'); open('/tmp/res_tiros.json', 'w').write(json.dumps(res()[-1]))
+                assert await pg.evaluate("__M.ls.fila") == '[]', 'fila não esvaziou'
+                # desligou no iPhone: o relógio percebe e pede código novo
+                sql('select amazfit_desligar()'); await toque('OUTRO TREINO'); await toque('Meus treinos'); await ate(lambda: tem('Digite este'), 'código novo')
+                assert sql('select count(*) from amazfit_resultados', '22222222-2222-2222-2222-222222222222') == '0', 'outro atleta leu'
             assert not erros, erros
         await br.close()
         from PIL import Image
