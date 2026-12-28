@@ -2,7 +2,7 @@
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, Stack, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActionSheetIOS, Alert, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -171,6 +171,12 @@ export default function CrossAoVivo() {
     return () => clearInterval(id);
   }, []);
 
+  // a tela redesenha 10 vezes por segundo: histórico e lista de WODs são lidos do banco uma vez só
+  const atual = s ? parteAtual(s) : null;
+  const usaHist = escolhendo || (!!s && !!atual?.wod && wodAcabou(atual, tempoTotal(s, agora)));
+  const hist = useMemo(() => (usaHist ? historicoCross() : []), [usaHist]);
+  const wods = useMemo(() => (escolhendo ? [...listWods(), ...listClassicos()] : []), [escolhendo]);
+
   if (!s) {
     return (
       <View style={{ flex: 1, backgroundColor: C.bg, justifyContent: 'center', padding: S.md }}>
@@ -321,7 +327,7 @@ export default function CrossAoVivo() {
     if (fim) {
       const fechado = fecharParte(s, t);
       const r = placar(fechado.partes[fechado.partes.length - 1])!;
-      const best = melhorResultado(historicoCross(), w);
+      const best = melhorResultado(hist, w);
       const recorde = !!best && melhorQue(w, r, best.placar);
       const temReps = w.formato === 'amrap' || (w.formato === 'fortime' && !r.completo);
       return (
@@ -425,7 +431,6 @@ export default function CrossAoVivo() {
   }
 
   // ---------- treino todo ----------
-  const hist = escolhendo ? historicoCross() : [];
   const escolher = (w: Wod) => {
     if (colocarWod(w)) {
       const x = getCross();
@@ -451,7 +456,7 @@ export default function CrossAoVivo() {
               </Pressable>
             </Row>
             <Formatos onPress={(formato) => router.push({ pathname: '/academia/wod/[id]', params: { id: 'novo', formato, sessao: '1' } })} />
-            {[...listWods(), ...listClassicos()].map((w) => (
+            {wods.map((w) => (
               <LinhaWod key={w.id} w={w} hist={hist} onFazer={() => escolher(w)} />
             ))}
           </View>
