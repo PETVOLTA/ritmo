@@ -57,7 +57,7 @@ jobs:
             xcrun simctl boot "$ID" || true
             xcrun simctl bootstatus "$ID" -b
             xcrun simctl install "$ID" "$APP"
-            for T in inicio vivo controles parciais km resumo hyrox hyroxcorrida hyroxlista hyroxcontroles hyroxfim hyroxresumo hyroxopcoes guia guiadescanso guialista treinos; do
+            for T in inicio vivo controles parciais km resumo hyrox hyroxcorrida hyroxlista hyroxcontroles hyroxfim hyroxresumo hyroxopcoes guia guiadescanso guialista treinos cross crossamrap crossemom crossfortime crosstabata crossfim crosspartes crosscontroles crossresumo crossopcoes; do
               xcrun simctl launch --terminate-running-process "$ID" com.flowritmo.app.watchkitapp -demo "$T" -planoTeste 1
               sleep 6
               xcrun simctl io "$ID" screenshot "telas/$2-$T.png"
@@ -89,7 +89,7 @@ jobs:
           }
           prep 150
           # 1) contas do guia; depois o robô aceita as permissões da Saúde (repete até conseguir)
-          xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$ID" -only-testing RoboWatch/AGuiaTeste > contas.log 2>&1 || FINAL=1
+          xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$ID" -only-testing RoboWatch/AGuiaTeste -only-testing RoboWatch/ACrossTeste > contas.log 2>&1 || FINAL=1
           cat contas.log > robo.log
           for VEZ in 1 2 3 4 5 6; do
             xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$ID" -only-testing RoboWatch/GravarTreino/testAceitar -resultBundlePath "r-aceitar-$VEZ.xcresult" > aceitar.log 2>&1
@@ -101,7 +101,7 @@ jobs:
           done
           mkdir -p anexos
           # 2) o app faz sozinho um treino montado e um HYROX (o relógio religa antes: o serviço de saúde do simulador trava)
-          for T in rodacorrida rodaplano rodahyrox; do
+          for T in rodacross rodacorrida rodaplano rodahyrox; do
             prep 60
             xcrun simctl launch --terminate-running-process --console-pty "$ID" com.flowritmo.app.watchkitapp -demo $T -planoTeste 1 > "$T.log" 2>&1 &
             P=$!

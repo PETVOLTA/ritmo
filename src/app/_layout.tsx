@@ -244,6 +244,8 @@ export default function RootLayout() {
           <Stack.Screen name="nutricao/divisao" options={{ title: 'Divisão dos macros' }} />
           <Stack.Screen name="nutricao/editar" options={{ title: 'Editar metas' }} />
           <Stack.Screen name="academia/ficha/[id]" options={{ title: 'Ficha', presentation: 'modal' }} />
+          <Stack.Screen name="academia/wod/[id]" options={{ title: 'WOD', presentation: 'modal' }} />
+          <Stack.Screen name="academia/cross" options={{ title: 'Cross', presentation: 'modal' }} />
           <Stack.Screen name="academia/treino" options={{ title: 'Treino', presentation: 'modal' }} />
         </Stack.Protected>
 

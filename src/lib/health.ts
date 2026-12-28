@@ -17,6 +17,7 @@ import {
   setTrack,
   updateActivity,
 } from './db';
+import { addCross, crossDoRelogio, resumoCross, tituloTreino } from './cross';
 import { cumulative, elevationGain, estimateCalories, maxSpeed, previewCoords } from './geo';
 import type { Activity, ActivityType, TrackPoint } from './types';
 import { autoTitle } from './useData';
@@ -287,6 +288,7 @@ async function doImport(days: number): Promise<ImportReport> {
       if (bundle.startsWith('com.flowritmo') && !own) continue; // treino que o app do iPhone salvou no Saúde
       const pauses = own ? parsePauses(json.metadata?.FlowritmoPausas) : [];
       const plan = own ? (hyroxFromWatch(json.metadata?.FlowritmoHyrox) ?? planFromWatch(json.metadata?.FlowritmoPlano, findSentPlan)) : null;
+      const cross = own ? crossDoRelogio(json.metadata?.FlowritmoCross, new Date(json.startDate).getTime()) : null;
       rep.found++;
       const sourceName = json.sourceRevision?.source?.name ?? 'Saúde';
       rep.sources[sourceName] = (rep.sources[sourceName] ?? 0) + 1;
@@ -317,7 +319,7 @@ async function doImport(days: number): Promise<ImportReport> {
       const hr = await fetchHeartRate(start, end);
       const track = gpsType ? applyPauses(await routeOf(w), pauses) : [];
       // funcional/HYROX: vale a soma das corridas; corrida com treino guiado: a distância medida
-      const distM = plan && type === 'workout' ? plan.distance : toMeters(json.totalDistance) || (track.length > 1 ? cumulative(track, type).dist.at(-1) ?? 0 : 0);
+      const distM = cross ? 0 : plan && type === 'workout' ? plan.distance : toMeters(json.totalDistance) || (track.length > 1 ? cumulative(track, type).dist.at(-1) ?? 0 : 0);
 
       const existing = overlappingActivity(start, end);
       if (existing) {
@@ -330,8 +332,8 @@ async function doImport(days: number): Promise<ImportReport> {
       const id = insertActivity(
         {
           type,
-          title: plan ? plan.name : own ? autoTitle(type, start) : special ? `${special} do relógio` : TITLES[type],
-          description: own ? '' : `Importado de ${sourceName}`,
+          title: cross ? tituloTreino(cross) : plan ? plan.name : own ? autoTitle(type, start) : special ? `${special} do relógio` : TITLES[type],
+          description: cross ? resumoCross(cross) : own ? '' : `Importado de ${sourceName}`,
           start_ts: start,
           end_ts: end,
           distance: distM,
@@ -354,6 +356,7 @@ async function doImport(days: number): Promise<ImportReport> {
         track.length > 1 ? track : null,
       );
       if (hr.length) saveHeartRate(id, hr);
+      if (cross) addCross({ ...cross, activityId: id });
       rep.added++;
       if (track.length > 1) rep.withRoute++;
     } catch {

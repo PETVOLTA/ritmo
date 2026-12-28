@@ -13,7 +13,7 @@ export function planKey(w: Workout): string {
 }
 
 /** Pacote que o relógio entende (ios-watch/Planos.swift). */
-export function encodePlans(list: Workout[]): string {
+export function encodePlans(list: Workout[], cross: unknown[] = []): string {
   return JSON.stringify({
     v: 1,
     w: list
@@ -24,6 +24,8 @@ export function encodePlans(list: Workout[]): string {
         s: flatten(w).map((s) => [s.kind, s.label, s.dist ?? null, s.dist ? null : (s.dur ?? null), s.pace ?? null, s.amount ?? null, s.st ?? null]),
       }))
       .filter((w) => w.s.length),
+    // WODs do Cross (ios-watch/Cross.swift); versões antigas do app do relógio ignoram
+    ...(cross.length ? { c: cross } : {}),
   });
 }
 

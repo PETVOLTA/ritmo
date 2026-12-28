@@ -2,6 +2,7 @@
 import { Share } from 'react-native';
 
 import { espalhar, getSemana, listFichas, saveFichas, setSemana } from './academia';
+import { saveWod } from './cross';
 import { getProfile } from './db';
 import { lerPlano, mensagem, type Plano } from './plano-link';
 import { supabase } from './supabase';
@@ -30,6 +31,7 @@ export async function buscarPlano(codigo: string): Promise<Plano | null> {
 
 /** Coloca o treino recebido no app. As fichas que a pessoa já tinha continuam guardadas. */
 export function importarPlano(p: Plano, usar: boolean) {
+  if (p.tipo === 'cross' && p.wod) return saveWod(p.wod);
   if (p.tipo === 'corrida' && p.corrida) {
     saveWorkout(p.corrida);
     if (usar) selectWorkout(p.corrida.id);
