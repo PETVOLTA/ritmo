@@ -1,0 +1,35 @@
+# Abre a página do Amazfit no simulador oficial da Zepp e guarda imagens (só teste).
+name: Amazfit no simulador
+on:
+  push:
+    branches: [amazfit-simulador]
+concurrency:
+  group: amazfit-simulador
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  simulador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Instalar o simulador
+        run: |
+          curl -fsSL -o /tmp/sim.deb https://upload-cdn.zepp.com/zepp-applet-and-wechat-applet/20261203/simulator_2.1.3_linux_amd64.deb
+          ls -la /tmp/sim.deb; sha256sum /tmp/sim.deb; dpkg-deb -I /tmp/sim.deb
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq /tmp/sim.deb xvfb imagemagick xdotool x11-utils > /tmp/apt.log 2>&1 || tail -30 /tmp/apt.log
+          dpkg -L $(dpkg-deb -f /tmp/sim.deb Package) | grep -v locales | head -120
+      - name: Abrir e olhar
+        run: bash teste/simulador.sh
+      - name: Guardar imagens
+        if: always()
+        run: |
+          mkdir -p /tmp/saida && cd /tmp/saida && git init -q -b amazfit-telas && git add -A
+          git -c user.name=PETVOLTA -c user.email=actions@users.noreply.github.com commit -qm "Telas do simulador ($GITHUB_SHA)" --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" amazfit-telas
