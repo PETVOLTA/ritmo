@@ -50,6 +50,7 @@ jobs:
           npx expo export:embed --platform ios --dev false --entry-file node_modules/expo-router/entry.js --bundle-output "$APP/main.jsbundle" --assets-dest "$APP"
           ls -la "$APP/main.jsbundle"
       - name: Passear pelas telas
+        timeout-minutes: 35
         run: |
           mkdir -p telas
           APP=$(ls -d pronto/*.app | head -1)
@@ -66,7 +67,7 @@ jobs:
             L=$!
             xcrun simctl launch --console-pty "$ID" com.flowritmo.app > "log-$2.txt" 2>&1 &
             P=$!; Q=$L; touch "sys-$2.txt"
-            for i in $(seq 420); do sleep 3; grep -aqE '\[demo\] (FIM|ERRO)' "log-$2.txt" && break; [ -f "telas/$2-FIM.png" ] && break; done
+            for i in $(seq 130); do sleep 3; grep -aqE '\[demo\] (FIM|ERRO)' "log-$2.txt" && break; [ -f "telas/$2-FIM.png" ] && break; done
             xcrun simctl io "$ID" screenshot "telas/$2-ultima.png"
             grep -ahoE '\[demo\].*' "log-$2.txt" "sys-$2.txt" | awk '!v[$0]++'
             pkill -f fotografo.py; kill $P $Q 2>/dev/null; xcrun simctl shutdown "$ID"
