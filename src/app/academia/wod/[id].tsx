@@ -1,4 +1,4 @@
-// Montar ou editar um WOD: nome, formato, tempo, movimentos, nível. Começar, guardar ou mandar por link.
+// Montar ou editar um WOD: nome, formato, tempo, movimentos, nível. Começar ou guardar.
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -9,8 +9,6 @@ import { colocarWod } from '@/components/cross';
 import { Text, TextInput } from '@/components/Text';
 import { Button, Chip, Field, Icon, Label, Row } from '@/components/ui';
 import { buscarMov, deleteWod, FORMATOS_CROSS, getWod, listWods, mmss, nomeWod, novoMov, novoWod, saveWod, type FormatoCross, type Mov, type Wod } from '@/lib/cross';
-import { planoCross } from '@/lib/plano-link';
-import { enviarPlano, meuNome } from '@/lib/planos';
 import { C, F, S } from '@/lib/theme';
 
 function Passo({ label, texto, onMenos, onMais }: { label: string; texto: string; onMenos: () => void; onMais: () => void }) {
@@ -89,7 +87,6 @@ export default function EditarWod() {
   const [w, setW] = useState<Wod>(() => getWod(id) ?? novoWod(FORMATOS_CROSS.find((f) => f.key === formato)?.key ?? 'amrap'));
   const [original] = useState(() => JSON.stringify(w));
   const [escolhendo, setEscolhendo] = useState(false);
-  const [enviando, setEnviando] = useState(false);
   const salvo = listWods().some((x) => x.id === w.id);
   const mudou = JSON.stringify(w) !== original;
   const set = (p: Partial<Wod>) => setW((o) => ({ ...o, ...p }));
@@ -111,18 +108,6 @@ export default function EditarWod() {
     guardar(x);
     if (sessao) router.back();
     else router.replace('/academia/cross');
-  };
-  const enviar = async () => {
-    const x = pronto();
-    setEnviando(true);
-    try {
-      guardar(x);
-      await enviarPlano(planoCross(x, meuNome()));
-    } catch (e) {
-      Alert.alert('Não enviou', (e as Error).message);
-    } finally {
-      setEnviando(false);
-    }
   };
   const apagar = () =>
     Alert.alert('Apagar este WOD?', 'Os treinos que você já fez continuam no histórico.', [
@@ -204,7 +189,6 @@ export default function EditarWod() {
         </View>
 
         <View style={{ gap: S.sm }}>
-          <Button title={enviando ? 'Criando o link…' : 'Enviar por link pra galera'} icon="paperplane.fill" variant="secondary" disabled={enviando || !w.movs.length} onPress={() => void enviar()} />
           {mudou ? (
             <Button
               title="Só guardar"

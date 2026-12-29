@@ -1,11 +1,10 @@
 // Treino que vai de uma pessoa para outra (personal → aluno). O que chega de fora é conferido campo a campo aqui.
 import { exercicioByName, focoDaFicha, GRUPOS, type Ficha, type Grupo, type ItemFicha } from './academia-plan';
-import { lerWod, nomeWod, type Wod } from './cross-plan';
 import { uid, type Block, type Step, type StepKind, type Workout } from './workout-plan';
 
 export const SITE_TREINO = 'https://easytime-henna.vercel.app/flowritmo/t/';
 export type FichaPlano = { dia: number | null; ficha: Ficha };
-export type Plano = { v: 1; tipo: 'academia' | 'corrida' | 'cross'; nome: string; de: string; fichas: FichaPlano[]; corrida: Workout | null; wod?: Wod | null };
+export type Plano = { v: 1; tipo: 'academia' | 'corrida'; nome: string; de: string; fichas: FichaPlano[]; corrida: Workout | null };
 
 const texto = (x: unknown, max: number) => (typeof x === 'string' ? x.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max) : '');
 const num = (x: unknown, min: number, max: number): number | null => (typeof x === 'number' && Number.isFinite(x) && x >= min && x <= max ? x : null);
@@ -59,10 +58,6 @@ export function lerPlano(x: unknown): Plano | null {
     const corrida = lerCorrida(o.corrida);
     return corrida ? { ...base, nome: base.nome || corrida.name, tipo: 'corrida', fichas: [], corrida } : null;
   }
-  if (o.tipo === 'cross') {
-    const wod = lerWod({ ...obj(o.wod), k: '' });
-    return wod ? { ...base, nome: base.nome || nomeWod(wod), tipo: 'cross', fichas: [], corrida: null, wod } : null;
-  }
   if (o.tipo !== 'academia') return null;
   const dias = new Set<number>();
   const fichas = lista(o.fichas, 14).flatMap((f): FichaPlano[] => {
@@ -88,8 +83,6 @@ export const planoAcademia = (nome: string, de: string, fichas: FichaPlano[]): P
 });
 export const planoCorrida = (w: Workout, de: string): Plano => ({ v: 1, tipo: 'corrida', nome: w.name, de: de.trim(), fichas: [], corrida: w });
 
-export const planoCross = (w: Wod, de: string): Plano => ({ v: 1, tipo: 'cross', nome: nomeWod(w), de: de.trim(), fichas: [], corrida: null, wod: w });
-
 /** Aceita o código sozinho, com espaços/traços, ou o link inteiro (até no meio da mensagem do WhatsApp). */
 export function acharCodigo(t: string): string | null {
   const link = t.match(/\/t\/([0-9a-f]{10})\b/i) ?? t.match(/[?&]c=([0-9a-f]{10})\b/i);
@@ -98,6 +91,6 @@ export function acharCodigo(t: string): string | null {
   return /^[0-9a-f]{10}$/i.test(so) ? so.toUpperCase() : null;
 }
 export function mensagem(p: Plano, codigo: string): string {
-  const oque = p.tipo === 'corrida' ? 'treino de corrida' : p.tipo === 'cross' ? 'WOD' : p.fichas.length > 1 ? 'treino da semana' : 'treino';
+  const oque = p.tipo === 'corrida' ? 'treino de corrida' : p.fichas.length > 1 ? 'treino da semana' : 'treino';
   return `${p.nome}\nSeu ${oque} no FLOWRITMO. Toque para ver e colocar no app:\n${SITE_TREINO}${codigo}`;
 }

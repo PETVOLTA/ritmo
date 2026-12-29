@@ -315,7 +315,7 @@ export const wodParaRelogio = (w: Wod) => ({ k: w.id, n: nomeWod(w), f: w.format
 
 const num = (x: unknown, min: number, max: number, padrao: number) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(max, Math.max(min, x)) : padrao);
 const txt = (x: unknown, max: number) => (typeof x === 'string' ? x.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max) : '');
-/** Confere um WOD que veio de fora (link ou relógio). */
+/** Confere um WOD que veio do relógio. */
 export function lerWod(x: unknown): Wod | null {
   const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
   const formato = FORMATOS_CROSS.find((f) => f.key === (o.formato ?? o.f))?.key;
