@@ -3,6 +3,7 @@ import asyncio, base64, os, subprocess, sys
 from playwright.async_api import async_playwright
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SAIDA = sys.argv[1]; os.makedirs(SAIDA, exist_ok=True)
+LOJA = bool(os.environ.get('LOJA')); PROVA = 'Prova híbrida' if LOJA else 'HYROX'
 MOCK = r'''
 const M = globalThis.__M
 export const widget = new Proxy({}, {get:(_, k)=>k}), prop = new Proxy({}, {get:(_, k)=>k}), align = new Proxy({}, {get:(_, k)=>k}), text_style = new Proxy({}, {get:(_, k)=>k})
@@ -21,6 +22,8 @@ export const BasePage = (o) => ({ httpRequest: (q) => (M.net && globalThis.__htt
 '''
 open('/tmp/mock.mjs', 'w').write(MOCK)
 subprocess.run(['node_modules/.bin/esbuild', 'data-widget/index.js', '--bundle', '--format=iife', '--outfile=/tmp/w.js', '--log-level=error', '--alias:@zeppos/zml/base-page=/tmp/mock.mjs'] + [f'--alias:@zos/{m}=/tmp/mock.mjs' for m in 'ui utils device app-access sensor display settings storage'.split()], check=True)
+if LOJA:
+    w = open('/tmp/w.js').read(); assert w.count('LOJA = false') == 1; open('/tmp/w.js', 'w').write(w.replace('LOJA = false', 'LOJA = true'))
 b = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
 HTML = f'''<style>@font-face{{font-family:sora;src:url(data:font/ttf;base64,{b("assets/common.r/fonts/sora.ttf")})}}@font-face{{font-family:numeros;src:url(data:font/ttf;base64,{b("assets/common.r/fonts/numeros.ttf")})}}body{{margin:0;background:#444}}canvas{{display:block}}</style><canvas id=c></canvas>'''
 DESENHO = r'''()=>{const M=__M,c=document.getElementById('c');c.width=M.w;c.height=M.h;const x=c.getContext('2d');x.save();x.beginPath();if(M.redondo)x.arc(M.w/2,M.h/2,M.w/2,0,7);else x.roundRect(0,0,M.w,M.h,86);x.clip();x.fillStyle='#000';x.fillRect(0,0,M.w,M.h);
@@ -79,15 +82,17 @@ async def main():
                 if await tem('Treino feito'): break
                 await toque('PULAR'); await correr(2, 3)
             await foto('04-fim-tiros'); assert await tem('Treino feito'); await toque('OUTRO TREINO')
-            await toque('Tiros'); await pg.evaluate('__M.vib=[]'); await toque('Teste', 0)
-            for _ in range(4): await correr(28, 4)
-            await correr(40, 4); assert await tem('teste: parou')
-            v = await pg.evaluate('__M.vib.map(x=>x[1]).join(" ")')
-            assert v == 'forte longo bip bip bip forte longo bip bip bip forte forte', v
-            await toque('OUTRO TREINO')
+            if LOJA: await toque('Tiros'); assert not await tem('Teste'); await toque('VOLTAR')
+            else:
+                await toque('Tiros'); await pg.evaluate('__M.vib=[]'); await toque('Teste', 0)
+                for _ in range(4): await correr(28, 4)
+                await correr(40, 4); assert await tem('teste: parou')
+                v = await pg.evaluate('__M.vib.map(x=>x[1]).join(" ")')
+                assert v == 'forte longo bip bip bip forte longo bip bip bip forte forte', v
+                await toque('OUTRO TREINO')
             # HYROX
-            await toque('HYROX'); await foto('05-hyrox'); await toque('Open masculino ›'); await pg.evaluate('__M.hr()'); assert await tem('Open feminino'); await toque('Open feminino ›'); await toque('Pro masculino ›')
-            await reabrir(); await toque('HYROX'); assert await tem('Pro feminino'), 'não lembrou a categoria'
+            await toque(PROVA); await foto('05-hyrox'); await toque('Open masculino ›'); await pg.evaluate('__M.hr()'); assert await tem('Open feminino'); await toque('Open feminino ›'); await toque('Pro masculino ›')
+            await reabrir(); await toque(PROVA); assert await tem('Pro feminino'), 'não lembrou a categoria'
             await toque('Pro feminino ›'); await pg.evaluate('__M.vib=[]'); await toque('Prova completa', 0)
             await correr(312, 3.2); assert await tem('Corrida 1'); assert await tem('fez 1000 m'), await pg.evaluate('__M.ws.map(w=>w.p.text)'); await foto('06-corrida')
             await toque('TERMINEI'); assert await tem('SkiErg'); await foto('07-desfazer')
@@ -101,10 +106,10 @@ async def main():
             await toque('FIM DA PROVA'); assert await tem('Mandou bem'); await toque('DESFAZER'); assert await tem('Wall Balls'); await toque('FIM DA PROVA'); await correr(14, 0)
             await foto('10-fim-hyrox'); assert await pg.evaluate('__M.aceso') is False
             await toque('VER TEMPOS'); await foto('11-tempos1'); await toque('MAIS'); await foto('12-tempos2'); await toque('MAIS'); await foto('13-tempos3'); await toque('FECHAR'); assert await tem('Mandou bem')
-            await toque('OUTRO TREINO'); await toque('HYROX'); await foto('14-hyrox-com-ultimo'); await toque('ÚLTIMO'); assert await tem('Corrida 1'); await toque('MAIS'); await toque('MAIS'); await toque('FECHAR'); assert await tem('Prova completa')
+            await toque('OUTRO TREINO'); await toque(PROVA); await foto('14-hyrox-com-ultimo'); await toque('ÚLTIMO'); assert await tem('Corrida 1'); await toque('MAIS'); await toque('MAIS'); await toque('FECHAR'); assert await tem('Prova completa')
             # academia: o relógio não informa distância. Só estações, e o cronômetro zera quando começa outro treino.
             await pg.evaluate('__M.semDist=true;__M.t=3'); await reabrir(); await foto('15-academia'); assert not await tem('Tiros'), 'tiros sem distância'
-            await toque('HYROX'); await toque('Só as estações', 0); await correr(30, 0); await toque('TERMINEI'); assert await tem('Sled Push')
+            await toque(PROVA); await toque('Só as estações', 0); await correr(30, 0); await toque('TERMINEI'); assert await tem('Sled Push')
             await pg.evaluate('__M.t=2'); await pg.clock.run_for(1500); assert await tem('FLOWRITMO'), 'treino novo não zerou'
             if SERVIDOR:
                 async def ate(f, oque, n=60):

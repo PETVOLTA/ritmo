@@ -246,15 +246,10 @@ function linha(y, nome, resumoTxt, forte, acao) {
 function telaInicio() {
   texto(58, 40, 28, 'FLOWRITMO', VERDE)
   const n = nuvem.planos ? nuvem.planos.length : 0
-  if (LOJA) {
-    if (dados.d !== null) linha(136, 'Tiros', '6 × 400 m ou 5 × 1 km', true, ir('tiros'))
-    linha(dados.d !== null ? 236 : 136, PROVA, 'completa, meia ou estações', dados.d === null, ir('hyrox'))
-    return
-  }
   linha(112, 'Meus treinos', !nuvem.ligado ? 'montados no iPhone' : n ? n + (n === 1 ? ' treino' : ' treinos') + ' do iPhone' : 'monte no iPhone', true, abrirMeus)
   // sem distância (treino de academia, por exemplo) não tem como contar os metros dos tiros
   if (dados.d !== null) linha(206, 'Tiros', '6 × 400 m ou 5 × 1 km', false, ir('tiros'))
-  linha(dados.d !== null ? 300 : 206, 'HYROX', 'completo, meio ou estações', false, ir('hyrox'))
+  linha(dados.d !== null ? 300 : 206, PROVA, LOJA ? 'completa, meia ou estações' : 'completo, meio ou estações', false, ir('hyrox'))
 }
 function telaTiros() {
   texto(58, 40, 28, 'TIROS', VERDE)
@@ -577,8 +572,8 @@ const bater = () => {
 
 const opcoes = {
   build() {
-    eu = LOJA ? null : this
-    nuvem = (!LOJA && tentar(() => JSON.parse(ler(NUVEM)))) || {}
+    eu = this
+    nuvem = tentar(() => JSON.parse(ler(NUVEM))) || {}
     if (nuvem.ligado) falar() // já deixa os treinos do iPhone prontos
     tentar(() => {
       coracao = new HeartRate()
@@ -606,4 +601,4 @@ const opcoes = {
     acender(false)
   },
 }
-DataWidget(LOJA ? opcoes : BasePage(opcoes))
+DataWidget(BasePage(opcoes))
