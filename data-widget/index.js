@@ -30,11 +30,6 @@ const NUVEM = 'nuvem' // { chave, codigo, ate, ligado, planos }
 const FILA = 'fila' // resultados que ainda não chegaram ao servidor
 const SERVIDOR = 'https://easytime-henna.vercel.app/api/amazfit'
 
-const tela = getDeviceInfo()
-const REDONDO = tela.screenShape === SCREEN_SHAPE_ROUND
-const ALTO = Math.round((tela.height * 480) / tela.width) // altura quando a largura vale 480
-const Y = REDONDO ? 0 : Math.round((ALTO - 480) / 2)
-
 const tentar = (f) => {
   try {
     return f()
@@ -43,6 +38,12 @@ const tentar = (f) => {
     return null
   }
 }
+
+// se o relógio negar a informação da tela, segue com a do Bip Max em vez de travar
+const tela = tentar(() => getDeviceInfo()) || { width: 432, height: 514, screenShape: null }
+const REDONDO = tela.screenShape === SCREEN_SHAPE_ROUND
+const ALTO = Math.round((tela.height * 480) / tela.width) // altura quando a largura vale 480
+const Y = REDONDO ? 0 : Math.round((ALTO - 480) / 2)
 
 const PT = tentar(() => ehPortugues(getLanguage())) !== false
 const tr = (t) => (PT ? t : ingles(String(t)))
@@ -559,11 +560,18 @@ function volta() {
 }
 
 function ligar() {
-  if (relogioId === null) relogioId = setInterval(() => tentar(volta), 500)
+  if (relogioId === null) relogioId = setInterval(voltaSegura, 500)
 }
 function desligar() {
   if (relogioId !== null) clearInterval(relogioId)
   relogioId = null
+}
+function voltaSegura() {
+  try {
+    volta()
+  } catch (e) {
+    telaErro('tela', e)
+  }
 }
 const bater = () => {
   const b = coracao.getCurrent()
@@ -581,12 +589,12 @@ const opcoes = {
       if (u > 0) dados.bpm = u
       coracao.onCurrentChange(bater)
     })
-    tentar(volta)
+    voltaSegura()
     ligar()
   },
   onResume() {
     if (emAndamento()) acender(true)
-    tentar(volta)
+    voltaSegura()
     ligar()
   },
   onPause() {
@@ -601,4 +609,46 @@ const opcoes = {
     acender(false)
   },
 }
-DataWidget(BasePage(opcoes))
+
+/** Escreve o erro na tela (letra do próprio relógio), para nunca ficar só uma página preta. */
+function telaErro(onde, e) {
+  console.log('flowritmo', onde, String(e))
+  tentar(() => {
+    limpar()
+    desenhada = ''
+    ws.push(createWidget(widget.TEXT, { x: 30, y: 130, w: tela.width - 60, h: 250, text: 'FLOWRITMO\n' + onde + ': ' + String((e && e.message) || e).slice(0, 140), text_size: 24, color: BRANCO, align_h: align.CENTER_H, align_v: align.CENTER_V, text_style: text_style.WRAP }))
+  })
+}
+/** Usa a página com internet; se ela não abrir neste relógio, segue sem internet (Tiros e prova continuam funcionando). */
+function protegida() {
+  let base = null
+  let original = null
+  let semRede = null
+  try {
+    base = BasePage(Object.assign({}, opcoes))
+    original = Object.assign({}, base)
+  } catch (e) {
+    semRede = e
+  }
+  const chamar = (nome) =>
+    function (...a) {
+      if (!semRede) {
+        try {
+          return original[nome] && original[nome].apply(this, a)
+        } catch (e) {
+          semRede = e
+          console.log('flowritmo rede', nome, String(e))
+          if (nome === 'onInit') return
+        }
+      }
+      try {
+        return opcoes[nome] && opcoes[nome].apply(this, a)
+      } catch (e) {
+        telaErro(nome, e)
+      }
+    }
+  const saida = base || Object.assign({}, opcoes)
+  ;['onInit', 'build', 'onResume', 'onPause', 'onDestroy'].forEach((n) => (saida[n] = chamar(n)))
+  return saida
+}
+DataWidget(protegida())

@@ -10,7 +10,7 @@ export const widget = new Proxy({}, {get:(_, k)=>k}), prop = new Proxy({}, {get:
 export const createWidget = (t, p) => { const w = {t, p:{...p}, on:true, setProperty(k, v){ if(!M.ws.includes(w)) throw Error('widget apagado'); if(k==='MORE') Object.assign(w.p, v); else if(k==='TEXT') w.p.text=v; else throw Error(k)}, setEnable(v){w.on=v}}; for (const [k,v] of Object.entries(p)) if (v===undefined || (typeof v==='number' && isNaN(v))) throw Error(t+' '+k+' invalido'); M.ws.push(w); return w }
 export const deleteWidget = (w) => { M.ws = M.ws.filter((x) => x !== w) }
 export const px = (v) => Math.round(v * M.w / 480)
-export const SCREEN_SHAPE_ROUND = 1, getDeviceInfo = () => ({width:M.w, height:M.h, screenShape:M.redondo?1:0})
+export const SCREEN_SHAPE_ROUND = 1, getDeviceInfo = () => { if (M.semTela) throw Error('sem permissao'); return ({width:M.w, height:M.h, screenShape:M.redondo?1:0}) }
 export const getSportData = ({type}, cb) => { if (M.t === null) { cb({code:1}); return false } if (M.semDist && type!=='duration') { cb({code:1}); return false } const h=Math.floor(M.t/3600), m=Math.floor(M.t/60)%60, s=Math.floor(M.t)%60, z=(n)=>String(n).padStart(2,'0'); const v={duration:(h?h+':':'')+z(m)+':'+z(s), distance:(Math.floor(M.d/10)/100).toFixed(2), pace:"4'12\""}[type]; setTimeout(()=>cb({code:0, data:JSON.stringify([{[type]:v,name:type}])}),0); return true }
 export class HeartRate { getLast(){return 0} getCurrent(){return 171} onCurrentChange(f){M.hr=f} offCurrentChange(){} }
 export class Vibrator { setMode(m){this.m=m} start(){M.vib.push([M.t,this.m])} stop(){} }
@@ -18,7 +18,7 @@ export const VIBRATOR_SCENE_SHORT_STRONG='bip', VIBRATOR_SCENE_DURATION='longo',
 export const setPageBrightTime=()=>{M.aceso=true}, resetPageBrightTime=()=>{M.aceso=false}, pauseDropWristScreenOff=()=>0, resetDropWristScreenOff=()=>0
 export const getLanguage=()=>M.lingua||20, getDistanceUnit=()=>0, DISTANCE_UNIT_IMPERIAL=1
 export const localStorage={setItem:(k,v)=>{M.ls[k]=v}, getItem:(k)=>M.ls[k], removeItem:(k)=>{delete M.ls[k]}}
-export const BasePage = (o) => ({ httpRequest: (q) => (M.net && globalThis.__http ? globalThis.__http(JSON.stringify(q)).then((x) => JSON.parse(x)) : Promise.reject(Error('sem internet'))), ...o })
+export const BasePage = (o) => ({ ...(M.semRede ? { onInit() { throw Error('zml') } } : {}), httpRequest: (q) => (M.net && globalThis.__http ? globalThis.__http(JSON.stringify(q)).then((x) => JSON.parse(x)) : Promise.reject(Error('sem internet'))), ...o, ...(M.semRede ? { build() {} } : {}) })
 '''
 open('/tmp/mock.mjs', 'w').write(MOCK)
 subprocess.run(['node_modules/.bin/esbuild', 'data-widget/index.js', '--bundle', '--format=iife', '--outfile=/tmp/w.js', '--log-level=error', '--alias:@zeppos/zml/base-page=/tmp/mock.mjs'] + [f'--alias:@zos/{m}=/tmp/mock.mjs' for m in 'ui utils device app-access sensor display settings storage'.split()], check=True)
@@ -71,6 +71,13 @@ async def main():
             tem = lambda s: pg.evaluate(f'__M.ws.some(w=>String(w.p.text).includes({s!r}))')
             async def reabrir():
                 await pg.evaluate('__M.o.onDestroy();__M.ws=[]'); await pg.evaluate(js); await pg.evaluate('__M.o.build()'); await pg.clock.run_for(4500)
+            if nome == 'bipmax':  # relógio que nega a tela e/ou a parte de internet: a página não pode ficar preta
+                await pg.evaluate('__M.o.onDestroy()')
+                for negar in ('semTela', 'semRede'):
+                    await pg.evaluate(f"__M.{negar}=true;__M.ws=[]"); await pg.evaluate(js); await pg.evaluate('__M.o.onInit();__M.o.build()'); await pg.clock.run_for(600)
+                    assert await pg.evaluate("__M.ws.some(w=>String(w.p.text).includes('Comece'))"), negar
+                    await pg.evaluate(f"__M.o.onDestroy();__M.{negar}=false;__M.ws=[]")
+                erros.clear(); await pg.evaluate(js); await pg.evaluate('__M.o.build()')
             await pg.clock.run_for(600); await foto('00-espera'); assert await tem('Comece')
             await pg.evaluate('__M.t=5;__M.d=10'); await pg.clock.run_for(1200); await foto('01-inicio')
             await toque('Tiros'); await foto('02-tiros'); await toque('VOLTAR'); await toque('Tiros')
