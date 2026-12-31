@@ -7,7 +7,7 @@ import { HeartRate, Vibrator, VIBRATOR_SCENE_SHORT_STRONG, VIBRATOR_SCENE_DURATI
 import { setPageBrightTime, resetPageBrightTime, pauseDropWristScreenOff, resetDropWristScreenOff } from '@zos/display'
 import { getDistanceUnit, getLanguage, DISTANCE_UNIT_IMPERIAL } from '@zos/settings'
 import { localStorage } from '@zos/storage'
-import { PLANOS, planoDe, novoGuia, etapaAtual, proximaEtapa, falta, parte, andar, pular, resumo, lerTempo, lerDistancia, lerPace, relogio, ritmo, km } from '../lib/guia'
+import { PLANOS, planoDe, novoGuia, etapaAtual, proximaEtapa, falta, parte, andar, pular, resumo, lerTempo, lerDistancia, lerPace, compararPace, relogio, ritmo, km } from '../lib/guia'
 import { BasePage } from '@zeppos/zml/base-page'
 import { LOJA } from '../lib/variante'
 import { ehPortugues, ingles } from '../lib/idioma'
@@ -16,6 +16,7 @@ import { DIVISOES, FORMATOS, novaProva, provaDoPlano, etapasDe, terminou, avanca
 
 const VERDE = 0x00f52a
 const AZUL = 0x4db8ff
+const LARANJA = 0xff8a1f
 const BRANCO = 0xffffff
 const CINZA = 0xb9c2bb
 const FUNDO = 0x1d2420
@@ -52,6 +53,7 @@ let ref = {}
 let plano = null
 let guia = null
 let prova = null // HYROX
+let contagem = null // { fim, nome, acao, bip }: contagem regressiva antes de começar
 let menu = 'inicio'
 let pagina = 0
 let vendo = null // HYROX cuja lista de tempos está na tela
@@ -207,6 +209,44 @@ function medir() {
   })
 }
 
+/** 10 segundos para se posicionar; os 3 últimos vibram e o começo vibra forte. */
+function contar(nome, acao) {
+  if (dados.t === null) return
+  contagem = { fim: Date.now() + 10000, nome, acao, bip: 4 }
+  acender(true)
+  mostrar()
+}
+function largar() {
+  const c = contagem
+  contagem = null
+  c.acao()
+}
+function telaContagem() {
+  texto(54, 36, 27, 'PREPARE-SE', VERDE)
+  texto(92, 34, 23, cabe(contagem.nome, 24), CINZA)
+  ref.conta = texto(126, 180, 190, '', BRANCO, { font: NUM })
+  botao(316, 260, 64, 'COMEÇAR JÁ', VERDE, 0x000000, largar, undefined, 26)
+  botao(392, 150, 46, 'CANCELAR', BOTAO, BRANCO, () => {
+    contagem = null
+    acender(false)
+    mostrar()
+  }, undefined, 19)
+}
+/** true enquanto ainda está contando */
+function contando() {
+  if (!contagem) return false
+  const s = Math.ceil((contagem.fim - Date.now()) / 1000)
+  if (s <= 0) {
+    largar()
+    return false
+  }
+  if (s < contagem.bip) {
+    contagem.bip = s
+    vibrar(VIBRATOR_SCENE_SHORT_STRONG)
+  }
+  return true
+}
+
 function comecar(p) {
   if (dados.t === null) return
   plano = p
@@ -255,7 +295,7 @@ function telaInicio() {
 function telaTiros() {
   texto(58, 40, 28, 'TIROS', VERDE)
   const lista = LOJA ? [PLANOS[1], PLANOS[2]] : [PLANOS[1], PLANOS[2], PLANOS[0]]
-  lista.forEach((p, i) => linha(106 + i * 90, p.nome, p.resumo, i === 0, () => comecar(p)))
+  lista.forEach((p, i) => linha(106 + i * 90, p.nome, p.resumo, i === 0, () => contar(p.nome, () => comecar(p))))
   botao(382, 140, 48, 'VOLTAR', BOTAO, BRANCO, ir('inicio'), undefined, 20)
 }
 
@@ -358,8 +398,7 @@ function telaMeus() {
   } else voltar()
 }
 function comecarMeu(p) {
-  if (!p.temEstacao) return comecar(p)
-  iniciarProva(provaDoPlano(p, dados.t, dados.d || 0))
+  contar(p.nome, () => (p.temEstacao ? iniciarProva(provaDoPlano(p, dados.t, dados.d || 0)) : comecar(p)))
 }
 function telaHyrox() {
   const cat = categoria()
@@ -378,7 +417,8 @@ function telaHyrox() {
 
 function comecarProva(formato) {
   if (dados.t === null) return
-  iniciarProva(novaProva(categoria(), formato, dados.t, dados.d || 0))
+  const f = FORMATOS.find((x) => x[0] === formato)
+  contar(LOJA ? f[1].replace('Meio HYROX', 'Meia prova') : f[1], () => iniciarProva(novaProva(categoria(), formato, dados.t, dados.d || 0)))
 }
 function iniciarProva(p) {
   prova = p
@@ -475,15 +515,35 @@ function telaEtapa(e) {
   const cor = tiro ? VERDE : AZUL
   trilho(cor)
   texto(56, 36, 27, cabe(e.nome.toUpperCase(), 18), cor, { x: px(90), w: px(300) })
+  const botaoPular = () => botao(382, 150, 52, e.metros || e.segundos ? 'PULAR' : 'TERMINEI', BOTAO, BRANCO, () => {
+    avisar(pular(plano, guia, dados.t, dados.d || 0))
+    mostrar()
+  }, undefined, e.metros || e.segundos ? 24 : 21)
+  if (e.pace) {
+    // com pace alvo: ele é o maior número da tela, com o pace de agora do lado
+    ref.grande = texto(88, 74, 78, '', BRANCO, { font: NUM })
+    if (e.metros) texto(158, 26, 19, 'metros faltando', CINZA)
+    const alvo = ritmo(e.pace)
+    const longo = alvo.length > 4 // 10:00 ou mais lento
+    texto(184, 130, longo ? 104 : 132, alvo, BRANCO, { x: px(32), w: px(236), font: NUM })
+    texto(308, 32, 25, 'ALVO', BRANCO, { x: px(50), w: px(200) })
+    const caixa = { x: px(272), y: px(184 + Y), w: px(176), h: px(130), text_size: px(longo ? 76 : 92), font: NUM }
+    ref.a = texto(184, 130, longo ? 76 : 92, '', BRANCO, { x: caixa.x, w: caixa.w, font: NUM })
+    ref.pintar = (c) => {
+      if (c === ref.cor) return
+      ref.cor = c
+      ref.a.setProperty(prop.MORE, Object.assign({ text: dados.pace, color: c }, caixa))
+    }
+    texto(308, 32, 25, 'AGORA', CINZA, { x: px(272), w: px(158) })
+    ref.b = texto(344, 32, 24, '', BRANCO, { x: px(140), w: px(200) })
+    return botaoPular()
+  }
   ref.grande = texto(92, 154, 156, '', BRANCO, { font: NUM })
   const pr = proximaEtapa(plano, guia)
   const seg = !pr ? 'Último trecho' : 'Próximo: ' + curto(pr) + (pr.metros ? ' · ' + distancia(pr.metros) : '')
   texto(248, 36, 24, e.metros ? 'metros faltando' : seg, CINZA)
-  dois(294, dados.pace, e.pace ? 'alvo ' + ritmo(e.pace) : 'pace', dados.bpm, 'bpm')
-  botao(382, 150, 52, e.metros || e.segundos ? 'PULAR' : 'TERMINEI', BOTAO, BRANCO, () => {
-    avisar(pular(plano, guia, dados.t, dados.d || 0))
-    mostrar()
-  }, undefined, e.metros || e.segundos ? 24 : 21)
+  dois(294, dados.pace, 'pace', dados.bpm, 'bpm')
+  botaoPular()
 }
 function telaFim() {
   const r = resumo(plano, guia)
@@ -499,6 +559,7 @@ function telaFim() {
 
 /** O que tem que estar na tela agora: [nome, função que desenha] */
 function qualTela(e) {
+  if (contagem) return ['contagem' + contagem.fim, telaContagem]
   if (prova) {
     if (vendo) return ['tempos' + pagina, () => telaTempos(vendo, () => (vendo = null))]
     const d = podeDesfazer() ? 'd' : ''
@@ -524,16 +585,18 @@ function mostrar() {
     limpar()
     desenhar()
   }
+  if (contagem) return ref.conta.setProperty(prop.TEXT, String(Math.max(1, Math.ceil((contagem.fim - Date.now()) / 1000))))
   if (prova && !vendo && !terminou(prova)) atualizarProva()
   if (!e) return
   const f = falta(plano, guia, dados.t, dados.d)
   ref.grande.setProperty(prop.TEXT, e.metros ? String(Math.ceil(f / 10 - 0.001) * 10) : e.segundos ? relogio(f) : cronometro(dados.t - guia.inicioT))
   ref.a.setProperty(prop.TEXT, dados.pace)
-  ref.b.setProperty(prop.TEXT, String(dados.bpm))
+  if (ref.pintar) ref.pintar({ lento: LARANJA, rapido: AZUL, certo: VERDE }[compararPace(dados.pace, e.pace)] || BRANCO)
+  ref.b.setProperty(prop.TEXT, dados.bpm + (e.pace ? ' bpm' : ''))
   encher(parte(plano, guia, dados.t, dados.d))
 }
 
-const emAndamento = () => (guia && !!etapaAtual(plano, guia)) || (prova && !terminou(prova))
+const emAndamento = () => !!contagem || (guia && !!etapaAtual(plano, guia)) || (prova && !terminou(prova))
 let primeira = true
 let espera = 0
 function volta() {
@@ -546,6 +609,7 @@ function volta() {
     recuperar()
     if (emAndamento()) acender(true)
   }
+  contando()
   // novo treino no relógio: o cronômetro voltou para trás
   if (prova && dados.t < prova.inicioT - 5) sair()
   if (guia && etapaAtual(plano, guia)) {
@@ -603,7 +667,7 @@ const opcoes = {
   },
   onDestroy() {
     desligar()
-    if (emAndamento()) guardar()
+    if (!contagem && emAndamento()) guardar()
     else esquecer()
     tentar(() => coracao.offCurrentChange(bater))
     acender(false)

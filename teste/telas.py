@@ -11,7 +11,7 @@ export const createWidget = (t, p) => { const w = {t, p:{...p}, on:true, setProp
 export const deleteWidget = (w) => { M.ws = M.ws.filter((x) => x !== w) }
 export const px = (v) => Math.round(v * M.w / 480)
 export const SCREEN_SHAPE_ROUND = 1, getDeviceInfo = () => { if (M.semTela) throw Error('sem permissao'); return ({width:M.w, height:M.h, screenShape:M.redondo?1:0}) }
-export const getSportData = ({type}, cb) => { if (M.t === null) { cb({code:1}); return false } if (M.semDist && type!=='duration') { cb({code:1}); return false } const h=Math.floor(M.t/3600), m=Math.floor(M.t/60)%60, s=Math.floor(M.t)%60, z=(n)=>String(n).padStart(2,'0'); const v={duration:(h?h+':':'')+z(m)+':'+z(s), distance:(Math.floor(M.d/10)/100).toFixed(2), pace:"4'12\""}[type]; setTimeout(()=>cb({code:0, data:JSON.stringify([{[type]:v,name:type}])}),0); return true }
+export const getSportData = ({type}, cb) => { if (M.t === null) { cb({code:1}); return false } if (M.semDist && type!=='duration') { cb({code:1}); return false } const h=Math.floor(M.t/3600), m=Math.floor(M.t/60)%60, s=Math.floor(M.t)%60, z=(n)=>String(n).padStart(2,'0'); const v={duration:(h?h+':':'')+z(m)+':'+z(s), distance:(Math.floor(M.d/10)/100).toFixed(2), pace:M.pace||"4'12\""}[type]; setTimeout(()=>cb({code:0, data:JSON.stringify([{[type]:v,name:type}])}),0); return true }
 export class HeartRate { getLast(){return 0} getCurrent(){return 171} onCurrentChange(f){M.hr=f} offCurrentChange(){} }
 export class Vibrator { setMode(m){this.m=m} start(){M.vib.push([M.t,this.m])} stop(){} }
 export const VIBRATOR_SCENE_SHORT_STRONG='bip', VIBRATOR_SCENE_DURATION='longo', VIBRATOR_SCENE_STRONG_REMINDER='forte'
@@ -67,6 +67,8 @@ async def main():
             async def toque(txt, depois=1300):
                 ok = await pg.evaluate("""(s)=>{const bs=__M.ws.filter(w=>w.t==='BUTTON');let b=bs.find(w=>w.p.text===s);if(!b){const a=__M.ws.find(w=>w.t==='TEXT'&&String(w.p.text).startsWith(s));b=a&&!a.on&&bs.find(({p})=>a.p.y>=p.y&&a.p.y<p.y+p.h)}if(!b)return false;b.p.click_func();return true}""", txt)
                 assert ok, f'sem botão {txt}: ' + str(await pg.evaluate('__M.ws.map(w=>w.p.text).filter(Boolean)'))
+                if not getattr(pg, 'contar', False) and await tem('PREPARE-SE'):  # pula a contagem nos outros testes
+                    await pg.clock.run_for(1300); await pg.evaluate("__M.vib=[];__M.ws.find(w=>w.p.text==='COMEÇAR JÁ').p.click_func()")
                 if depois: await pg.clock.run_for(depois)
             tem = lambda s: pg.evaluate(f'__M.ws.some(w=>String(w.p.text).includes({s!r}))')
             async def reabrir():
@@ -118,6 +120,22 @@ async def main():
             await pg.evaluate('__M.semDist=true;__M.t=3'); await reabrir(); await foto('15-academia'); assert not await tem('Tiros'), 'tiros sem distância'
             await toque(PROVA); await toque('Só as estações', 0); await correr(30, 0); await toque('TERMINEI'); assert await tem('Sled Push')
             await pg.evaluate('__M.t=2'); await pg.clock.run_for(1500); assert await tem('FLOWRITMO'), 'treino novo não zerou'
+            # treino montado com pace alvo, já baixado no relógio (sem internet)
+            bruto = [{'k': 'a:1', 'n': 'Com alvo', 't': 1, 's': [['work', 'Tiro 1 de 12', 1000, None, 250, None, None], ['rest', 'Descanso', None, 90, 750, None, None], ['cooldown', 'Soltar', 500, None, 400, None, None]]}]
+            pronto = subprocess.run(['node', '--input-type=module', '-e', "import {lerPlanos} from './lib/planos.js';console.log(JSON.stringify({chave:'x',ligado:true,planos:lerPlanos(JSON.parse(process.argv[1]))}))", json.dumps(bruto)], capture_output=True, text=True, check=True).stdout.strip()
+            await pg.evaluate('__M.o.onDestroy()'); await pg.evaluate('(n)=>{__M.semDist=false;__M.t=20;__M.d=50;__M.ls={nuvem:n}}', pronto); await reabrir()
+            pg.contar = True; await toque('Meus treinos'); await toque('Com alvo'); await foto('15b-contagem'); assert await tem('PREPARE-SE')
+            await toque('CANCELAR'); assert await tem('Com alvo'), 'cancelar não voltou'
+            await pg.evaluate('__M.vib=[]'); await toque('Com alvo', 0); await correr(6, 0); assert await tem('PREPARE-SE') and not await pg.evaluate('__M.vib.length')
+            await correr(3.5, 0); assert await pg.evaluate('__M.vib.length') == 3, await pg.evaluate('__M.vib'); await correr(1, 0)
+            assert await tem('ALVO') and (await pg.evaluate('__M.vib.map(v=>v[1])'))[-1] == 'forte', 'não largou sozinho'
+            pg.contar = False; await toque('PULAR'); await toque('PULAR'); await toque('PULAR'); await toque('OUTRO TREINO')
+            await toque('Meus treinos'); await toque('Com alvo', 0); await correr(3, 4); await pg.evaluate('__M.hr()'); await correr(20, 4); assert await tem('4:10') and await tem('ALVO') and await tem('171 bpm'); await foto('16-alvo')
+            cor = lambda: pg.evaluate("__M.ws.find(w=>w.p.text===(__M.pace||'').replace(\"'\",':').replace('\"','')).p.color")
+            for pc, c, f in (("4'38", 0xff8a1f, '18-lento'), ("3'55", 0x4db8ff, '19-rapido'), ("4'12", 0x00f52a, '20-certo')):
+                await pg.evaluate('(p)=>{__M.pace=p+String.fromCharCode(34)}', pc); await correr(2, 1); assert await cor() == c, (pc, await cor()); await foto(f)
+            await pg.evaluate('__M.pace=null')
+            await toque('PULAR'); await correr(2, 2); assert await tem('12:30'); await foto('17-alvo-lento'); await toque('PULAR'); await correr(2, 3); await toque('PULAR'); await toque('OUTRO TREINO')
             if SERVIDOR:
                 async def ate(f, oque, n=60):
                     for _ in range(n):
@@ -147,7 +165,7 @@ async def main():
                 if not await tem('Meus treinos'): await toque('OUTRO TREINO')
                 await pg.clock.run_for(2000); await asyncio.sleep(1.1)
                 # tiros montados, com descanso por distância
-                await toque('Meus treinos'); await ate(lambda: tem('2 de 200'), 'lista'); await toque('2 de 200', 0); await correr(30, 2); assert await tem('AQUECIMENTO'); await correr(35, 3); assert await tem('TIRO 1 DE 2') and await tem('alvo 4:10'), await pg.evaluate('__M.ws.map(w=>w.p.text)'); await foto('27-tiro-alvo')
+                await toque('Meus treinos'); await ate(lambda: tem('2 de 200'), 'lista'); await toque('2 de 200', 0); await correr(30, 2); assert await tem('AQUECIMENTO'); await correr(35, 3); assert await tem('TIRO 1 DE 2') and await tem('4:10') and await tem('ALVO'), await pg.evaluate('__M.ws.map(w=>w.p.text)'); await foto('27-tiro-alvo')
                 await correr(52, 4); assert await tem('DESCANSO'); await correr(85, 4); 
                 assert await tem('Treino feito'), await pg.evaluate('__M.ws.map(w=>w.p.text)')
                 async def chegou2(): r = res(); return len(r) == antes + 2 and r[-1]['feito'] and len(r[-1]['r']['l']) == 4

@@ -53,4 +53,9 @@ for (const p of G.PLANOS) {
   for (let i = 0; i < 4; i++) G.pular(p, g, 13 + i, 50)
   assert.equal(G.pular(p, g, 20, 50), null)
 }
+{
+  const { compararPace: c } = await import('../lib/guia.js')
+  const r = [c('4:16', 250), c('4:15', 250), c('4:05', 250), c('4:04', 250), c('--', 250), c('4:10', 0), c('12:40', 750)]
+  if (r.join() !== 'lento,certo,certo,rapido,,,lento') throw Error('compararPace ' + r)
+}
 console.log('guia: ok')
