@@ -3,7 +3,7 @@ import { createWidget, deleteWidget, widget, prop, align, text_style, event } fr
 import { px as pxDoRelogio } from '@zos/utils'
 import { getDeviceInfo, SCREEN_SHAPE_ROUND } from '@zos/device'
 import { getSportData } from '@zos/app-access'
-import { HeartRate, Vibrator, VIBRATOR_SCENE_SHORT_STRONG, VIBRATOR_SCENE_DURATION, VIBRATOR_SCENE_STRONG_REMINDER } from '@zos/sensor'
+import { HeartRate, Vibrator, VIBRATOR_SCENE_SHORT_STRONG, VIBRATOR_SCENE_DURATION, VIBRATOR_SCENE_DURATION_LONG } from '@zos/sensor'
 import { setPageBrightTime, resetPageBrightTime, pauseDropWristScreenOff, resetDropWristScreenOff } from '@zos/display'
 import { getDistanceUnit, getLanguage, DISTANCE_UNIT_IMPERIAL } from '@zos/settings'
 import { localStorage } from '@zos/storage'
@@ -147,19 +147,28 @@ function dois(y, a, la, b, lb) {
   p(245, 44, 28, 20, lb, CINZA)
 }
 
+// No Bip Max o "lembrete forte" ficava repetindo até a próxima vibração. Agora é uma vibração longa só,
+// e o motor é sempre desligado logo depois.
+let calar = null
+function parar() {
+  if (calar !== null) clearTimeout(calar)
+  calar = null
+  tentar(() => vibrador && vibrador.stop())
+}
 function vibrar(modo) {
+  parar()
   tentar(() => {
     if (!vibrador) vibrador = new Vibrator()
-    vibrador.stop()
     vibrador.setMode(modo)
     vibrador.start()
+    calar = setTimeout(parar, 1300)
   })
 }
 function avisar(a) {
   if (!a) return
   if (a === 'regressiva') return vibrar(VIBRATOR_SCENE_SHORT_STRONG)
   const e = etapaAtual(plano, guia)
-  vibrar(a === 'fim' || (e && e.tipo === 'tiro') ? VIBRATOR_SCENE_STRONG_REMINDER : VIBRATOR_SCENE_DURATION)
+  vibrar(a === 'fim' || (e && e.tipo === 'tiro') ? VIBRATOR_SCENE_DURATION_LONG : VIBRATOR_SCENE_DURATION)
   guardar()
   if (a === 'etapa' || a === 'fim') mandarResultado(a === 'fim')
 }
@@ -483,14 +492,14 @@ function iniciarProva(p) {
   mudouEm = 0
   pagina = 0
   acender(true)
-  vibrar(VIBRATOR_SCENE_STRONG_REMINDER)
+  vibrar(VIBRATOR_SCENE_DURATION_LONG)
   guardar()
   mostrar()
 }
 function mudarProva(f) {
   f()
   const fim = terminou(prova)
-  vibrar(fim ? VIBRATOR_SCENE_STRONG_REMINDER : VIBRATOR_SCENE_DURATION)
+  vibrar(fim ? VIBRATOR_SCENE_DURATION_LONG : VIBRATOR_SCENE_DURATION)
   if (fim) tentar(() => localStorage.setItem(ULTIMA, JSON.stringify(prova)))
   acender(!fim)
   guardar()
@@ -845,6 +854,7 @@ const opcoes = {
   },
   onDestroy() {
     soltar()
+    parar()
     desligar()
     if (!contagem && emAndamento()) guardar()
     else esquecer()

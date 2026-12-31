@@ -13,8 +13,8 @@ export const px = (v) => Math.round(v * M.w * .88 / 480)
 export const SCREEN_SHAPE_ROUND = 1, getDeviceInfo = () => { if (M.semTela) throw Error('sem permissao'); return ({width:M.w, height:M.h, screenShape:M.redondo?1:0}) }
 export const getSportData = ({type}, cb) => { if (M.t === null) { cb({code:1}); return false } if (M.semDist && type!=='duration') { cb({code:1}); return false } const h=Math.floor(M.t/3600), m=Math.floor(M.t/60)%60, s=Math.floor(M.t)%60, z=(n)=>String(n).padStart(2,'0'); const v={duration:(h?h+':':'')+z(m)+':'+z(s), distance:(Math.floor(M.d/10)/100).toFixed(2), pace:M.pace||"4'12\""}[type]; setTimeout(()=>cb({code:0, data:JSON.stringify([{[type]:v,name:type}])}),0); return true }
 export class HeartRate { getLast(){return 0} getCurrent(){return 171} onCurrentChange(f){M.hr=f} offCurrentChange(){} }
-export class Vibrator { setMode(m){this.m=m} start(){M.vib.push([M.t,this.m])} stop(){} }
-export const VIBRATOR_SCENE_SHORT_STRONG='bip', VIBRATOR_SCENE_DURATION='longo', VIBRATOR_SCENE_STRONG_REMINDER='forte'
+export class Vibrator { setMode(m){this.m=m} start(){M.vib.push([M.t,this.m]);M.tocando=true} stop(){M.tocando=false} }
+export const VIBRATOR_SCENE_SHORT_STRONG='bip', VIBRATOR_SCENE_DURATION='longo', VIBRATOR_SCENE_DURATION_LONG='forte'
 export const setPageBrightTime=()=>{M.aceso=true}, resetPageBrightTime=()=>{M.aceso=false}, pauseDropWristScreenOff=()=>0, resetDropWristScreenOff=()=>0
 export const getLanguage=()=>M.lingua||20, getDistanceUnit=()=>0, DISTANCE_UNIT_IMPERIAL=1
 export const localStorage={setItem:(k,v)=>{M.ls[k]=v}, getItem:(k)=>M.ls[k], removeItem:(k)=>{delete M.ls[k]}}
@@ -108,7 +108,8 @@ async def main():
             await toque(PROVA); await foto('05-hyrox'); await toque('Open masculino ›'); await pg.evaluate('__M.hr()'); assert await tem('Open feminino'); await toque('Open feminino ›'); await toque('Pro masculino ›')
             await reabrir(); await toque(PROVA); assert await tem('Pro feminino'), 'não lembrou a categoria'
             await toque('Pro feminino ›'); await pg.evaluate('__M.vib=[]'); await toque('Prova completa', 0)
-            await correr(312, 3.2); assert await tem('Corrida 1'); assert await tem('1000'), await pg.evaluate('__M.ws.map(w=>w.p.text)'); await foto('06-corrida')
+            assert await pg.evaluate('__M.tocando'); await correr(2, 3.2); n0 = await pg.evaluate('__M.vib.length')
+            await correr(310, 3.2); assert not await pg.evaluate('__M.tocando') and await pg.evaluate('__M.vib.length') == n0, 'vibrou no meio da corrida'; assert await tem('Corrida 1'); assert await tem('1000'), await pg.evaluate('__M.ws.map(w=>w.p.text)'); await foto('06-corrida')
             # esbarrão, dedo que solta antes e dedo que arrasta não terminam a etapa
             seg = "__M.ws.find(w=>w.p.longpress_func)"
             await pg.evaluate(seg + ".ev.CLICK_DOWN({x:200,y:400})"); await pg.clock.run_for(350); await foto('06b-segurando'); await pg.evaluate(seg + ".ev.CLICK_UP({});" + seg + ".p.click_func()"); await pg.clock.run_for(1500); assert await tem('Corrida 1'), 'soltou e trocou'
