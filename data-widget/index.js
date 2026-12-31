@@ -390,7 +390,7 @@ function falar() {
   const mandados = parear ? [] : fila()
   const acabou = (erro) => {
     pedindo = false
-    proximoPedido = Date.now() + (erro ? 15000 : 5000)
+    proximoPedido = Date.now() + (erro || nuvem.ligado ? 15000 : 5000)
     if (menu === 'meus') aviso = erro || ''
     if (!guia && !prova) tentar(mostrar)
   }
@@ -436,19 +436,27 @@ function mandarResultado(feito) {
   })
 }
 function telaMeus() {
-  titulo('MEUS TREINOS')
+  // lista antiga na tela e sem conseguir atualizar: avisa no lugar do título
+  titulo(nuvem.ligado && aviso ? 'SEM ATUALIZAR' : 'MEUS TREINOS')
   const voltar = () => rodape(388)
   if (!nuvem.ligado) {
     if (nuvem.codigo) {
-      texto(Q ? 40 : 92, Q ? 80 : 60, Q ? 27 : 21, 'No iPhone: FLOWRITMO, Perfil,\nTreinos no Amazfit', CINZA, { text_style: text_style.WRAP })
-      texto(Q ? 132 : 164, Q ? 170 : 130, Q ? 148 : 120, nuvem.codigo.slice(0, 3) + ' ' + nuvem.codigo.slice(3), BRANCO, { font: NUM })
+      texto(Q ? 40 : 92, Q ? 80 : 60, Q ? 27 : 21, 'No iPhone, abra Perfil e\nTreinos no Amazfit', CINZA, { text_style: text_style.WRAP })
+      // dois blocos: a fonte dos números não tem espaço, e numa linha só o relógio cortava os últimos números
+      const bloco = (x, n) => texto(Q ? 132 : 164, Q ? 170 : 130, Q ? 136 : 110, n, BRANCO, { x: px(x), w: px(Q ? 220 : 180), font: NUM })
+      bloco(Q ? 14 : 54, nuvem.codigo.slice(0, 3))
+      bloco(246, nuvem.codigo.slice(3))
       texto(Q ? 312 : 304, Q ? 90 : 60, Q ? 30 : 20, aviso || 'Digite este código lá.\nEsta tela muda sozinha.', aviso ? AZUL : CINZA, { text_style: text_style.WRAP })
     } else texto(Q ? 130 : 190, Q ? 180 : 90, Q ? 32 : 24, aviso ? aviso + '.\nDeixe o app Zepp aberto.' : 'Buscando o código…', aviso ? BRANCO : CINZA, { text_style: text_style.WRAP })
     return voltar()
   }
   const ps = nuvem.planos || []
-  if (!ps.length) {
+  if (!ps.length && !aviso) {
     texto(Q ? 110 : 170, Q ? 220 : 120, Q ? 30 : 24, 'Relógio ligado!\nMonte um treino no iPhone,\nem Treinos, e volte aqui.', BRANCO, { text_style: text_style.WRAP })
+    return voltar()
+  }
+  if (!ps.length) {
+    texto(Q ? 130 : 190, Q ? 180 : 90, Q ? 32 : 24, aviso + '.\nDeixe o app Zepp aberto.', BRANCO, { text_style: text_style.WRAP })
     return voltar()
   }
   const paginas = Math.ceil(ps.length / 3)
@@ -788,7 +796,7 @@ let espera = 0
 function volta() {
   medir()
   // com a tela aberta: confere se já ligou e se chegou treino novo; em treino, só entrega o que ficou na fila
-  if (Date.now() > proximoPedido && ((menu === 'meus' && !guia && !prova && !nuvem.ligado) || (nuvem.ligado && fila().length))) falar()
+  if (Date.now() > proximoPedido && ((menu === 'meus' && !guia && !prova && !contagem) || (nuvem.ligado && fila().length))) falar()
   // a distância pode chegar um pouco depois do tempo (ou não existir, em treino de academia)
   if (primeira && dados.t !== null && (dados.d !== null || ++espera > 6)) {
     primeira = false

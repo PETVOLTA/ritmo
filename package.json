@@ -1,6 +1,6 @@
 {
   "name": "flowritmo-amazfit",
-  "version": "0.3.8",
+  "version": "0.3.9",
   "private": true,
   "scripts": { "test": "node teste/guia.test.mjs && node teste/hyrox.test.mjs && node teste/planos.test.mjs" },
   "dependencies": { "@zeppos/zml": "0.0.50" },

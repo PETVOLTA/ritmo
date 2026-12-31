@@ -148,6 +148,19 @@ async def main():
             bruto = [{'k': 'a:1', 'n': 'Com alvo', 't': 1, 's': [['work', 'Tiro 1 de 12', 1000, None, 250, None, None], ['rest', 'Descanso', None, 90, 750, None, None], ['cooldown', 'Soltar', 500, None, 400, None, None]]}, *[{'k': f'a:{i}', 'n': n, 't': 1, 's': [['work', 'Tiro', 5000, None, 250, None, None]]} for i, n in enumerate(('Sub 22 goianesia', 'Meio HYROX · Open masculino', 'Prova completa · Pro feminino', 'Longão de domingo com a turma'), 2)]]
             pronto = subprocess.run(['node', '--input-type=module', '-e', "import {lerPlanos} from './lib/planos.js';console.log(JSON.stringify({chave:'x',ligado:true,planos:lerPlanos(JSON.parse(process.argv[1]))}))", json.dumps(bruto)], capture_output=True, text=True, check=True).stdout.strip()
             await pg.evaluate('__M.o.onDestroy()'); await pg.evaluate('(n)=>{__M.semDist=false;__M.t=20;__M.d=50;__M.ls={nuvem:n}}', pronto); await reabrir()
+            # código de ligar: os 6 números têm que caber; depois liga, atualiza sozinho e avisa quando fica sem internet
+            guardado = await pg.evaluate('__M.ls.nuvem'); await pg.evaluate('__M.o.onDestroy()')
+            await pg.evaluate('''() => { __M.net = true; __M.ls = {}; __M.cod = 200; __M.pedidos = 0; __M.lig = false; const p = (n) => ({ k: 'a:1', n, t: 1, s: [['work', 'Tiro', 1000, null, 250, null, null]] }); __M.nome = 'Treino velho'
+              globalThis.__http = async (q) => { __M.pedidos++; if (__M.cod === 0) throw Error('rede'); const c = JSON.parse(JSON.parse(q).body); return JSON.stringify({ status: __M.cod, body: __M.cod === 401 ? '{}' : c.acao === 'parear' ? '{"chave":"k","codigo":"888088"}' : JSON.stringify({ ligado: __M.lig, planos: __M.lig ? [p(__M.nome)] : undefined }) }) } }''')
+            async def passar(ms):
+                for _ in range(ms // 500): await pg.clock.run_for(500); await asyncio.sleep(0.01)
+            await reabrir(); await toque('Meus treinos'); await passar(2000)
+            assert await pg.evaluate("__M.ws.filter(w=>['888','088'].includes(w.p.text)).length") == 2, 'código'; await foto('14b-codigo')
+            await pg.evaluate('__M.lig=true'); await passar(8000); assert await tem('Treino velho'), 'não ligou'
+            await pg.evaluate("__M.nome='Treino novo'"); await passar(17000); assert await tem('Treino novo'), 'não atualizou sozinho'
+            await pg.evaluate('__M.cod=0'); await passar(17000); assert await tem('SEM ATUALIZAR') and await tem('Treino novo'); await foto('14c-sem-atualizar')
+            await pg.evaluate('__M.cod=401'); await passar(17000); await pg.evaluate('__M.cod=200;__M.lig=false'); await passar(8000); assert await tem('888'), 'desligado não voltou ao código'
+            await pg.evaluate('(n)=>{__M.o.onDestroy();__M.net=false;__M.ls={nuvem:n}}', guardado); await reabrir()
             pg.contar = True; await toque('Meus treinos'); await foto('15a-meus'); await toque('MAIS 1/2'); await foto('15aa-meus2'); await toque('MAIS 2/2'); await toque('Com alvo'); await foto('15b-contagem'); assert await tem('PREPARE-SE')
             await toque('CANCELAR'); assert await tem('Com alvo'), 'cancelar não voltou'
             await pg.evaluate('__M.vib=[]'); await toque('Com alvo', 0); await correr(1, 0); assert await tem('PREPARE-SE') and not await pg.evaluate('__M.vib.length')
