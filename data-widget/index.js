@@ -1,5 +1,5 @@
 // Página do FLOWRITMO dentro do treino do relógio.
-import { createWidget, deleteWidget, widget, prop, align, text_style } from '@zos/ui'
+import { createWidget, deleteWidget, widget, prop, align, text_style, event } from '@zos/ui'
 import { px } from '@zos/utils'
 import { getDeviceInfo, SCREEN_SHAPE_ROUND } from '@zos/device'
 import { getSportData } from '@zos/app-access'
@@ -209,10 +209,10 @@ function medir() {
   })
 }
 
-/** 10 segundos para se posicionar; os 3 últimos vibram e o começo vibra forte. */
+/** 5 segundos para se posicionar; os 3 últimos vibram e o começo vibra forte. */
 function contar(nome, acao) {
   if (dados.t === null) return
-  contagem = { fim: Date.now() + 10000, nome, acao, bip: 4 }
+  contagem = { fim: Date.now() + 5000, nome, acao, bip: 4 }
   acender(true)
   mostrar()
 }
@@ -440,8 +440,9 @@ function mudarProva(f) {
   mandarResultado(fim)
   mostrar()
 }
-const seguir = () => mudarProva(() => {
-  avancar(prova, dados.t, dados.d || 0)
+// vale o tempo de quando o dedo encostou, não o de um segundo depois
+const seguir = (q) => mudarProva(() => {
+  avancar(prova, q.t, q.d)
   mudouEm = Date.now()
 })
 const voltarEtapa = () => mudarProva(() => {
@@ -450,28 +451,110 @@ const voltarEtapa = () => mudarProva(() => {
 })
 const podeDesfazer = () => prova.trechos.length > 0 && Date.now() - mudouEm < 12000
 
+// ---- TERMINEI: só vale segurando 1 segundo, para um esbarrão não pular a etapa
+const SEGURAR = 1000
+let dedo = null // { em, t, d, x, y, timer }: quando e com quanto tempo de prova o dedo encostou
+let sente = false // o relógio avisa quando o dedo encosta e solta?
+let primeiroToque = 0
+function soltar() {
+  if (!dedo) return
+  clearInterval(dedo.timer)
+  dedo = null
+  tentar(() => ref.encherBotao(0))
+}
+function confirmar(q) {
+  soltar()
+  primeiroToque = 0
+  seguir(q)
+}
+function botaoSegurar(y, larg, alt, txt, cor, escuro) {
+  const x = (480 - larg) / 2
+  const daqui = () => ({ em: Date.now(), t: dados.t, d: dados.d || 0 })
+  const b = createWidget(widget.BUTTON, {
+    x: px(x), y: px(y + Y), w: px(larg), h: px(alt), radius: px(alt / 2), text: '', text_size: px(24), color: cor, normal_color: cor, press_color: escuro,
+    click_func: () => {
+      // relógio que não avisa o dedo encostando: valem dois toques
+      if (sente || dedo) return
+      const agora = Date.now()
+      if (agora - primeiroToque < 2500 && agora - primeiroToque > 150) return confirmar(daqui())
+      primeiroToque = agora
+      vibrar(VIBRATOR_SCENE_SHORT_STRONG)
+      dica.setProperty(prop.TEXT, tr('toque de novo'))
+    },
+    longpress_func: () => {
+      if (!sente && !dedo) confirmar(daqui())
+    },
+  })
+  ws.push(b)
+  const barra = createWidget(widget.FILL_RECT, { x: px(x), y: px(y + Y), w: px(alt), h: px(alt), radius: px(alt / 2), color: cor })
+  barra.setEnable(false)
+  ws.push(barra)
+  const nome = texto(y + alt * 0.12, alt * 0.5, REDONDO ? 36 : 42, txt, 0x000000)
+  nome.setEnable(false)
+  const dica = texto(y + alt * 0.62, 28, 21, 'segure 1 segundo', 0x000000)
+  dica.setEnable(false)
+  ref.encherBotao = (p) => {
+    barra.setProperty(prop.MORE, { x: px(x), y: px(y + Y), w: px(alt + (larg - alt) * p), h: px(alt) })
+    dica.setProperty(prop.TEXT, tr(p ? 'segure...' : 'segure 1 segundo'))
+  }
+  tentar(() => {
+    b.addEventListener(event.CLICK_DOWN, (i) => {
+      sente = true
+      soltar()
+      dedo = Object.assign(daqui(), { x: i && i.x, y: i && i.y })
+      const q = dedo
+      tentar(() => ref.encherBotao(0.02))
+      q.timer = setInterval(() => {
+        if (dedo !== q) return clearInterval(q.timer)
+        const p = (Date.now() - q.em) / SEGURAR
+        if (p >= 1) confirmar(q)
+        else tentar(() => ref.encherBotao(p))
+      }, 100)
+    })
+    b.addEventListener(event.CLICK_UP, soltar)
+    b.addEventListener(event.MOVE_OUT, soltar)
+    // dedo arrastando é troca de página, não é TERMINEI
+    b.addEventListener(event.MOVE, (i) => {
+      if (dedo && i && Math.max(Math.abs(i.x - dedo.x), Math.abs(i.y - dedo.y)) > px(50)) soltar()
+    })
+  })
+}
+
+const FOLGA = REDONDO ? 0 : Math.round(Y * 0.7) // tela comprida: o topo sobe e o botão cresce
 function telaProva() {
   const es = etapasDe(prova)
   const n = prova.trechos.length
-  trilho(VERDE)
+  const e = es[n]
+  const corrida = e.chave === 'run'
+  const cor = corrida ? VERDE : LARANJA
+  trilho(cor)
   encher(n / es.length)
-  ref.topo = texto(44, 32, 22, '', BRANCO, { x: px(100), w: px(280) })
-  texto(78, 46, es[n].nome.length > 14 ? 29 : 38, cabe(es[n].nome, 20), VERDE)
-  ref.detalhe = texto(124, 32, 23, es[n].detalhe, CINZA)
-  ref.grande = texto(152, 136, 138, '', BRANCO, { font: NUM })
-  botao(296, 280, 84, n + 1 < es.length ? 'TERMINEI' : 'FIM DA PROVA', VERDE, 0x000000, seguir, undefined, 28)
-  if (podeDesfazer()) botao(392, 160, 46, 'DESFAZER', BOTAO, BRANCO, voltarEtapa, undefined, 19)
-  else {
-    if (n + 1 < es.length) texto(384, 30, 20, 'depois: ' + cabe(es[n + 1].nome.replace('Burpee Broad Jump', 'Burpee'), 16), CINZA, { x: px(90), w: px(300) })
-    ref.bpm = texto(412, 34, 24, '', BRANCO, { x: px(140), w: px(200) })
-  }
+  texto(38 - FOLGA, 28, 21, n + 1 + '/' + es.length, CINZA, { x: px(150), w: px(180) })
+  texto(64 - FOLGA, 46, e.nome.length > 14 ? (REDONDO ? 25 : 30) : 40, cabe(e.nome, 20), cor, { x: px(70), w: px(340) })
+  ref.detalhe = texto(108 - FOLGA, 32, 26, e.detalhe, BRANCO, { x: px(50), w: px(380) })
+  const alt = REDONDO ? 98 : 130
+  ref.grande = texto(REDONDO ? 136 : 138 - FOLGA, alt, REDONDO ? 108 : 142, '', BRANCO, { font: NUM })
+  // embaixo do tempo da etapa: total, metros (só na corrida) e batimento
+  const comMetros = corrida && dados.d !== null
+  const cols = comMetros ? ['total', 'metros', 'bpm'] : ['total', 'bpm']
+  const y = REDONDO ? 232 : 270 - FOLGA
+  const larg = comMetros ? 130 : 170
+  const x0 = 240 - (larg * cols.length) / 2
+  cols.forEach((c, i) => {
+    ref[c] = texto(y, 42, dados.t - prova.zeroT >= 3600 && c === 'total' ? 32 : 38, '', BRANCO, { x: px(x0 + i * larg), w: px(larg) })
+    texto(y + 40, 24, 19, c === 'total' ? 'tempo total' : c, CINZA, { x: px(x0 + i * larg), w: px(larg) })
+  })
+  const topo = REDONDO ? 302 : 342 - FOLGA
+  const fundo = REDONDO ? 398 : 418 + FOLGA
+  botaoSegurar(topo, REDONDO ? 336 : 430, fundo - topo, n + 1 < es.length ? 'TERMINEI' : 'FIM DA PROVA', cor, corrida ? 0x005214 : 0x5c2f05)
+  if (podeDesfazer()) botao(fundo + 6, REDONDO ? 138 : 170, REDONDO ? 40 : 44, 'DESFAZER', BOTAO, BRANCO, voltarEtapa, undefined, REDONDO ? 17 : 19)
+  else if (n + 1 < es.length) texto(fundo + 8, 30, 21, 'depois: ' + cabe(es[n + 1].nome.replace('Burpee Broad Jump', 'Burpee'), 16), CINZA, { x: px(100), w: px(280) })
 }
 function atualizarProva() {
-  const e = etapasDe(prova)[prova.trechos.length]
-  ref.topo.setProperty(prop.TEXT, prova.trechos.length + 1 + '/' + etapasDe(prova).length + ' · ' + cronometro(dados.t - prova.zeroT))
-  if (ref.bpm) ref.bpm.setProperty(prop.TEXT, dados.bpm + ' bpm')
+  ref.total.setProperty(prop.TEXT, cronometro(dados.t - prova.zeroT))
+  ref.bpm.setProperty(prop.TEXT, String(dados.bpm))
   ref.grande.setProperty(prop.TEXT, cronometro(dados.t - prova.inicioT))
-  if (e.metros && dados.d !== null) ref.detalhe.setProperty(prop.TEXT, tr(e.detalhe + ' · fez ' + Math.max(0, Math.round((dados.d - prova.inicioD) / 10) * 10) + ' m'))
+  if (ref.metros) ref.metros.setProperty(prop.TEXT, String(Math.max(0, Math.round(((dados.d || 0) - prova.inicioD) / 10) * 10)))
 }
 function telaProvaFim() {
   const r = somas(prova)
@@ -592,7 +675,8 @@ function telaEspera() {
 function mostrar() {
   const e = guia ? etapaAtual(plano, guia) : null
   const [nome, desenhar] = qualTela(e)
-  if (nome !== desenhada) {
+  // não redesenha o botão embaixo do dedo
+  if (nome !== desenhada && !dedo) {
     desenhada = nome
     limpar()
     desenhar()
@@ -675,10 +759,12 @@ const opcoes = {
     ligar()
   },
   onPause() {
+    soltar()
     teste.saidas++
     if (guia || prova) guardar()
   },
   onDestroy() {
+    soltar()
     desligar()
     if (!contagem && emAndamento()) guardar()
     else esquecer()

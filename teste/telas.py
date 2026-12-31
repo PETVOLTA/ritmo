@@ -6,8 +6,8 @@ SAIDA = sys.argv[1]; os.makedirs(SAIDA, exist_ok=True)
 LOJA = bool(os.environ.get('LOJA')); PROVA = 'Prova híbrida' if LOJA else 'HYROX'
 MOCK = r'''
 const M = globalThis.__M
-export const widget = new Proxy({}, {get:(_, k)=>k}), prop = new Proxy({}, {get:(_, k)=>k}), align = new Proxy({}, {get:(_, k)=>k}), text_style = new Proxy({}, {get:(_, k)=>k})
-export const createWidget = (t, p) => { const w = {t, p:{...p}, on:true, setProperty(k, v){ if(!M.ws.includes(w)) throw Error('widget apagado'); if(k==='MORE') Object.assign(w.p, v); else if(k==='TEXT') w.p.text=v; else throw Error(k)}, setEnable(v){w.on=v}}; for (const [k,v] of Object.entries(p)) if (v===undefined || (typeof v==='number' && isNaN(v))) throw Error(t+' '+k+' invalido'); M.ws.push(w); return w }
+export const widget = new Proxy({}, {get:(_, k)=>k}), prop = new Proxy({}, {get:(_, k)=>k}), align = new Proxy({}, {get:(_, k)=>k}), text_style = new Proxy({}, {get:(_, k)=>k}), event = new Proxy({}, {get:(_, k)=>k})
+export const createWidget = (t, p) => { const w = {t, p:{...p}, on:true, setProperty(k, v){ if(!M.ws.includes(w)) throw Error('widget apagado'); if(k==='MORE') Object.assign(w.p, v); else if(k==='TEXT') w.p.text=v; else throw Error(k)}, setEnable(v){w.on=v}, ev:{}, addEventListener(k,f){ if(M.surdo) throw Error('sem eventos'); w.ev[k]=f }}; for (const [k,v] of Object.entries(p)) if (v===undefined || (typeof v==='number' && isNaN(v))) throw Error(t+' '+k+' invalido'); M.ws.push(w); return w }
 export const deleteWidget = (w) => { M.ws = M.ws.filter((x) => x !== w) }
 export const px = (v) => Math.round(v * M.w / 480)
 export const SCREEN_SHAPE_ROUND = 1, getDeviceInfo = () => { if (M.semTela) throw Error('sem permissao'); return ({width:M.w, height:M.h, screenShape:M.redondo?1:0}) }
@@ -65,6 +65,11 @@ async def main():
                 for _ in range(int(seg * 2)):
                     await pg.evaluate(f'__M.t+=.5;__M.d+={vel}*.5'); await pg.clock.run_for(500)
             async def toque(txt, depois=1300):
+                if txt in ('TERMINEI', 'FIM DA PROVA') and await pg.evaluate("__M.ws.some(w=>w.p.longpress_func)") and not await pg.evaluate('!!__M.surdo'):
+                    assert await tem(txt), txt
+                    await pg.evaluate("__M.ws.find(w=>w.p.longpress_func).ev.CLICK_DOWN({x:200,y:400})"); await pg.clock.run_for(1100)
+                    if depois: await pg.clock.run_for(depois)
+                    return
                 ok = await pg.evaluate("""(s)=>{const bs=__M.ws.filter(w=>w.t==='BUTTON');let b=bs.find(w=>w.p.text===s);if(!b){const a=__M.ws.find(w=>w.t==='TEXT'&&String(w.p.text).startsWith(s));b=a&&!a.on&&bs.find(({p})=>a.p.y>=p.y&&a.p.y<p.y+p.h)}if(!b)return false;b.p.click_func();return true}""", txt)
                 assert ok, f'sem botão {txt}: ' + str(await pg.evaluate('__M.ws.map(w=>w.p.text).filter(Boolean)'))
                 if not getattr(pg, 'contar', False) and await tem('PREPARE-SE'):  # pula a contagem nos outros testes
@@ -103,8 +108,15 @@ async def main():
             await toque(PROVA); await foto('05-hyrox'); await toque('Open masculino ›'); await pg.evaluate('__M.hr()'); assert await tem('Open feminino'); await toque('Open feminino ›'); await toque('Pro masculino ›')
             await reabrir(); await toque(PROVA); assert await tem('Pro feminino'), 'não lembrou a categoria'
             await toque('Pro feminino ›'); await pg.evaluate('__M.vib=[]'); await toque('Prova completa', 0)
-            await correr(312, 3.2); assert await tem('Corrida 1'); assert await tem('fez 1000 m'), await pg.evaluate('__M.ws.map(w=>w.p.text)'); await foto('06-corrida')
-            await toque('TERMINEI'); assert await tem('SkiErg'); await foto('07-desfazer')
+            await correr(312, 3.2); assert await tem('Corrida 1'); assert await tem('1000'), await pg.evaluate('__M.ws.map(w=>w.p.text)'); await foto('06-corrida')
+            # esbarrão, dedo que solta antes e dedo que arrasta não terminam a etapa
+            seg = "__M.ws.find(w=>w.p.longpress_func)"
+            await pg.evaluate(seg + ".ev.CLICK_DOWN({x:200,y:400})"); await pg.clock.run_for(600); await foto('06b-segurando'); await pg.evaluate(seg + ".ev.CLICK_UP({});" + seg + ".p.click_func()"); await pg.clock.run_for(1500); assert await tem('Corrida 1'), 'soltou e trocou'
+            await pg.evaluate(seg + ".ev.CLICK_DOWN({x:200,y:400})"); await pg.clock.run_for(300); await pg.evaluate(seg + ".ev.MOVE({x:200,y:300})"); await pg.clock.run_for(1500); assert await tem('Corrida 1'), 'arrastou e trocou'
+            ti = await pg.evaluate('__M.t'); await pg.evaluate(seg + ".ev.CLICK_DOWN({x:200,y:400})"); await pg.evaluate('__M.t+=1'); await pg.clock.run_for(1100); assert await tem('SkiErg'), 'segurou e não trocou'
+            assert (await pg.evaluate('JSON.parse(__M.ls.guia).p.inicioT')) == int(ti), 'o segundo segurando entrou no tempo'
+            await pg.clock.run_for(1300); await toque('DESFAZER'); assert await tem('Corrida 1')
+            await toque('TERMINEI'); await pg.evaluate('__M.hr()'); await pg.clock.run_for(600); assert await tem('SkiErg'); await foto('07-desfazer')
             await toque('DESFAZER'); assert await tem('Corrida 1'); await toque('TERMINEI'); await correr(14, 0); assert not await tem('DESFAZER')
             await reabrir(); assert await tem('SkiErg'), 'HYROX não voltou de onde estava'
             for k in range(14):
@@ -116,6 +128,13 @@ async def main():
             await foto('10-fim-hyrox'); assert await pg.evaluate('__M.aceso') is False
             await toque('VER TEMPOS'); await foto('11-tempos1'); await toque('MAIS'); await foto('12-tempos2'); await toque('MAIS'); await foto('13-tempos3'); await toque('FECHAR'); assert await tem('Mandou bem')
             await toque('OUTRO TREINO'); await toque(PROVA); await foto('14-hyrox-com-ultimo'); await toque('ÚLTIMO'); assert await tem('Corrida 1'); await toque('MAIS'); await toque('MAIS'); await toque('FECHAR'); assert await tem('Prova completa')
+            # relógio que não avisa o dedo encostando: dois toques
+            await pg.evaluate('__M.surdo=true'); await reabrir(); await toque(PROVA); await toque('Prova completa', 0); await correr(20, 3)
+            um = "__M.ws.find(w=>w.p.longpress_func).p.click_func()"
+            if not await pg.evaluate('!!globalThis.__sentiu'):
+                await pg.evaluate(um); await pg.clock.run_for(3000); assert await tem('Corrida 1'), 'um toque trocou'
+                await pg.evaluate(um); await pg.clock.run_for(400); await pg.evaluate(um); await pg.clock.run_for(700); assert await tem('SkiErg'), 'dois toques não trocaram'
+            await pg.evaluate('__M.surdo=false;__M.ls={};__M.o.onDestroy()'); await pg.evaluate('__M.ls={}')
             # academia: o relógio não informa distância. Só estações, e o cronômetro zera quando começa outro treino.
             await pg.evaluate('__M.semDist=true;__M.t=3'); await reabrir(); await foto('15-academia'); assert not await tem('Tiros'), 'tiros sem distância'
             await toque(PROVA); await toque('Só as estações', 0); await correr(30, 0); await toque('TERMINEI'); assert await tem('Sled Push')
@@ -126,7 +145,7 @@ async def main():
             await pg.evaluate('__M.o.onDestroy()'); await pg.evaluate('(n)=>{__M.semDist=false;__M.t=20;__M.d=50;__M.ls={nuvem:n}}', pronto); await reabrir()
             pg.contar = True; await toque('Meus treinos'); await toque('Com alvo'); await foto('15b-contagem'); assert await tem('PREPARE-SE')
             await toque('CANCELAR'); assert await tem('Com alvo'), 'cancelar não voltou'
-            await pg.evaluate('__M.vib=[]'); await toque('Com alvo', 0); await correr(6, 0); assert await tem('PREPARE-SE') and not await pg.evaluate('__M.vib.length')
+            await pg.evaluate('__M.vib=[]'); await toque('Com alvo', 0); await correr(1, 0); assert await tem('PREPARE-SE') and not await pg.evaluate('__M.vib.length')
             await correr(3.5, 0); assert await pg.evaluate('__M.vib.length') == 3, await pg.evaluate('__M.vib'); await correr(1, 0)
             assert await tem('ALVO') and (await pg.evaluate('__M.vib.map(v=>v[1])'))[-1] == 'forte', 'não largou sozinho'
             pg.contar = False; await toque('PULAR'); await toque('PULAR'); await toque('PULAR'); await toque('OUTRO TREINO')
@@ -176,7 +195,7 @@ async def main():
                 # desligou no iPhone: o relógio percebe e pede código novo
                 sql('select amazfit_desligar()'); await toque('OUTRO TREINO'); await toque('Meus treinos'); await ate(lambda: tem('Digite este'), 'código novo')
                 assert sql('select count(*) from amazfit_resultados', '22222222-2222-2222-2222-222222222222') == '0', 'outro atleta leu'
-            assert not erros, erros
+            erros = [e for e in erros if 'sem eventos' not in e]; assert not erros, erros
         await br.close()
         from PIL import Image
         n = 8; folha = Image.new('RGB', (n * 500, 490 * ((len(fotos) + 7) // 8)), (60, 60, 60))
