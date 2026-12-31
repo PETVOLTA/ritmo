@@ -1,6 +1,6 @@
 // Página do FLOWRITMO dentro do treino do relógio.
 import { createWidget, deleteWidget, widget, prop, align, text_style, event } from '@zos/ui'
-import { px } from '@zos/utils'
+import { px as pxDoRelogio } from '@zos/utils'
 import { getDeviceInfo, SCREEN_SHAPE_ROUND } from '@zos/device'
 import { getSportData } from '@zos/app-access'
 import { HeartRate, Vibrator, VIBRATOR_SCENE_SHORT_STRONG, VIBRATOR_SCENE_DURATION, VIBRATOR_SCENE_STRONG_REMINDER } from '@zos/sensor'
@@ -42,6 +42,14 @@ const tentar = (f) => {
 
 // se o relógio negar a informação da tela, segue com a do Bip Max em vez de travar
 const tela = tentar(() => getDeviceInfo()) || { width: 432, height: 514, screenShape: null }
+const informada = tela.width + 'x' + tela.height
+const BIP_MAX = 11206915
+if (tela.deviceSource === BIP_MAX) {
+  tela.width = 432
+  tela.height = 514
+}
+// o px() do Bip Max encolhe tudo uns 12% e a tela fica encostada à esquerda: a conta é feita aqui
+const px = (v) => Math.round((v * tela.width) / 480)
 const REDONDO = tela.screenShape === SCREEN_SHAPE_ROUND
 const ALTO = Math.round((tela.height * 480) / tela.width) // altura quando a largura vale 480
 const Y = REDONDO ? 0 : Math.round((ALTO - 480) / 2)
@@ -337,6 +345,8 @@ function telaInicio() {
   // sem distância (treino de academia, por exemplo) não tem como contar os metros dos tiros
   if (tres) linha(onde(1), 'Tiros', '6 × 400 m ou 5 × 1 km', false, ir('tiros'), alt)
   linha(onde(tres ? 2 : 1), PROVA, LOJA ? 'completa, meia ou estações' : 'completo, meio ou estações', false, ir('hyrox'), alt)
+  // só no teste: o que o relógio diz da própria tela
+  if (Q && !LOJA) texto(494, 26, 18, 'tela ' + informada + ' · ' + pxDoRelogio(480), CINZA)
 }
 function telaTiros() {
   titulo('TIROS')
@@ -498,8 +508,10 @@ const voltarEtapa = () => mudarProva(() => {
 })
 const podeDesfazer = () => prova.trechos.length > 0 && Date.now() - mudouEm < 12000
 
-// ---- TERMINEI: só vale segurando 0,7 s, para um esbarrão não pular a etapa
-const SEGURAR = 700
+// ---- TERMINEI: só vale segurando 0,5 s, para um esbarrão não pular a etapa
+const SEGURAR = 500
+const TRAVA = 10000 // depois de trocar, o botão descansa: ninguém termina a próxima etapa sem querer
+const travado = () => TRAVA - (Date.now() - mudouEm)
 let dedo = null // { em, t, d, x, y, timer }: quando e com quanto tempo de prova o dedo encostou
 let sente = false // o relógio avisa quando o dedo encosta e solta?
 let primeiroToque = 0
@@ -516,6 +528,13 @@ function confirmar(q) {
 }
 function botaoSegurar(y, larg, alt, txt, cor, escuro) {
   const x = (480 - larg) / 2
+  if (travado() > 0) {
+    botao(y, larg, alt, '', BOTAO, CINZA, () => {})
+    texto(y + alt * 0.12, alt * 0.5, REDONDO ? 36 : letra(txt, 54, 430), txt, CINZA).setEnable(false)
+    ref.trava = texto(y + alt * 0.6, Q ? 36 : 28, Q ? 28 : 21, '', CINZA)
+    ref.trava.setEnable(false)
+    return
+  }
   const daqui = () => ({ em: Date.now(), t: dados.t, d: dados.d || 0 })
   const b = createWidget(widget.BUTTON, {
     x: px(x), y: px(y + Y), w: px(larg), h: px(alt), radius: px(alt / 2), text: '', text_size: px(24), color: cor, normal_color: cor, press_color: escuro,
@@ -556,7 +575,7 @@ function botaoSegurar(y, larg, alt, txt, cor, escuro) {
         const p = (Date.now() - q.em) / SEGURAR
         if (p >= 1) confirmar(q)
         else tentar(() => ref.encherBotao(p))
-      }, 100)
+      }, 50)
     })
     b.addEventListener(event.CLICK_UP, soltar)
     b.addEventListener(event.MOVE_OUT, soltar)
@@ -597,6 +616,7 @@ function telaProva() {
   else if (n + 1 < es.length) texto(fundo + 8, Q ? 40 : 30, Q ? 29 : 21, 'depois: ' + cabe(es[n + 1].nome.replace('Burpee Broad Jump', 'Burpee'), 16), CINZA, Q ? {} : { x: px(100), w: px(280) })
 }
 function atualizarProva() {
+  if (ref.trava) ref.trava.setProperty(prop.TEXT, tr('libera em') + ' ' + Math.max(1, Math.ceil(travado() / 1000)) + ' s')
   ref.total.setProperty(prop.TEXT, cronometro(dados.t - prova.zeroT))
   ref.bpm.setProperty(prop.TEXT, String(dados.bpm))
   ref.grande.setProperty(prop.TEXT, cronometro(dados.t - prova.inicioT))
@@ -718,7 +738,7 @@ function qualTela(e) {
   if (prova) {
     if (vendo) return ['tempos' + pagina, () => telaTempos(vendo, () => (vendo = null))]
     const d = podeDesfazer() ? 'd' : ''
-    return terminou(prova) ? ['provaFim' + d, telaProvaFim] : ['prova' + prova.trechos.length + d + (dados.t - prova.zeroT >= 3600), telaProva]
+    return terminou(prova) ? ['provaFim' + d, telaProvaFim] : ['prova' + prova.trechos.length + d + (dados.t - prova.zeroT >= 3600) + (travado() > 0), telaProva]
   }
   if (guia) return e ? ['etapa' + guia.trechos.length + totalLongo(), () => telaEtapa(e)] : ['fim', telaFim]
   if (dados.t === null) return ['espera', telaEspera]

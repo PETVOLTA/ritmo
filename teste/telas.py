@@ -9,7 +9,7 @@ const M = globalThis.__M
 export const widget = new Proxy({}, {get:(_, k)=>k}), prop = new Proxy({}, {get:(_, k)=>k}), align = new Proxy({}, {get:(_, k)=>k}), text_style = new Proxy({}, {get:(_, k)=>k}), event = new Proxy({}, {get:(_, k)=>k})
 export const createWidget = (t, p) => { const w = {t, p:{...p}, on:true, setProperty(k, v){ if(!M.ws.includes(w)) throw Error('widget apagado'); if(k==='MORE') Object.assign(w.p, v); else if(k==='TEXT') w.p.text=v; else throw Error(k)}, setEnable(v){w.on=v}, ev:{}, addEventListener(k,f){ if(M.surdo) throw Error('sem eventos'); w.ev[k]=f }}; for (const [k,v] of Object.entries(p)) if (v===undefined || (typeof v==='number' && isNaN(v))) throw Error(t+' '+k+' invalido'); M.ws.push(w); return w }
 export const deleteWidget = (w) => { M.ws = M.ws.filter((x) => x !== w) }
-export const px = (v) => Math.round(v * M.w / 480)
+export const px = (v) => Math.round(v * M.w * .88 / 480)
 export const SCREEN_SHAPE_ROUND = 1, getDeviceInfo = () => { if (M.semTela) throw Error('sem permissao'); return ({width:M.w, height:M.h, screenShape:M.redondo?1:0}) }
 export const getSportData = ({type}, cb) => { if (M.t === null) { cb({code:1}); return false } if (M.semDist && type!=='duration') { cb({code:1}); return false } const h=Math.floor(M.t/3600), m=Math.floor(M.t/60)%60, s=Math.floor(M.t)%60, z=(n)=>String(n).padStart(2,'0'); const v={duration:(h?h+':':'')+z(m)+':'+z(s), distance:(Math.floor(M.d/10)/100).toFixed(2), pace:M.pace||"4'12\""}[type]; setTimeout(()=>cb({code:0, data:JSON.stringify([{[type]:v,name:type}])}),0); return true }
 export class HeartRate { getLast(){return 0} getCurrent(){return 171} onCurrentChange(f){M.hr=f} offCurrentChange(){} }
@@ -111,13 +111,17 @@ async def main():
             await correr(312, 3.2); assert await tem('Corrida 1'); assert await tem('1000'), await pg.evaluate('__M.ws.map(w=>w.p.text)'); await foto('06-corrida')
             # esbarrão, dedo que solta antes e dedo que arrasta não terminam a etapa
             seg = "__M.ws.find(w=>w.p.longpress_func)"
-            await pg.evaluate(seg + ".ev.CLICK_DOWN({x:200,y:400})"); await pg.clock.run_for(600); await foto('06b-segurando'); await pg.evaluate(seg + ".ev.CLICK_UP({});" + seg + ".p.click_func()"); await pg.clock.run_for(1500); assert await tem('Corrida 1'), 'soltou e trocou'
+            await pg.evaluate(seg + ".ev.CLICK_DOWN({x:200,y:400})"); await pg.clock.run_for(350); await foto('06b-segurando'); await pg.evaluate(seg + ".ev.CLICK_UP({});" + seg + ".p.click_func()"); await pg.clock.run_for(1500); assert await tem('Corrida 1'), 'soltou e trocou'
             await pg.evaluate(seg + ".ev.CLICK_DOWN({x:200,y:400})"); await pg.clock.run_for(300); await pg.evaluate(seg + ".ev.MOVE({x:200,y:300})"); await pg.clock.run_for(1500); assert await tem('Corrida 1'), 'arrastou e trocou'
             ti = await pg.evaluate('__M.t'); await pg.evaluate(seg + ".ev.CLICK_DOWN({x:200,y:400})"); await pg.evaluate('__M.t+=1'); await pg.clock.run_for(1100); assert await tem('SkiErg'), 'segurou e não trocou'
             assert (await pg.evaluate('JSON.parse(__M.ls.guia).p.inicioT')) == int(ti), 'o segundo segurando entrou no tempo'
             await pg.clock.run_for(1300); await toque('DESFAZER'); assert await tem('Corrida 1')
             await toque('TERMINEI'); await pg.evaluate('__M.hr()'); await pg.clock.run_for(600); assert await tem('SkiErg'); await foto('07-desfazer')
-            await toque('DESFAZER'); assert await tem('Corrida 1'); await toque('TERMINEI'); await correr(14, 0); assert not await tem('DESFAZER')
+            await toque('DESFAZER'); assert await tem('Corrida 1'); await toque('TERMINEI')
+            assert await tem('libera em') and not await pg.evaluate("__M.ws.some(w=>w.p.longpress_func)"), 'não travou'
+            await toque('TERMINEI'); assert await tem('SkiErg'), 'trava não segurou'
+            await correr(7, 0); assert await tem('libera em'); await correr(3, 0); assert not await tem('libera em') and await tem('segure para trocar'), 'não destravou'
+            await correr(4, 0); assert not await tem('DESFAZER'); await foto('07b-livre')
             await reabrir(); assert await tem('SkiErg'), 'HYROX não voltou de onde estava'
             for k in range(14):
                 await correr(250 + k * 17, 0 if k % 2 == 0 else 3); 
