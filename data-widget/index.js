@@ -46,6 +46,11 @@ const REDONDO = tela.screenShape === SCREEN_SHAPE_ROUND
 const ALTO = Math.round((tela.height * 480) / tela.width) // altura quando a largura vale 480
 const Y = REDONDO ? 0 : Math.round((ALTO - 480) / 2)
 
+// tela quadrada (Bip): letras e botões bem maiores, usando também o que sobra em cima e embaixo
+const Q = !REDONDO
+/** Maior letra, até max, em que o texto cabe na largura. */
+const letra = (txt, max, larg) => Math.min(max, Math.floor(larg / (Math.max(1, String(txt).length) * 0.6)))
+
 const PT = tentar(() => ehPortugues(getLanguage())) !== false
 const tr = (t) => (PT ? t : ingles(String(t)))
 let ws = []
@@ -119,6 +124,14 @@ function encher(p) {
   if (ref.barra) ref.barra.setProperty(prop.MORE, { x: px(50), y: px(24), w: px(Math.max(14, Math.round(380 * p))), h: px(14) })
 }
 function dois(y, a, la, b, lb) {
+  if (Q) {
+    const c = (x, dy, h, max, txt, cor) => texto(y + dy, h, letra(tr(txt), max, 212), txt, cor, { x: px(x), w: px(212) })
+    ref.a = c(26, 0, 60, 52, a)
+    c(26, 58, 36, 28, la, CINZA)
+    ref.b = c(242, 0, 60, 52, b)
+    c(242, 58, 36, 28, lb, CINZA)
+    return
+  }
   const p = (x, dy, h, tam, txt, cor) => texto(y + dy, h, tam, txt, cor, { x: px(x), w: px(150) })
   ref.a = p(85, 0, 46, 38, a)
   p(85, 44, 28, 20, la, CINZA)
@@ -222,15 +235,23 @@ function largar() {
   c.acao()
 }
 function telaContagem() {
+  const desistir = () => {
+    contagem = null
+    acender(false)
+    mostrar()
+  }
+  if (Q) {
+    texto(-22, 56, 44, 'PREPARE-SE', VERDE)
+    texto(34, 44, letra(cabe(contagem.nome, 26), 32, 420), cabe(contagem.nome, 26), CINZA)
+    ref.conta = texto(78, 240, 280, '', BRANCO, { font: NUM })
+    botao(326, 430, 96, 'COMEÇAR JÁ', VERDE, 0x000000, largar, undefined, 44)
+    return botao(432, 260, 62, 'CANCELAR', BOTAO, BRANCO, desistir, undefined, 30)
+  }
   texto(54, 36, 27, 'PREPARE-SE', VERDE)
   texto(92, 34, 23, cabe(contagem.nome, 24), CINZA)
   ref.conta = texto(126, 180, 190, '', BRANCO, { font: NUM })
   botao(316, 260, 64, 'COMEÇAR JÁ', VERDE, 0x000000, largar, undefined, 26)
-  botao(392, 150, 46, 'CANCELAR', BOTAO, BRANCO, () => {
-    contagem = null
-    acender(false)
-    mostrar()
-  }, undefined, 19)
+  botao(392, 150, 46, 'CANCELAR', BOTAO, BRANCO, desistir, undefined, 19)
 }
 /** true enquanto ainda está contando */
 function contando() {
@@ -278,25 +299,50 @@ const ir = (m) => () => {
 }
 
 const cabe = (t, n) => (t.length > n ? t.slice(0, n - 2).trim() + '...' : t)
-function linha(y, nome, resumoTxt, forte, acao) {
+function linha(y, nome, resumoTxt, forte, acao, alt) {
+  if (Q) {
+    const h = alt || 118
+    const n = cabe(tr(nome), 24)
+    botao(y, 464, h, '', forte ? VERDE : FUNDO, BRANCO, acao)
+    texto(y + h / 2 - 48, 54, letra(n, 42, 420), n, forte ? 0x000000 : BRANCO).setEnable(false)
+    texto(y + h / 2 + 8, 36, letra(tr(resumoTxt), 27, 420), resumoTxt, forte ? 0x000000 : CINZA).setEnable(false)
+    return
+  }
   botao(y, 360, 84, '', forte ? VERDE : FUNDO, BRANCO, acao)
   // o texto fica por cima do botão e deixa o toque passar
   texto(y + 9, 36, 26, cabe(nome, 22), forte ? 0x000000 : BRANCO).setEnable(false)
   texto(y + 43, 28, 18, resumoTxt, forte ? 0x000000 : CINZA).setEnable(false)
 }
+const titulo = (txt) => (Q ? texto(-24, 56, 40, txt, VERDE) : txt === 'MEUS TREINOS' ? texto(50, 38, 26, txt, VERDE, { x: px(100), w: px(280) }) : texto(58, 40, 28, txt, VERDE))
+/** Botões de baixo: só VOLTAR, ou VOLTAR e mais um. */
+function rodape(y, txt, acao) {
+  const voltar = ir('inicio')
+  if (Q) {
+    if (!txt) return botao(424, 280, 70, 'VOLTAR', BOTAO, BRANCO, voltar, undefined, 32)
+    botao(424, 208, 70, 'VOLTAR', BOTAO, BRANCO, voltar, 26, 30)
+    return botao(424, 208, 70, txt, BOTAO, BRANCO, acao, 246, 30)
+  }
+  if (!txt) return botao(y, 140, 48, 'VOLTAR', BOTAO, BRANCO, voltar, undefined, 20)
+  botao(y, 120, 48, 'VOLTAR', BOTAO, BRANCO, voltar, 114, 20)
+  botao(y, 120, 48, txt, BOTAO, BRANCO, acao, 246, 20)
+}
+const linhaY = (i, y0, passo) => (Q ? 42 + i * 125 : y0 + i * passo)
 function telaInicio() {
-  texto(58, 40, 28, 'FLOWRITMO', VERDE)
+  titulo('FLOWRITMO')
+  const tres = dados.d !== null
+  const alt = tres ? 142 : 210
+  const onde = (i) => (Q ? 40 + i * (alt + 10) : 112 + i * 94)
   const n = nuvem.planos ? nuvem.planos.length : 0
-  linha(112, 'Meus treinos', !nuvem.ligado ? 'montados no iPhone' : n ? n + (n === 1 ? ' treino' : ' treinos') + ' do iPhone' : 'monte no iPhone', true, abrirMeus)
+  linha(onde(0), 'Meus treinos', !nuvem.ligado ? 'montados no iPhone' : n ? n + (n === 1 ? ' treino' : ' treinos') + ' do iPhone' : 'monte no iPhone', true, abrirMeus, alt)
   // sem distância (treino de academia, por exemplo) não tem como contar os metros dos tiros
-  if (dados.d !== null) linha(206, 'Tiros', '6 × 400 m ou 5 × 1 km', false, ir('tiros'))
-  linha(dados.d !== null ? 300 : 206, PROVA, LOJA ? 'completa, meia ou estações' : 'completo, meio ou estações', false, ir('hyrox'))
+  if (tres) linha(onde(1), 'Tiros', '6 × 400 m ou 5 × 1 km', false, ir('tiros'), alt)
+  linha(onde(tres ? 2 : 1), PROVA, LOJA ? 'completa, meia ou estações' : 'completo, meio ou estações', false, ir('hyrox'), alt)
 }
 function telaTiros() {
-  texto(58, 40, 28, 'TIROS', VERDE)
+  titulo('TIROS')
   const lista = LOJA ? [PLANOS[1], PLANOS[2]] : [PLANOS[1], PLANOS[2], PLANOS[0]]
-  lista.forEach((p, i) => linha(106 + i * 90, p.nome, p.resumo, i === 0, () => contar(p.nome, () => comecar(p))))
-  botao(382, 140, 48, 'VOLTAR', BOTAO, BRANCO, ir('inicio'), undefined, 20)
+  lista.forEach((p, i) => linha(linhaY(i, 106, 90), p.nome, p.resumo, i === 0, () => contar(p.nome, () => comecar(p))))
+  rodape(382)
 }
 
 // ---- Meus treinos: ligar o relógio à conta e baixar o que foi montado no iPhone
@@ -371,30 +417,33 @@ function mandarResultado(feito) {
   })
 }
 function telaMeus() {
-  texto(50, 38, 26, 'MEUS TREINOS', VERDE, { x: px(100), w: px(280) })
-  const voltar = () => botao(388, 140, 48, 'VOLTAR', BOTAO, BRANCO, ir('inicio'), undefined, 20)
+  titulo('MEUS TREINOS')
+  const voltar = () => rodape(388)
   if (!nuvem.ligado) {
     if (nuvem.codigo) {
-      texto(92, 60, 21, 'No iPhone: FLOWRITMO, Perfil,\nTreinos no Amazfit', CINZA, { text_style: text_style.WRAP })
-      texto(164, 130, 120, nuvem.codigo.slice(0, 3) + ' ' + nuvem.codigo.slice(3), BRANCO, { font: NUM })
-      texto(304, 60, 20, aviso || 'Digite este código lá.\nEsta tela muda sozinha.', aviso ? AZUL : CINZA, { text_style: text_style.WRAP })
-    } else texto(190, 90, 24, aviso ? aviso + '.\nDeixe o app Zepp aberto.' : 'Buscando o código…', aviso ? BRANCO : CINZA, { text_style: text_style.WRAP })
+      texto(Q ? 40 : 92, Q ? 80 : 60, Q ? 27 : 21, 'No iPhone: FLOWRITMO, Perfil,\nTreinos no Amazfit', CINZA, { text_style: text_style.WRAP })
+      texto(Q ? 132 : 164, Q ? 170 : 130, Q ? 148 : 120, nuvem.codigo.slice(0, 3) + ' ' + nuvem.codigo.slice(3), BRANCO, { font: NUM })
+      texto(Q ? 312 : 304, Q ? 90 : 60, Q ? 30 : 20, aviso || 'Digite este código lá.\nEsta tela muda sozinha.', aviso ? AZUL : CINZA, { text_style: text_style.WRAP })
+    } else texto(Q ? 130 : 190, Q ? 180 : 90, Q ? 32 : 24, aviso ? aviso + '.\nDeixe o app Zepp aberto.' : 'Buscando o código…', aviso ? BRANCO : CINZA, { text_style: text_style.WRAP })
     return voltar()
   }
   const ps = nuvem.planos || []
   if (!ps.length) {
-    texto(170, 120, 24, 'Relógio ligado!\nMonte um treino no iPhone,\nem Treinos, e volte aqui.', BRANCO, { text_style: text_style.WRAP })
+    texto(Q ? 110 : 170, Q ? 220 : 120, Q ? 30 : 24, 'Relógio ligado!\nMonte um treino no iPhone,\nem Treinos, e volte aqui.', BRANCO, { text_style: text_style.WRAP })
     return voltar()
   }
   const paginas = Math.ceil(ps.length / 3)
   if (pagina >= paginas) pagina = 0
-  ps.slice(pagina * 3, pagina * 3 + 3).forEach((p, i) => linha(100 + i * 92, p.nome, p.resumo, i === 0 && !pagina, () => comecarMeu(p)))
+  ps.slice(pagina * 3, pagina * 3 + 3).forEach((p, i) => {
+    // "Meio HYROX · Open masculino": a categoria desce para a segunda linha em vez de ser cortada
+    const corte = Q && p.nome.length > 18 ? p.nome.indexOf(' · ') : -1
+    linha(linhaY(i, 100, 92), corte > 0 ? p.nome.slice(0, corte) : p.nome, corte > 0 ? cabe(p.nome.slice(corte + 3), 20) + ' · ' + p.resumo.split(' · ').pop() : p.resumo, i === 0 && !pagina, () => comecarMeu(p))
+  })
   if (paginas > 1) {
-    botao(388, 120, 48, 'VOLTAR', BOTAO, BRANCO, ir('inicio'), 114, 20)
-    botao(388, 120, 48, 'MAIS ' + (pagina + 1) + '/' + paginas, BOTAO, BRANCO, () => {
+    rodape(388, 'MAIS ' + (pagina + 1) + '/' + paginas, () => {
       pagina = (pagina + 1) % paginas
       mostrar()
-    }, 246, 20)
+    })
   } else voltar()
 }
 function comecarMeu(p) {
@@ -403,16 +452,14 @@ function comecarMeu(p) {
 function telaHyrox() {
   const cat = categoria()
   const i = Math.max(0, DIVISOES.map((x) => x[0]).indexOf(cat))
-  botao(42, 250, 56, DIVISOES[i][1] + ' ›', BOTAO, VERDE, () => {
+  botao(Q ? -30 : 42, Q ? 350 : 250, Q ? 64 : 56, DIVISOES[i][1] + ' ›', BOTAO, VERDE, () => {
     tentar(() => localStorage.setItem(CATEGORIA, DIVISOES[(i + 1) % DIVISOES.length][0]))
     desenhada = ''
     mostrar()
-  }, undefined, 21)
-  FORMATOS.forEach((f, n) => linha(108 + n * 90, LOJA ? f[1].replace('Meio HYROX', 'Meia prova') : f[1], f[2], n === 0, () => comecarProva(f[0])))
-  if (ultima()) {
-    botao(384, 120, 48, 'VOLTAR', BOTAO, BRANCO, ir('inicio'), 114, 20)
-    botao(384, 120, 48, 'ÚLTIMO', BOTAO, BRANCO, ir('ultima'), 246, 20)
-  } else botao(384, 140, 48, 'VOLTAR', BOTAO, BRANCO, ir('inicio'), undefined, 20)
+  }, undefined, Q ? 30 : 21)
+  FORMATOS.forEach((f, n) => linha(linhaY(n, 108, 90), LOJA ? f[1].replace('Meio HYROX', 'Meia prova') : f[1], f[2], n === 0, () => comecarProva(f[0])))
+  if (ultima()) rodape(384, 'ÚLTIMO', ir('ultima'))
+  else rodape(384)
 }
 
 function comecarProva(formato) {
@@ -489,9 +536,9 @@ function botaoSegurar(y, larg, alt, txt, cor, escuro) {
   const barra = createWidget(widget.FILL_RECT, { x: px(x), y: px(y + Y), w: px(alt), h: px(alt), radius: px(alt / 2), color: cor })
   barra.setEnable(false)
   ws.push(barra)
-  const nome = texto(y + alt * 0.12, alt * 0.5, REDONDO ? 36 : 42, txt, 0x000000)
+  const nome = texto(y + alt * 0.12, alt * 0.5, REDONDO ? 36 : letra(txt, 54, 430), txt, 0x000000)
   nome.setEnable(false)
-  const dica = texto(y + alt * 0.62, 28, 21, 'segure para trocar', 0x000000)
+  const dica = texto(y + alt * 0.6, Q ? 36 : 28, Q ? 28 : 21, 'segure para trocar', 0x000000)
   dica.setEnable(false)
   ref.encherBotao = (p) => {
     barra.setProperty(prop.MORE, { x: px(x), y: px(y + Y), w: px(alt + (larg - alt) * p), h: px(alt) })
@@ -520,7 +567,6 @@ function botaoSegurar(y, larg, alt, txt, cor, escuro) {
   })
 }
 
-const FOLGA = REDONDO ? 0 : Math.round(Y * 0.7) // tela comprida: o topo sobe e o botão cresce
 function telaProva() {
   const es = etapasDe(prova)
   const n = prova.trechos.length
@@ -529,26 +575,26 @@ function telaProva() {
   const cor = corrida ? VERDE : LARANJA
   trilho(cor)
   encher(n / es.length)
-  texto(38 - FOLGA, 28, 21, n + 1 + '/' + es.length, CINZA, { x: px(150), w: px(180) })
-  texto(64 - FOLGA, 46, e.nome.length > 14 ? (REDONDO ? 25 : 30) : 40, cabe(e.nome, 20), cor, { x: px(70), w: px(340) })
-  ref.detalhe = texto(108 - FOLGA, 32, 26, e.detalhe, BRANCO, { x: px(50), w: px(380) })
-  const alt = REDONDO ? 98 : 130
-  ref.grande = texto(REDONDO ? 136 : 138 - FOLGA, alt, REDONDO ? 108 : 142, '', BRANCO, { font: NUM })
+  texto(Q ? 4 : 38, 28, Q ? 25 : 21, n + 1 + '/' + es.length, CINZA, { x: px(150), w: px(180) })
+  texto(Q ? 28 : 64, Q ? 58 : 46, Q ? letra(cabe(e.nome, 20), 52, 400) : e.nome.length > 14 ? 25 : 40, cabe(e.nome, 20), cor, Q ? {} : { x: px(70), w: px(340) })
+  ref.detalhe = texto(Q ? 82 : 108, Q ? 42 : 32, Q ? letra(e.detalhe, 36, 420) : 26, e.detalhe, BRANCO, { x: px(30), w: px(420) })
+  ref.grande = texto(Q ? 118 : 136, Q ? 138 : 98, Q ? 158 : 108, '', BRANCO, { font: NUM })
   // embaixo do tempo da etapa: total, metros (só na corrida) e batimento
   const comMetros = corrida && dados.d !== null
   const cols = comMetros ? ['total', 'metros', 'bpm'] : ['total', 'bpm']
-  const y = REDONDO ? 232 : 270 - FOLGA
-  const larg = comMetros ? 130 : 170
+  const y = Q ? 252 : 232
+  const larg = Q ? (comMetros ? 150 : 215) : comMetros ? 130 : 170
+  const hora = dados.t - prova.zeroT >= 3600
   const x0 = 240 - (larg * cols.length) / 2
   cols.forEach((c, i) => {
-    ref[c] = texto(y, 42, dados.t - prova.zeroT >= 3600 && c === 'total' ? 32 : 38, '', BRANCO, { x: px(x0 + i * larg), w: px(larg) })
-    texto(y + 40, 24, 19, c === 'total' ? 'tempo total' : c, CINZA, { x: px(x0 + i * larg), w: px(larg) })
+    ref[c] = texto(y, Q ? 50 : 42, hora && c === 'total' ? (Q ? (comMetros ? 35 : 48) : 32) : Q ? 48 : 38, '', BRANCO, { x: px(x0 + i * larg), w: px(larg) })
+    texto(y + (Q ? 47 : 40), Q ? 30 : 24, Q ? 25 : 19, c === 'total' && !(Q && comMetros) ? 'tempo total' : c, CINZA, { x: px(x0 + i * larg), w: px(larg) })
   })
-  const topo = REDONDO ? 302 : 342 - FOLGA
-  const fundo = REDONDO ? 398 : 418 + FOLGA
-  botaoSegurar(topo, REDONDO ? 336 : 430, fundo - topo, n + 1 < es.length ? 'TERMINEI' : 'FIM DA PROVA', cor, corrida ? 0x005214 : 0x5c2f05)
-  if (podeDesfazer()) botao(fundo + 6, REDONDO ? 138 : 170, REDONDO ? 40 : 44, 'DESFAZER', BOTAO, BRANCO, voltarEtapa, undefined, REDONDO ? 17 : 19)
-  else if (n + 1 < es.length) texto(fundo + 8, 30, 21, 'depois: ' + cabe(es[n + 1].nome.replace('Burpee Broad Jump', 'Burpee'), 16), CINZA, { x: px(100), w: px(280) })
+  const topo = Q ? 334 : 302
+  const fundo = Q ? 448 : 398
+  botaoSegurar(topo, REDONDO ? 336 : 460, fundo - topo, n + 1 < es.length ? 'TERMINEI' : 'FIM DA PROVA', cor, corrida ? 0x005214 : 0x5c2f05)
+  if (podeDesfazer()) botao(fundo + 6, REDONDO ? 138 : 260, REDONDO ? 40 : 50, 'DESFAZER', BOTAO, BRANCO, voltarEtapa, undefined, REDONDO ? 17 : 29)
+  else if (n + 1 < es.length) texto(fundo + 8, Q ? 40 : 30, Q ? 29 : 21, 'depois: ' + cabe(es[n + 1].nome.replace('Burpee Broad Jump', 'Burpee'), 16), CINZA, Q ? {} : { x: px(100), w: px(280) })
 }
 function atualizarProva() {
   ref.total.setProperty(prop.TEXT, cronometro(dados.t - prova.zeroT))
@@ -560,37 +606,39 @@ function telaProvaFim() {
   const r = somas(prova)
   trilho(VERDE)
   encher(1)
-  texto(56, 40, 30, 'Mandou bem!', VERDE)
-  texto(92, 124, 124, cronometro(r.total), BRANCO, { font: NUM })
-  if (!r.corrida) texto(226, 40, 24, 'só nas estações', CINZA)
-  else dois(218, cronometro(r.corrida), 'corrida', cronometro(r.estacoes), 'estações')
-  botao(302, 260, 60, 'VER TEMPOS', VERDE, 0x000000, () => {
+  texto(Q ? 6 : 56, Q ? 54 : 40, Q ? 44 : 30, 'Mandou bem!', VERDE)
+  texto(Q ? 58 : 92, Q ? 150 : 124, Q ? 158 : 124, cronometro(r.total), BRANCO, Q ? { font: NUM, x: px(4), w: px(472) } : { font: NUM })
+  if (!r.corrida) texto(226, 40, Q ? 34 : 24, 'só nas estações', CINZA)
+  else dois(Q ? 208 : 218, cronometro(r.corrida), 'corrida', cronometro(r.estacoes), 'estações')
+  botao(Q ? 316 : 302, Q ? 440 : 260, Q ? 92 : 60, 'VER TEMPOS', VERDE, 0x000000, () => {
     vendo = prova
     pagina = 0
     mostrar()
-  })
-  if (podeDesfazer()) botao(374, 170, 50, 'DESFAZER', BOTAO, BRANCO, voltarEtapa, undefined, 20)
-  else botao(374, 210, 50, 'OUTRO TREINO', BOTAO, BRANCO, sair, undefined, 20)
+  }, undefined, Q ? 42 : 24)
+  if (podeDesfazer()) botao(Q ? 418 : 374, Q ? 300 : 170, Q ? 74 : 50, 'DESFAZER', BOTAO, BRANCO, voltarEtapa, undefined, Q ? 32 : 20)
+  else botao(Q ? 418 : 374, Q ? 370 : 210, Q ? 74 : 50, 'OUTRO TREINO', BOTAO, BRANCO, sair, undefined, Q ? 32 : 20)
 }
 function telaTempos(p, fechar) {
   const es = etapasDe(p)
   const paginas = Math.ceil(p.trechos.length / 6)
-  texto(48, 34, 24, cronometro(somas(p).total) + (paginas > 1 ? '  ·  ' + (pagina + 1) + '/' + paginas : ''), VERDE, { x: px(110), w: px(260) })
+  texto(Q ? -24 : 48, Q ? 54 : 34, Q ? 36 : 24, cronometro(somas(p).total) + (paginas > 1 ? '  ·  ' + (pagina + 1) + '/' + paginas : ''), VERDE, { x: px(60), w: px(360) })
   p.trechos.slice(pagina * 6, pagina * 6 + 6).forEach((x, i) => {
     const e = es[pagina * 6 + i]
-    const y = 92 + i * 46
-    texto(y, 40, 22, cabe(e.nome, 18), e.chave === 'run' ? CINZA : BRANCO, { x: px(66), w: px(240), align_h: align.LEFT })
-    texto(y, 40, 24, cronometro(x[0]), BRANCO, { x: px(306), w: px(108), align_h: align.RIGHT })
+    const y = Q ? 36 + i * 62 : 92 + i * 46
+    const nome = cabe(e.nome, 18)
+    const tempo = cronometro(x[0])
+    texto(y, Q ? 54 : 40, Q ? letra(nome, 34, 325) : 22, nome, e.chave === 'run' ? CINZA : BRANCO, { x: px(Q ? 22 : 66), w: px(Q ? 325 : 240), align_h: align.LEFT })
+    texto(y, Q ? 54 : 40, Q ? letra(tempo, 38, 126) : 24, tempo, BRANCO, { x: px(Q ? 334 : 306), w: px(Q ? 126 : 108), align_h: align.RIGHT })
   })
   const mais = pagina + 1 < paginas
-  botao(376, 160, 50, mais ? 'MAIS' : 'FECHAR', BOTAO, BRANCO, () => {
+  botao(Q ? 418 : 376, Q ? 340 : 160, Q ? 76 : 50, mais ? 'MAIS' : 'FECHAR', BOTAO, BRANCO, () => {
     if (mais) pagina++
     else {
       pagina = 0
       fechar()
     }
     mostrar()
-  }, undefined, 20)
+  }, undefined, Q ? 34 : 20)
 }
 const curto = (e) => e.nome.toLowerCase().replace(/ de .*/, '')
 // tempo desde que o treino do FLOWRITMO começou (não o da corrida do relógio)
@@ -600,44 +648,56 @@ function telaEtapa(e) {
   const tiro = e.tipo === 'tiro'
   const cor = tiro ? VERDE : AZUL
   trilho(cor)
-  texto(56, 36, 27, cabe(e.nome.toUpperCase(), 18), cor, { x: px(90), w: px(300) })
-  const botaoPular = () => botao(382, 150, 52, e.metros || e.segundos ? 'PULAR' : 'TERMINEI', BOTAO, BRANCO, () => {
+  const nome = cabe(e.nome.toUpperCase(), 18)
+  texto(Q ? 2 : 56, Q ? 48 : 36, Q ? letra(nome, 38, 420) : 27, nome, cor, Q ? {} : { x: px(90), w: px(300) })
+  const botaoPular = () => botao(Q ? 404 : 382, Q ? 400 : 150, Q ? 88 : 52, e.metros || e.segundos ? 'PULAR' : 'TERMINEI', BOTAO, BRANCO, () => {
     avisar(pular(plano, guia, dados.t, dados.d || 0))
     mostrar()
-  }, undefined, e.metros || e.segundos ? 24 : 21)
+  }, undefined, Q ? 42 : e.metros || e.segundos ? 24 : 21)
   if (e.pace) {
     // com pace alvo: ele é o maior número da tela, com o pace de agora do lado
     // em cima, o que falta da etapa e o tempo total do treino
-    ref.grande = texto(90, 74, 74, '', BRANCO, { x: px(62), w: px(176), font: NUM })
-    texto(160, 28, 21, e.metros ? 'faltam (m)' : e.segundos ? 'faltam' : 'nesta etapa', CINZA, { x: px(62), w: px(176) })
-    ref.total = texto(90, 74, totalLongo() ? 54 : 74, '', BRANCO, { x: px(242), w: px(176), font: NUM })
-    texto(160, 28, 21, 'tempo total', CINZA, { x: px(242), w: px(176) })
+    const em = Q ? [22, 212, 240, 212] : [62, 176, 242, 176]
+    const esq = { x: px(em[0]), w: px(em[1]) }
+    const dir = { x: px(em[2]), w: px(em[3]) }
+    const [y1, h1, t1, th, y2, t2] = Q ? [44, 92, 98, 80, 134, 28] : [90, 74, 74, 54, 160, 21]
+    ref.grande = texto(y1, h1, t1, '', BRANCO, Object.assign({ font: NUM }, esq))
+    texto(y2, Q ? 36 : 28, t2, e.metros ? 'faltam (m)' : e.segundos ? 'faltam' : 'nesta etapa', CINZA, esq)
+    ref.total = texto(y1, h1, totalLongo() ? th : t1, '', BRANCO, Object.assign({ font: NUM }, dir))
+    texto(y2, Q ? 36 : 28, t2, 'tempo total', CINZA, dir)
     const alvo = ritmo(e.pace)
     const longo = alvo.length > 4 // 10:00 ou mais lento
-    texto(184, 130, longo ? 104 : 132, alvo, BRANCO, { x: px(32), w: px(236), font: NUM })
-    texto(308, 32, 25, 'ALVO', BRANCO, { x: px(50), w: px(200) })
-    const caixa = { x: px(272), y: px(184 + Y), w: px(176), h: px(130), text_size: px(longo ? 76 : 92), font: NUM }
-    ref.a = texto(184, 130, longo ? 76 : 92, '', BRANCO, { x: caixa.x, w: caixa.w, font: NUM })
+    const [y3, h3, ta, tl, aa, al] = Q ? [170, 156, 150, 128, 110, 96] : [184, 130, 132, 104, 92, 76]
+    texto(y3, h3, longo ? tl : ta, alvo, BRANCO, { x: px(Q ? 8 : 32), w: px(Q ? 262 : 236), font: NUM })
+    const y4 = Q ? 322 : 308
+    texto(y4, Q ? 38 : 32, Q ? 32 : 25, 'ALVO', BRANCO, { x: px(Q ? 39 : 50), w: px(200) })
+    const tam = longo ? al : aa
+    const caixa = { x: px(Q ? 266 : 272), y: px(y3 + Y), w: px(Q ? 212 : 176), h: px(h3), text_size: px(tam), font: NUM }
+    ref.a = texto(y3, h3, tam, '', BRANCO, { x: caixa.x, w: caixa.w, font: NUM })
     ref.pintar = (c) => {
       if (c === ref.cor) return
       ref.cor = c
       ref.a.setProperty(prop.MORE, Object.assign({ text: dados.pace, color: c }, caixa))
     }
-    texto(308, 32, 25, 'AGORA', CINZA, { x: px(272), w: px(158) })
-    ref.b = texto(344, 32, 24, '', BRANCO, { x: px(140), w: px(200) })
+    texto(y4, Q ? 38 : 32, Q ? 32 : 25, 'AGORA', CINZA, { x: px(272), w: px(Q ? 200 : 158) })
+    ref.b = texto(Q ? 360 : 344, Q ? 42 : 32, Q ? 34 : 24, '', BRANCO, { x: px(140), w: px(200) })
     return botaoPular()
   }
-  ref.grande = texto(92, 154, 156, '', BRANCO, { font: NUM })
+  // etapa livre pode passar de uma hora: número menor
+  ref.grande = texto(Q ? 46 : 92, Q ? 184 : 154, Q && (e.metros || e.segundos) ? 216 : 156, '', BRANCO, { font: NUM })
   const pr = proximaEtapa(plano, guia)
   const seg = !pr ? 'Último trecho' : 'Próximo: ' + curto(pr) + (pr.metros ? ' · ' + distancia(pr.metros) : '')
-  texto(248, 36, 24, e.metros ? 'metros faltando' : seg, CINZA)
-  const col = (x, dy, h, tam, txt, c) => texto(294 + dy, h, tam, txt, c, { x: px(x), w: px(124) })
-  ref.a = col(48, 0, 46, 36, '')
-  col(48, 44, 28, 20, 'pace', CINZA)
-  ref.total = col(178, 0, 46, totalLongo() ? 28 : 36, '')
-  col(178, 44, 28, 20, 'total', CINZA)
-  ref.b = col(308, 0, 46, 36, '')
-  col(308, 44, 28, 20, 'bpm', CINZA)
+  const legenda = tr(e.metros ? 'metros faltando' : seg)
+  texto(Q ? 230 : 248, Q ? 42 : 36, Q ? letra(legenda, 32, 430) : 24, legenda, CINZA)
+  const [cx, cl, cy, ch, ct, ctl, cd, cr] = Q ? [[12, 164, 316], 152, 282, 58, 48, 34, 54, 28] : [[48, 178, 308], 124, 294, 46, 36, 28, 44, 20]
+  const col = (i, tam) => texto(cy, ch, tam, '', BRANCO, { x: px(cx[i]), w: px(cl) })
+  const leg = (i, txt) => texto(cy + cd, Q ? 36 : 28, cr, txt, CINZA, { x: px(cx[i]), w: px(cl) })
+  ref.a = col(0, ct)
+  leg(0, 'pace')
+  ref.total = col(1, totalLongo() ? ctl : ct)
+  leg(1, 'total')
+  ref.b = col(2, ct)
+  leg(2, 'bpm')
   botaoPular()
 }
 function telaFim() {
@@ -645,11 +705,11 @@ function telaFim() {
   acender(false)
   trilho(VERDE)
   encher(1)
-  texto(78, 50, 36, 'Treino feito!')
-  dois(150, km(r.metros), 'distância', r.pace ? ritmo(r.pace) : cronometro(r.tempo), r.pace ? 'pace dos tiros' : 'tempo')
-  texto(244, 70, 21, 'Encerre a corrida no relógio.\nEla vai pro app sozinha.', CINZA, { text_style: text_style.WRAP })
-  if (plano.chave === 'teste1') texto(318, 28, 17, 'teste: parou ' + teste.buraco + ' s · saiu ' + teste.saidas + '×', AZUL)
-  botao(360, 250, 56, 'OUTRO TREINO', BOTAO, BRANCO, sair)
+  texto(Q ? 18 : 78, Q ? 64 : 50, Q ? 50 : 36, 'Treino feito!')
+  dois(Q ? 100 : 150, km(r.metros), 'distância', r.pace ? ritmo(r.pace) : cronometro(r.tempo), r.pace ? 'pace dos tiros' : 'tempo')
+  texto(Q ? 214 : 244, Q ? 96 : 70, Q ? 28 : 21, 'Encerre a corrida no relógio.\nEla vai pro app sozinha.', CINZA, { text_style: text_style.WRAP })
+  if (plano.chave === 'teste1') texto(Q ? 322 : 318, Q ? 34 : 28, Q ? 24 : 17, 'teste: parou ' + teste.buraco + ' s · saiu ' + teste.saidas + '×', AZUL)
+  botao(Q ? 384 : 360, Q ? 430 : 250, Q ? 96 : 56, 'OUTRO TREINO', BOTAO, BRANCO, sair, undefined, Q ? 38 : 24)
 }
 
 /** O que tem que estar na tela agora: [nome, função que desenha] */
@@ -658,7 +718,7 @@ function qualTela(e) {
   if (prova) {
     if (vendo) return ['tempos' + pagina, () => telaTempos(vendo, () => (vendo = null))]
     const d = podeDesfazer() ? 'd' : ''
-    return terminou(prova) ? ['provaFim' + d, telaProvaFim] : ['prova' + prova.trechos.length + d, telaProva]
+    return terminou(prova) ? ['provaFim' + d, telaProvaFim] : ['prova' + prova.trechos.length + d + (dados.t - prova.zeroT >= 3600), telaProva]
   }
   if (guia) return e ? ['etapa' + guia.trechos.length + totalLongo(), () => telaEtapa(e)] : ['fim', telaFim]
   if (dados.t === null) return ['espera', telaEspera]
@@ -669,8 +729,8 @@ function qualTela(e) {
   return ['inicio' + (dados.d === null) + versao, telaInicio]
 }
 function telaEspera() {
-  texto(64, 40, 28, 'FLOWRITMO', VERDE)
-  texto(190, 90, 26, 'Comece o treino\npara usar o guia', BRANCO, { text_style: text_style.WRAP })
+  titulo('FLOWRITMO')
+  texto(Q ? 150 : 190, Q ? 140 : 90, Q ? 40 : 26, 'Comece o treino\npara usar o guia', BRANCO, { text_style: text_style.WRAP })
 }
 function mostrar() {
   const e = guia ? etapaAtual(plano, guia) : null

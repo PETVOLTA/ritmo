@@ -140,10 +140,10 @@ async def main():
             await toque(PROVA); await toque('Só as estações', 0); await correr(30, 0); await toque('TERMINEI'); assert await tem('Sled Push')
             await pg.evaluate('__M.t=2'); await pg.clock.run_for(1500); assert await tem('FLOWRITMO'), 'treino novo não zerou'
             # treino montado com pace alvo, já baixado no relógio (sem internet)
-            bruto = [{'k': 'a:1', 'n': 'Com alvo', 't': 1, 's': [['work', 'Tiro 1 de 12', 1000, None, 250, None, None], ['rest', 'Descanso', None, 90, 750, None, None], ['cooldown', 'Soltar', 500, None, 400, None, None]]}]
+            bruto = [{'k': 'a:1', 'n': 'Com alvo', 't': 1, 's': [['work', 'Tiro 1 de 12', 1000, None, 250, None, None], ['rest', 'Descanso', None, 90, 750, None, None], ['cooldown', 'Soltar', 500, None, 400, None, None]]}, *[{'k': f'a:{i}', 'n': n, 't': 1, 's': [['work', 'Tiro', 5000, None, 250, None, None]]} for i, n in enumerate(('Sub 22 goianesia', 'Meio HYROX · Open masculino', 'Prova completa · Pro feminino', 'Longão de domingo com a turma'), 2)]]
             pronto = subprocess.run(['node', '--input-type=module', '-e', "import {lerPlanos} from './lib/planos.js';console.log(JSON.stringify({chave:'x',ligado:true,planos:lerPlanos(JSON.parse(process.argv[1]))}))", json.dumps(bruto)], capture_output=True, text=True, check=True).stdout.strip()
             await pg.evaluate('__M.o.onDestroy()'); await pg.evaluate('(n)=>{__M.semDist=false;__M.t=20;__M.d=50;__M.ls={nuvem:n}}', pronto); await reabrir()
-            pg.contar = True; await toque('Meus treinos'); await toque('Com alvo'); await foto('15b-contagem'); assert await tem('PREPARE-SE')
+            pg.contar = True; await toque('Meus treinos'); await foto('15a-meus'); await toque('MAIS 1/2'); await foto('15aa-meus2'); await toque('MAIS 2/2'); await toque('Com alvo'); await foto('15b-contagem'); assert await tem('PREPARE-SE')
             await toque('CANCELAR'); assert await tem('Com alvo'), 'cancelar não voltou'
             await pg.evaluate('__M.vib=[]'); await toque('Com alvo', 0); await correr(1, 0); assert await tem('PREPARE-SE') and not await pg.evaluate('__M.vib.length')
             await correr(3.5, 0); assert await pg.evaluate('__M.vib.length') == 3, await pg.evaluate('__M.vib'); await correr(1, 0)
