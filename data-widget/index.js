@@ -510,6 +510,9 @@ function telaTempos(p, fechar) {
   }, undefined, 20)
 }
 const curto = (e) => e.nome.toLowerCase().replace(/ de .*/, '')
+// tempo desde que o treino do FLOWRITMO começou (não o da corrida do relógio)
+const total = () => dados.t - (guia.zeroT === undefined ? guia.inicioT : guia.zeroT)
+const totalLongo = () => total() >= 3600
 function telaEtapa(e) {
   const tiro = e.tipo === 'tiro'
   const cor = tiro ? VERDE : AZUL
@@ -521,8 +524,11 @@ function telaEtapa(e) {
   }, undefined, e.metros || e.segundos ? 24 : 21)
   if (e.pace) {
     // com pace alvo: ele é o maior número da tela, com o pace de agora do lado
-    ref.grande = texto(88, 74, 78, '', BRANCO, { font: NUM })
-    if (e.metros) texto(158, 26, 19, 'metros faltando', CINZA)
+    // em cima, o que falta da etapa e o tempo total do treino
+    ref.grande = texto(90, 74, 74, '', BRANCO, { x: px(62), w: px(176), font: NUM })
+    texto(160, 28, 21, e.metros ? 'faltam (m)' : e.segundos ? 'faltam' : 'nesta etapa', CINZA, { x: px(62), w: px(176) })
+    ref.total = texto(90, 74, totalLongo() ? 54 : 74, '', BRANCO, { x: px(242), w: px(176), font: NUM })
+    texto(160, 28, 21, 'tempo total', CINZA, { x: px(242), w: px(176) })
     const alvo = ritmo(e.pace)
     const longo = alvo.length > 4 // 10:00 ou mais lento
     texto(184, 130, longo ? 104 : 132, alvo, BRANCO, { x: px(32), w: px(236), font: NUM })
@@ -542,7 +548,13 @@ function telaEtapa(e) {
   const pr = proximaEtapa(plano, guia)
   const seg = !pr ? 'Último trecho' : 'Próximo: ' + curto(pr) + (pr.metros ? ' · ' + distancia(pr.metros) : '')
   texto(248, 36, 24, e.metros ? 'metros faltando' : seg, CINZA)
-  dois(294, dados.pace, 'pace', dados.bpm, 'bpm')
+  const col = (x, dy, h, tam, txt, c) => texto(294 + dy, h, tam, txt, c, { x: px(x), w: px(124) })
+  ref.a = col(48, 0, 46, 36, '')
+  col(48, 44, 28, 20, 'pace', CINZA)
+  ref.total = col(178, 0, 46, totalLongo() ? 28 : 36, '')
+  col(178, 44, 28, 20, 'total', CINZA)
+  ref.b = col(308, 0, 46, 36, '')
+  col(308, 44, 28, 20, 'bpm', CINZA)
   botaoPular()
 }
 function telaFim() {
@@ -565,7 +577,7 @@ function qualTela(e) {
     const d = podeDesfazer() ? 'd' : ''
     return terminou(prova) ? ['provaFim' + d, telaProvaFim] : ['prova' + prova.trechos.length + d, telaProva]
   }
-  if (guia) return e ? ['etapa' + guia.trechos.length, () => telaEtapa(e)] : ['fim', telaFim]
+  if (guia) return e ? ['etapa' + guia.trechos.length + totalLongo(), () => telaEtapa(e)] : ['fim', telaFim]
   if (dados.t === null) return ['espera', telaEspera]
   if (menu === 'tiros') return ['tiros', telaTiros]
   if (menu === 'meus') return ['meus' + pagina + aviso + (nuvem.codigo || '') + !!nuvem.ligado + versao, telaMeus]
@@ -590,6 +602,7 @@ function mostrar() {
   if (!e) return
   const f = falta(plano, guia, dados.t, dados.d)
   ref.grande.setProperty(prop.TEXT, e.metros ? String(Math.ceil(f / 10 - 0.001) * 10) : e.segundos ? relogio(f) : cronometro(dados.t - guia.inicioT))
+  ref.total.setProperty(prop.TEXT, cronometro(total()))
   ref.a.setProperty(prop.TEXT, dados.pace)
   if (ref.pintar) ref.pintar({ lento: LARANJA, rapido: AZUL, certo: VERDE }[compararPace(dados.pace, e.pace)] || BRANCO)
   ref.b.setProperty(prop.TEXT, dados.bpm + (e.pace ? ' bpm' : ''))
