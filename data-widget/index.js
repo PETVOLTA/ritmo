@@ -440,7 +440,7 @@ function mudarProva(f) {
   mandarResultado(fim)
   mostrar()
 }
-// vale o tempo de quando o dedo encostou, não o de um segundo depois
+// vale o tempo de quando o dedo encostou, não o de quando terminou de segurar
 const seguir = (q) => mudarProva(() => {
   avancar(prova, q.t, q.d)
   mudouEm = Date.now()
@@ -451,8 +451,8 @@ const voltarEtapa = () => mudarProva(() => {
 })
 const podeDesfazer = () => prova.trechos.length > 0 && Date.now() - mudouEm < 12000
 
-// ---- TERMINEI: só vale segurando 1 segundo, para um esbarrão não pular a etapa
-const SEGURAR = 1000
+// ---- TERMINEI: só vale segurando 0,7 s, para um esbarrão não pular a etapa
+const SEGURAR = 700
 let dedo = null // { em, t, d, x, y, timer }: quando e com quanto tempo de prova o dedo encostou
 let sente = false // o relógio avisa quando o dedo encosta e solta?
 let primeiroToque = 0
@@ -491,11 +491,11 @@ function botaoSegurar(y, larg, alt, txt, cor, escuro) {
   ws.push(barra)
   const nome = texto(y + alt * 0.12, alt * 0.5, REDONDO ? 36 : 42, txt, 0x000000)
   nome.setEnable(false)
-  const dica = texto(y + alt * 0.62, 28, 21, 'segure 1 segundo', 0x000000)
+  const dica = texto(y + alt * 0.62, 28, 21, 'segure para trocar', 0x000000)
   dica.setEnable(false)
   ref.encherBotao = (p) => {
     barra.setProperty(prop.MORE, { x: px(x), y: px(y + Y), w: px(alt + (larg - alt) * p), h: px(alt) })
-    dica.setProperty(prop.TEXT, tr(p ? 'segure...' : 'segure 1 segundo'))
+    dica.setProperty(prop.TEXT, tr(p ? 'segure...' : 'segure para trocar'))
   }
   tentar(() => {
     b.addEventListener(event.CLICK_DOWN, (i) => {
