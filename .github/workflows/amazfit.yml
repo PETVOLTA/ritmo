@@ -31,10 +31,10 @@ jobs:
           cat aberto/manifest.json || true
           for z in $(find aberto -name '*.zpk'); do echo "== $z"; mkdir -p "x/$(basename $z)"; unzip -q -o "$z" -d "x/$(basename $z)"; find "x/$(basename $z)" -name device.zip -exec unzip -l {} \; ; done
           python3 - <<'PY'
-          import json, shutil
+          import json, subprocess
           for z in json.load(open('aberto/manifest.json'))['zpks']:
               p = z['platforms'][0]
-              shutil.copy('aberto/' + z['name'], f"saida/flowritmo-{p['screenType']}-{p['screenResolution']}-{p['cpuPlatform']}.zpk")
+              subprocess.check_call(['python3', 'teste/previa.py', 'aberto/' + z['name'], f"saida/flowritmo-{p['screenType']}-{p['screenResolution']}-{p['cpuPlatform']}.zpk"])
           PY
           ls -la saida
       - name: Pacote da loja
