@@ -350,7 +350,7 @@ function telaInicio() {
   const alt = tres ? 142 : 210
   const onde = (i) => (Q ? 40 + i * (alt + 10) : 112 + i * 94)
   const n = nuvem.planos ? nuvem.planos.length : 0
-  linha(onde(0), 'Meus treinos', !nuvem.ligado ? 'montados no iPhone' : n ? n + (n === 1 ? ' treino' : ' treinos') + ' do iPhone' : 'monte no iPhone', true, abrirMeus, alt)
+  linha(onde(0), 'Meus treinos', naFila ? naFila + (naFila === 1 ? ' treino' : ' treinos') + ' esperando envio' : !nuvem.ligado ? 'montados no iPhone' : n ? n + (n === 1 ? ' treino' : ' treinos') + ' do iPhone' : 'monte no iPhone', true, abrirMeus, alt)
   // sem distância (treino de academia, por exemplo) não tem como contar os metros dos tiros
   if (tres) linha(onde(1), 'Tiros', '6 × 400 m ou 5 × 1 km', false, ir('tiros'), alt)
   linha(onde(tres ? 2 : 1), PROVA, LOJA ? 'completa, meia ou estações' : 'completo, meio ou estações', false, ir('hyrox'), alt)
@@ -368,6 +368,14 @@ function telaTiros() {
 
 const guardarNuvem = () => tentar(() => localStorage.setItem(NUVEM, JSON.stringify(nuvem)))
 const fila = () => tentar(() => JSON.parse(ler(FILA))) || []
+// Os tempos só saem do relógio com o app Zepp aberto no celular: a tela final diz se já foram.
+let naFila = 0
+let falhou = false // a última conversa com o servidor não deu certo
+let pedidoEm = 0
+const contarFila = () => (naFila = nuvem.ligado ? fila().length : 0)
+/** null (relógio não ligado à conta), 'ok', 'indo' ou 'falta' */
+const envio = () => (!nuvem.ligado ? null : !naFila ? 'ok' : falhou ? 'falta' : 'indo')
+const COR_ENVIO = { ok: VERDE, indo: CINZA, falta: LARANJA }
 function abrirMeus() {
   menu = 'meus'
   pagina = 0
@@ -383,13 +391,17 @@ function pedirServidor(corpo) {
 }
 /** Uma conversa por vez com o servidor: pega o código, espera ligar, baixa os treinos e entrega os resultados. */
 function falar() {
-  if (pedindo || !eu) return
+  // conversa que ficou sem resposta (celular saiu de perto) não pode travar as próximas
+  if ((pedindo && Date.now() - pedidoEm < 90000) || !eu) return
   const parear = !nuvem.chave
   if (parear && menu !== 'meus') return // só pede código quando a pessoa abre a tela
   pedindo = true
+  pedidoEm = Date.now()
   const mandados = parear ? [] : fila()
   const acabou = (erro) => {
     pedindo = false
+    falhou = !!erro
+    contarFila()
     proximoPedido = Date.now() + (erro || nuvem.ligado ? 15000 : 5000)
     if (menu === 'meus') aviso = erro || ''
     if (!guia && !prova) tentar(mostrar)
@@ -432,6 +444,7 @@ function mandarResultado(feito) {
     const outros = fila().filter((x) => x.id !== id)
     if (r.l.length) outros.push({ id, inicio: inicioEpoca, fim: Date.now(), feito, r })
     localStorage.setItem(FILA, JSON.stringify(outros.slice(-8)))
+    contarFila()
     falar()
   })
 }
@@ -643,8 +656,14 @@ function telaProvaFim() {
   const r = somas(prova)
   trilho(VERDE)
   encher(1)
-  texto(Q ? 6 : 56, Q ? 54 : 40, Q ? 44 : 30, 'Mandou bem!', VERDE)
-  texto(Q ? 58 : 92, Q ? 150 : 124, Q ? 158 : 124, cronometro(r.total), BRANCO, Q ? { font: NUM, x: px(4), w: px(472) } : { font: NUM })
+  const como = envio()
+  if (Q && como) {
+    const recado = { ok: 'Enviado! Encerre a corrida', indo: 'Enviando pro iPhone...', falta: 'Abra o app Zepp pra enviar' }[como]
+    texto(0, 46, 38, 'Mandou bem!', VERDE)
+    texto(44, 38, letra(recado, 29, 450), recado, COR_ENVIO[como], { x: px(10), w: px(460) })
+  } else if (como) texto(56, 40, 26, { ok: 'Enviado!', indo: 'Enviando...', falta: 'Abra o app Zepp' }[como], COR_ENVIO[como])
+  else texto(Q ? 6 : 56, Q ? 54 : 40, Q ? 44 : 30, 'Mandou bem!', VERDE)
+  texto(Q ? (como ? 80 : 58) : 92, Q ? (como ? 128 : 150) : 124, Q ? (como ? 144 : 158) : 124, cronometro(r.total), BRANCO, Q ? { font: NUM, x: px(4), w: px(472) } : { font: NUM })
   if (!r.corrida) texto(226, 40, Q ? 34 : 24, 'só nas estações', CINZA)
   else dois(Q ? 208 : 218, cronometro(r.corrida), 'corrida', cronometro(r.estacoes), 'estações')
   botao(Q ? 316 : 302, Q ? 440 : 260, Q ? 92 : 60, 'VER TEMPOS', VERDE, 0x000000, () => {
@@ -744,7 +763,9 @@ function telaFim() {
   encher(1)
   texto(Q ? 18 : 78, Q ? 64 : 50, Q ? 50 : 36, 'Treino feito!')
   dois(Q ? 100 : 150, km(r.metros), 'distância', r.pace ? ritmo(r.pace) : cronometro(r.tempo), r.pace ? 'pace dos tiros' : 'tempo')
-  texto(Q ? 214 : 244, Q ? 96 : 70, Q ? 28 : 21, 'Encerre a corrida no relógio.\nEla vai pro app sozinha.', CINZA, { text_style: text_style.WRAP })
+  const como = envio()
+  const recado = { ok: 'Enviado pro iPhone!\nPode encerrar a corrida.', indo: 'Enviando pro iPhone...\nEspere um instante.', falta: 'Abra o app Zepp no celular\npra enviar os seus tempos.' }[como]
+  texto(Q ? 214 : 244, Q ? 96 : 70, Q ? 28 : 21, recado || 'Encerre a corrida no relógio.\nEla vai pro app sozinha.', recado ? COR_ENVIO[como] : CINZA, { text_style: text_style.WRAP })
   if (plano.chave === 'teste1') texto(Q ? 322 : 318, Q ? 34 : 28, Q ? 24 : 17, 'teste: parou ' + teste.buraco + ' s · saiu ' + teste.saidas + '×', AZUL)
   botao(Q ? 384 : 360, Q ? 430 : 250, Q ? 96 : 56, 'OUTRO TREINO', BOTAO, BRANCO, sair, undefined, Q ? 38 : 24)
 }
@@ -755,15 +776,15 @@ function qualTela(e) {
   if (prova) {
     if (vendo) return ['tempos' + pagina, () => telaTempos(vendo, () => (vendo = null))]
     const d = podeDesfazer() ? 'd' : ''
-    return terminou(prova) ? ['provaFim' + d, telaProvaFim] : ['prova' + prova.trechos.length + d + (dados.t - prova.zeroT >= 3600) + (travado() > 0), telaProva]
+    return terminou(prova) ? ['provaFim' + d + envio(), telaProvaFim] : ['prova' + prova.trechos.length + d + (dados.t - prova.zeroT >= 3600) + (travado() > 0), telaProva]
   }
-  if (guia) return e ? ['etapa' + guia.trechos.length + totalLongo(), () => telaEtapa(e)] : ['fim', telaFim]
+  if (guia) return e ? ['etapa' + guia.trechos.length + totalLongo(), () => telaEtapa(e)] : ['fim' + envio(), telaFim]
   if (dados.t === null) return ['espera', telaEspera]
   if (menu === 'tiros') return ['tiros', telaTiros]
   if (menu === 'meus') return ['meus' + pagina + aviso + (nuvem.codigo || '') + !!nuvem.ligado + versao, telaMeus]
   if (menu === 'hyrox') return ['hyrox', telaHyrox]
   if (menu === 'ultima') return ['ultima' + pagina, () => telaTempos(ultima(), () => (menu = 'hyrox'))]
-  return ['inicio' + (dados.d === null) + versao, telaInicio]
+  return ['inicio' + (dados.d === null) + versao + '-' + naFila, telaInicio]
 }
 function telaEspera() {
   titulo('FLOWRITMO')
@@ -796,7 +817,7 @@ let espera = 0
 function volta() {
   medir()
   // com a tela aberta: confere se já ligou e se chegou treino novo; em treino, só entrega o que ficou na fila
-  if (Date.now() > proximoPedido && ((menu === 'meus' && !guia && !prova && !contagem) || (nuvem.ligado && fila().length))) falar()
+  if (Date.now() > proximoPedido && ((menu === 'meus' && !guia && !prova && !contagem) || naFila)) falar()
   // a distância pode chegar um pouco depois do tempo (ou não existir, em treino de academia)
   if (primeira && dados.t !== null && (dados.d !== null || ++espera > 6)) {
     primeira = false
@@ -840,6 +861,7 @@ const opcoes = {
   build() {
     eu = this
     nuvem = tentar(() => JSON.parse(ler(NUVEM))) || {}
+    contarFila()
     if (nuvem.ligado) falar() // já deixa os treinos do iPhone prontos
     tentar(() => {
       coracao = new HeartRate()

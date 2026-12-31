@@ -5,7 +5,7 @@
     "appName": "FLOWRITMO Treino",
     "appType": "app",
     "extType": "workout",
-    "version": { "code": 13, "name": "0.3.9" },
+    "version": { "code": 14, "name": "0.4.0" },
     "icon": "icon.png",
     "vender": "FLOWRITMO",
     "description": "Guia de tiros e HYROX dentro do treino do relogio"

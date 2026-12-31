@@ -150,8 +150,8 @@ async def main():
             await pg.evaluate('__M.o.onDestroy()'); await pg.evaluate('(n)=>{__M.semDist=false;__M.t=20;__M.d=50;__M.ls={nuvem:n}}', pronto); await reabrir()
             # código de ligar: os 6 números têm que caber; depois liga, atualiza sozinho e avisa quando fica sem internet
             guardado = await pg.evaluate('__M.ls.nuvem'); await pg.evaluate('__M.o.onDestroy()')
-            await pg.evaluate('''() => { __M.net = true; __M.ls = {}; __M.cod = 200; __M.pedidos = 0; __M.lig = false; const p = (n) => ({ k: 'a:1', n, t: 1, s: [['work', 'Tiro', 1000, null, 250, null, null]] }); __M.nome = 'Treino velho'
-              globalThis.__http = async (q) => { __M.pedidos++; if (__M.cod === 0) throw Error('rede'); const c = JSON.parse(JSON.parse(q).body); return JSON.stringify({ status: __M.cod, body: __M.cod === 401 ? '{}' : c.acao === 'parear' ? '{"chave":"k","codigo":"888088"}' : JSON.stringify({ ligado: __M.lig, planos: __M.lig ? [p(__M.nome)] : undefined }) }) } }''')
+            await pg.evaluate('''() => { __M.net = true; __M.ls = {}; __M.cod = 200; __M.pedidos = 0; __M.lig = false; const p = (n) => ({ k: 'a:1', n, t: 1, s: [n.includes('esta') ? ['station', 'SkiErg', null, null, null, '1000 m', 'ski'] : ['work', 'Tiro', 1000, null, 250, null, null]] }); __M.recebidos = []; __M.nome = 'Treino velho'
+              globalThis.__http = async (q) => { __M.pedidos++; if (__M.cod === 0) throw Error('rede'); const c = JSON.parse(JSON.parse(q).body); if (__M.cod === 200 && __M.lig) __M.recebidos.push(...(c.resultados || [])); return JSON.stringify({ status: __M.cod, body: __M.cod === 401 ? '{}' : c.acao === 'parear' ? '{"chave":"k","codigo":"888088"}' : JSON.stringify({ ligado: __M.lig, salvos: (c.resultados || []).map((x) => x.id), planos: __M.lig ? [p(__M.nome)] : undefined }) }) } }''')
             async def passar(ms):
                 for _ in range(ms // 500): await pg.clock.run_for(500); await asyncio.sleep(0.01)
             await reabrir(); await toque('Meus treinos'); await passar(2000)
@@ -159,6 +159,16 @@ async def main():
             await pg.evaluate('__M.lig=true'); await passar(8000); assert await tem('Treino velho'), 'não ligou'
             await pg.evaluate("__M.nome='Treino novo'"); await passar(17000); assert await tem('Treino novo'), 'não atualizou sozinho'
             await pg.evaluate('__M.cod=0'); await passar(17000); assert await tem('SEM ATUALIZAR') and await tem('Treino novo'); await foto('14c-sem-atualizar')
+            # celular longe no fim do treino: avisa, guarda e entrega quando o Zepp volta
+            await toque('Treino novo', 0); await correr(3, 4); await toque('PULAR'); await passar(3000)
+            assert await tem('Treino feito') and await tem('Abra o app Zepp'), 'não avisou que falta enviar'; await foto('14d-falta-enviar')
+            await pg.evaluate('__M.cod=200'); await passar(17000); assert await tem('Enviado pro iPhone') and await pg.evaluate('__M.recebidos.length') == 1, 'não enviou'; await foto('14e-enviado')
+            await toque('OUTRO TREINO'); assert not await tem('esperando envio')
+            await pg.evaluate("__M.nome='Com estação'"); await toque('Meus treinos'); await passar(17000); await toque('Com estação', 0); await correr(12, 0)
+            await pg.evaluate('__M.cod=0'); await toque('FIM DA PROVA'); await passar(13000); assert await tem('Abra o app Zepp') and not await tem('DESFAZER'); await foto('14f-prova-falta')
+            await reabrir(); await passar(2000); assert await tem('1 treino esperando envio'); await foto('14g-inicio-esperando')
+            await pg.evaluate('__M.cod=200'); await passar(17000); assert not await tem('esperando envio') and await pg.evaluate("__M.recebidos.at(-1).r.l[0][1]") == 'SkiErg', 'não entregou depois'
+            await toque('Meus treinos'); await toque('Com estação', 0); await correr(12, 0); await toque('FIM DA PROVA'); await passar(13000); assert await tem('Enviado!'); await foto('14h-prova-enviado'); await toque('OUTRO TREINO'); await toque('Meus treinos')
             await pg.evaluate('__M.cod=401'); await passar(17000); await pg.evaluate('__M.cod=200;__M.lig=false'); await passar(8000); assert await tem('888'), 'desligado não voltou ao código'
             await pg.evaluate('(n)=>{__M.o.onDestroy();__M.net=false;__M.ls={nuvem:n}}', guardado); await reabrir()
             pg.contar = True; await toque('Meus treinos'); await foto('15a-meus'); await toque('MAIS 1/2'); await foto('15aa-meus2'); await toque('MAIS 2/2'); await toque('Com alvo'); await foto('15b-contagem'); assert await tem('PREPARE-SE')
