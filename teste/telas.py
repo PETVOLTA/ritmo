@@ -49,7 +49,7 @@ def sql(q, uid='11111111-1111-1111-1111-111111111111'):
 async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch(); fotos = []
-        for nome, w, h, red in (('balance2', 480, 480, True), ('bip6', 390, 450, False)):
+        for nome, w, h, red in (('balance2', 480, 480, True), ('bip6', 390, 450, False), ('bipmax', 432, 514, False)):
             pg = await br.new_page(viewport={'width': w, 'height': h}); erros = []
             pg.on('console', lambda m: erros.append(m.text)); pg.on('pageerror', lambda e: erros.append(str(e)))
             await pg.clock.install(); await pg.set_content(HTML); await pg.evaluate('Promise.all(["20px sora","20px numeros"].map(f=>document.fonts.load(f)))')
