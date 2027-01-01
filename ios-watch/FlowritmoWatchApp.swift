@@ -38,6 +38,9 @@ enum Demo {
         case "hyroxcontroles": AoVivoHyrox(aba: 0).onAppear { encherProva(t, 5, .ativo) }
         case "hyroxfim": AoVivoHyrox().onAppear { encherProva(t, 16, .pausado) }
         case "hyroxresumo": Resumo().onAppear { encherProva(t, 16, .resumo) }
+        case "livre": AoVivoLivre().onAppear { encher(t, .ativo); t.modalidade = .hyrox }
+        case "livreresumo": Resumo().onAppear { encher(t, .resumo); t.modalidade = .hyrox }
+        case "rodalivre": Raiz().onAppear { rodarLivre(t) }
         case "rodaplano": Raiz().onAppear { rodar(t, plano: true) }
         case "rodahyrox": Raiz().onAppear { rodar(t, plano: false) }
         case "rodacorrida": Raiz().onAppear { correr(t) }
@@ -81,6 +84,28 @@ enum Demo {
                 voltas += 1
                 n = 0
                 if voltas == 6 { diz("FIM"); r.invalidate() } else { t.preparar(.corrida) }
+            }
+            if n > 60 { diz("DESISTI"); r.invalidate() }
+        }
+    }
+
+    /// HYROX livre do começo ao fim, com uma pausa. A marca tem que chegar no treino salvo.
+    static func rodarLivre(_ t: Treino) {
+        var n = 0
+        func diz(_ q: String) {
+            print("[auto] \(q) fase=\(t.fase) livre=\(t.hyroxLivre) tempo=\(Int(t.tempo())) final=\(Int(t.tempoFinal)) parciais=\(t.parciais.count) erro=\(t.erro ?? "-")")
+            fflush(stdout)
+        }
+        t.preparar(.hyrox)
+        Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { r in
+            n += 1
+            diz("\(n * 5)s")
+            if n == 6 || n == 8 { t.alternarPausa() }
+            if n == 12 { t.finalizar() }
+            if t.fase == .resumo, !t.conferencia.isEmpty {
+                print("[auto] \(t.conferencia)")
+                if !t.conferencia.contains("FlowritmoHyroxLivre") { print("[auto] NÃO SALVOU a marca") }
+                diz("FIM"); r.invalidate()
             }
             if n > 60 { diz("DESISTI"); r.invalidate() }
         }

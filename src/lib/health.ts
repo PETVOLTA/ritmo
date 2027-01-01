@@ -19,7 +19,7 @@ import {
 } from './db';
 import { addCross, crossDoRelogio, resumoCross, tituloTreino } from './cross';
 import { cumulative, elevationGain, estimateCalories, maxSpeed, previewCoords } from './geo';
-import type { Activity, ActivityType, TrackPoint } from './types';
+import { HYROX_LIVRE, type Activity, type ActivityType, type TrackPoint } from './types';
 import { autoTitle } from './useData';
 import { hyroxFromWatch } from './watch-hyrox';
 import { planFromWatch } from './watch-plan';
@@ -319,7 +319,8 @@ async function doImport(days: number): Promise<ImportReport> {
       const hr = await fetchHeartRate(start, end);
       const track = gpsType ? applyPauses(await routeOf(w), pauses) : [];
       // funcional/HYROX: vale a soma das corridas; corrida com treino guiado: a distância medida
-      const distM = cross ? 0 : plan && type === 'workout' ? plan.distance : toMeters(json.totalDistance) || (track.length > 1 ? cumulative(track, type).dist.at(-1) ?? 0 : 0);
+      const livre = own && !plan && !cross && !!json.metadata?.FlowritmoHyroxLivre; // HYROX livre: só o tempo
+      const distM = cross || livre ? 0 : plan && type === 'workout' ? plan.distance : toMeters(json.totalDistance) || (track.length > 1 ? cumulative(track, type).dist.at(-1) ?? 0 : 0);
 
       const existing = overlappingActivity(start, end);
       if (existing) {
@@ -332,7 +333,7 @@ async function doImport(days: number): Promise<ImportReport> {
       const id = insertActivity(
         {
           type,
-          title: cross ? tituloTreino(cross) : plan ? plan.name : own ? autoTitle(type, start) : special ? `${special} do relógio` : TITLES[type],
+          title: cross ? tituloTreino(cross) : plan ? plan.name : livre ? HYROX_LIVRE : own ? autoTitle(type, start) : special ? `${special} do relógio` : TITLES[type],
           description: cross ? resumoCross(cross) : own ? '' : `Importado de ${sourceName}`,
           start_ts: start,
           end_ts: end,

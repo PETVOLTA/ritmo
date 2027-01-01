@@ -7,6 +7,14 @@ struct HyroxOpcoes: View {
 
     var body: some View {
         List {
+            Button { t.preparar(.hyrox) } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Treino livre").font(.headline).foregroundStyle(Cor.neon)
+                    Text("Só o tempo").font(.caption2).foregroundStyle(Cor.apagado)
+                }
+                .padding(.vertical, 6)
+            }
+            .listRowBackground(RoundedRectangle(cornerRadius: 14).fill(Cor.cartao))
             Picker("Categoria", selection: $divisao) {
                 ForEach(Divisao.allCases) { Text($0.nome).tag($0.rawValue) }
             }
@@ -23,6 +31,37 @@ struct HyroxOpcoes: View {
             }
         }
         .navigationTitle("HYROX")
+    }
+}
+
+/// HYROX livre: só o cronômetro. Pausar e finalizar ficam na página da esquerda, como nos outros treinos.
+struct AoVivoLivre: View {
+    @EnvironmentObject var t: Treino
+    @State private var aba = 1
+
+    var body: some View {
+        TabView(selection: $aba) {
+            Controles(aba: $aba).tag(0)
+            TimelineView(.periodic(from: Date(), by: 1)) { c in
+                VStack(spacing: 4) {
+                    Text(t.fase == .pausado ? "PAUSADO" : "HYROX LIVRE")
+                        .font(.system(size: 15, weight: .heavy))
+                        .foregroundStyle(t.fase == .pausado ? Cor.alerta : Cor.neon)
+                    Text(Formato.tempo(t.tempo(em: c.date)))
+                        .font(.system(size: 64, weight: .black, design: .rounded).monospacedDigit())
+                    HStack(spacing: 18) {
+                        Dado(valor: t.batimento > 0 ? "\(Int(t.batimento))" : "--", nome: "bpm", cor: Cor.batimento)
+                        Dado(valor: "\(Int(t.calorias))", nome: "kcal")
+                    }
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .tag(1)
+        }
+        .tabViewStyle(.page)
     }
 }
 

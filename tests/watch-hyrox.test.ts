@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { hyroxSplit, STATIONS } from '../src/lib/hyrox';
+import { ehHyroxLivre, HYROX_LIVRE } from '../src/lib/types';
 import { hyroxFromWatch } from '../src/lib/watch-hyrox';
 
 const l = STATIONS.flatMap((s, i) => [['run', 300 + i, 1000], [s.key, 200 + i, 0]]);
@@ -26,4 +27,12 @@ const esperado = STATIONS.map((s) => {
   return `Estacao(chave: "${s.key}", nome: "${s.name}", qtd: ${s.qty}, unidade: "${s.unit}"${c}),`;
 });
 assert.deepEqual([...swift.matchAll(/^\s+(Estacao\(chave: .*)$/gm)].map((m) => m[1]), esperado);
+// HYROX livre: só o tempo, reconhecido pelo nome
+const livre = { type: 'workout' as const, title: HYROX_LIVRE, distance: 0 };
+assert.equal(ehHyroxLivre(livre), true);
+assert.equal(ehHyroxLivre({ ...livre, title: 'Treino de Hyrox no box' }), true);
+for (const x of [{ distance: 8000 }, { guided: '{}' }, { title: 'Treino à tarde' }]) assert.equal(ehHyroxLivre({ ...livre, ...x }), false);
+assert.equal(ehHyroxLivre({ ...livre, type: 'run' }), false);
+// a marca que o relógio grava é a que o iPhone procura
+assert.ok(readFileSync(new URL('../ios-watch/Treino.swift', import.meta.url), 'utf8').includes('"FlowritmoHyroxLivre"') && readFileSync(new URL('../src/lib/health.ts', import.meta.url), 'utf8').includes('FlowritmoHyroxLivre'));
 console.log('watch-hyrox: ok');

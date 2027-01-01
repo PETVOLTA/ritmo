@@ -27,6 +27,7 @@ type Persisted = {
   pauseStart: number | null;
   lastAnnouncedKm: number;
   foregroundOnly: boolean;
+  hyrox?: boolean; // HYROX livre: só o tempo
 };
 
 const IDLE: Persisted = {
@@ -141,7 +142,7 @@ function liveData(): LiveData {
     };
   }
   return {
-    title: paused ? `${typeLabel(state.type).toUpperCase()} · PAUSADO` : typeLabel(state.type).toUpperCase(),
+    title: (state.hyrox ? 'HYROX' : typeLabel(state.type).toUpperCase()) + (paused ? ' · PAUSADO' : ''),
     metrics: [
       [fmtKm(distance), 'km'],
       [nowPace, paceType ? 'pace atual' : 'km/h'],
@@ -395,8 +396,9 @@ export async function restoreIfNeeded() {
   }
 }
 
-export function setType(type: ActivityType) {
+export function setType(type: ActivityType, hyrox = false) {
   state.type = type;
+  state.hyrox = hyrox && type === 'workout';
   if (state.status === 'idle') notify();
 }
 
@@ -406,6 +408,7 @@ export function getSnapshot() {
     version,
     status: state.status,
     type: state.type,
+    hyrox: !!state.hyrox && state.type === 'workout',
     startedAt: state.startedAt,
     endedAt: state.endedAt,
     distance,

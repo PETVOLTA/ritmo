@@ -16,7 +16,7 @@ import { saveToHealth, syncActivityHeartRate } from '@/lib/health';
 import { syncActivity } from '@/lib/social';
 import * as rec from '@/lib/recorder';
 import { C, S } from '@/lib/theme';
-import { ACTIVITY_TYPES, isPaceType } from '@/lib/types';
+import { HYROX_LIVRE, ACTIVITY_TYPES, isPaceType } from '@/lib/types';
 import { autoTitle } from '@/lib/useData';
 
 export default function Save() {
@@ -29,7 +29,7 @@ export default function Save() {
 
   const [form, setForm] = useState<FormValue>(() => {
     const base = buildFromTrack(points, r.type, r.startedAt, endTs, active);
-    return { title: autoTitle(r.type, r.startedAt), description: '', type: r.type, gear_id: base.gear_id, effort: null, photo_uri: null };
+    return { title: r.hyrox ? HYROX_LIVRE : autoTitle(r.type, r.startedAt), description: '', type: r.type, gear_id: base.gear_id, effort: null, photo_uri: null };
   });
   const pending = useMemo(() => kvGet<GuidedResult | null>('pendingGuided', null), []);
   const stats = useMemo(() => {
@@ -48,7 +48,7 @@ export default function Save() {
     const id = insertActivity(
       {
         ...stats,
-        title: form.title.trim() || autoTitle(form.type, r.startedAt),
+        title: form.title.trim() || (r.hyrox && form.type === 'workout' ? HYROX_LIVRE : autoTitle(form.type, r.startedAt)),
         description: form.description,
         gear_id: form.gear_id,
         effort: form.effort,

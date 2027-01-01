@@ -10,6 +10,11 @@ export const ACTIVITY_TYPES: { key: ActivityType; label: string; icon: string; g
   { key: 'gym', label: 'Academia', icon: 'dumbbell.fill', gps: false },
 ];
 
+/** HYROX livre: só o tempo, sem marcar estações. É um treino funcional sem distância com HYROX no nome. */
+export const HYROX_LIVRE = 'HYROX';
+export const ehHyroxLivre = (a: { type: ActivityType; title: string; distance: number; guided?: string | null }) =>
+  a.type === 'workout' && !a.distance && !a.guided && /\bhyrox\b/i.test(a.title);
+
 export const typeLabel = (t: ActivityType) => ACTIVITY_TYPES.find((x) => x.key === t)?.label ?? t;
 export const typeIcon = (t: ActivityType) => ACTIVITY_TYPES.find((x) => x.key === t)?.icon ?? 'figure.run';
 export const isPaceType = (t: ActivityType) => t !== 'ride';
