@@ -1,0 +1,1093 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun dd/Build/Products/Robo_iphonesimulator26.5-x86_64.xctestrun -destination id=D3ECCB0A-B81C-4458-B396-89E778AB1250 -only-testing RoboWatch/AGuiaTeste -only-testing RoboWatch/ACrossTeste
+
+2027-01-01 20:39:41.171 xcodebuild[19793:61268] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-01 20:39:41.204 xcodebuild[19793:61268] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-01 20:39:43.389 xcodebuild[19793:61268] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-01 20:39:52.204811+0000 RoboWatch-Runner[20179:62466] [SceneConfiguration] Info.plist contained no UIScene configuration dictionary (looking for configuration named "Default Configuration")
+2027-01-01 20:39:52.399168+0000 RoboWatch-Runner[20179:62466] [Default] Running tests...
+Test Suite 'Selected tests' started at 2027-01-01 20:39:57.647.
+Test Suite 'RoboWatch.xctest' started at 2027-01-01 20:39:57.650.
+Test Suite 'ACrossTeste' started at 2027-01-01 20:39:57.650.
+Test Case '-[RoboWatch.ACrossTeste testMesmasContasDoIPhone]' started.
+    t =     0.00s Start Test at 2027-01-01 20:39:57.653
+    t =     0.59s Set Up
+    t =     0.61s Tear Down
+Test Case '-[RoboWatch.ACrossTeste testMesmasContasDoIPhone]' passed (1.286 seconds).
+Test Case '-[RoboWatch.ACrossTeste testMesmoResultado]' started.
+    t =     0.00s Start Test at 2027-01-01 20:39:58.943
+    t =     0.05s Set Up
+    t =     0.06s Tear Down
+Test Case '-[RoboWatch.ACrossTeste testMesmoResultado]' passed (0.239 seconds).
+Test Suite 'ACrossTeste' passed at 2027-01-01 20:39:59.183.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.525 (1.532) seconds
+Test Suite 'AGuiaTeste' started at 2027-01-01 20:39:59.184.
+Test Case '-[RoboWatch.AGuiaTeste testAvisos]' started.
+    t =     0.00s Start Test at 2027-01-01 20:39:59.187
+    t =     0.03s Set Up
+    t =     0.05s Tear Down
+Test Case '-[RoboWatch.AGuiaTeste testAvisos]' passed (0.093 seconds).
+Test Case '-[RoboWatch.AGuiaTeste testEtapasExatas]' started.
+    t =     0.00s Start Test at 2027-01-01 20:39:59.281
+    t =     0.02s Set Up
+    t =     0.03s Tear Down
+Test Case '-[RoboWatch.AGuiaTeste testEtapasExatas]' passed (0.076 seconds).
+Test Suite 'AGuiaTeste' passed at 2027-01-01 20:39:59.357.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.169 (0.173) seconds
+Test Suite 'RoboWatch.xctest' passed at 2027-01-01 20:39:59.359.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 1.695 (1.709) seconds
+Test Suite 'Selected tests' passed at 2027-01-01 20:39:59.361.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 1.695 (1.713) seconds
+2027-01-01 20:39:59.935 xcodebuild[19793:61268] [MT] IDETestOperationsObserverDebug: 16.523 elapsed -- Testing started completed.
+2027-01-01 20:39:59.935 xcodebuild[19793:61268] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-01 20:39:59.935 xcodebuild[19793:61268] [MT] IDETestOperationsObserverDebug: 16.523 sec, +16.523 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/Library/Developer/Xcode/DerivedData/FLOWRITMO-bxccxudvsdtgmagkmjatatshngqz/Logs/Test/Test-Robo-2027.01.01_20-39-41-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun dd/Build/Products/Robo_iphonesimulator26.5-x86_64.xctestrun -destination id=D3ECCB0A-B81C-4458-B396-89E778AB1250 -only-testing RoboWatch/GravarTreino/testAceitar -resultBundlePath r-aceitar-1.xcresult
+
+2027-01-01 20:40:03.523 xcodebuild[20369:63137] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/Users/runner/work/ritmo/ritmo/r-aceitar-1.xcresult
+
+2027-01-01 20:40:03.562 xcodebuild[20369:63137] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-01 20:40:04.271 xcodebuild[20369:63137] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-01 20:40:09.334346+0000 RoboWatch-Runner[20904:64476] [Default] Running tests...
+Test Suite 'Selected tests' started at 2027-01-01 20:40:09.867.
+Test Suite 'RoboWatch.xctest' started at 2027-01-01 20:40:09.870.
+Test Suite 'GravarTreino' started at 2027-01-01 20:40:09.871.
+Test Case '-[RoboWatch.GravarTreino testAceitar]' started.
+    t =     0.00s Start Test at 2027-01-01 20:40:09.876
+    t =     0.04s Set Up
+    t =     0.04s Open com.flowritmo.app.watchkitapp
+    t =     0.05s     Launch com.flowritmo.app.watchkitapp
+    t =     0.05s         Waiting for system app quiescence
+2027-01-01 20:40:12.970 xcodebuild[20369:63137] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-01 20:40:12.970 xcodebuild[20369:63137] [MT] IDELaunchParametersSnapshot: no debugger version
+2027-01-01 20:40:14.252 xcodebuild[20369:63137] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2027-01-01 20:40:22.184 xcodebuild[20369:63137] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+    t =    60.02s         Setting up automation session
+    t =    64.07s         Wait for com.flowritmo.app.watchkitapp to idle
+    t =    67.19s Tap Button (First Match)
+    t =    67.19s     Wait for com.flowritmo.app.watchkitapp to idle
+    t =    67.37s     Find the Button (First Match)
+    t =    84.39s     Check for interrupting elements affecting "Corrida" Button
+    t =    92.04s     Synthesize event
+    t =    93.21s     Wait for com.flowritmo.app.watchkitapp to idle
+    t =    93.37s Checking existence of `"bpm" StaticText`
+[robo] volta 0
+    t =   100.33s Checking existence of `StaticText (First Match)`
+    t =   101.45s Checking existence of `Switch (First Match)`
+    t =   105.05s Checking existence of `"Revisar" Button`
+    t =   107.02s Checking existence of `"Revisar" Cell`
+    t =   107.10s Checking existence of `"Review" Button`
+    t =   116.29s Checking existence of `"Review" Cell`
+    t =   125.94s Checking existence of `"Avançar" Button`
+    t =   127.30s Checking existence of `"Avançar" Cell`
+    t =   127.36s Checking existence of `"Seguinte" Button`
+    t =   128.52s Checking existence of `"Seguinte" Cell`
+    t =   129.24s Checking existence of `"Next" Button`
+    t =   129.62s Checking existence of `"Next" Cell`
+    t =   130.12s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   130.33s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   131.17s Checking existence of `"Allow While Using App" Button`
+    t =   132.33s Checking existence of `"Allow While Using App" Cell`
+    t =   133.04s Checking existence of `"Permitir" Button`
+    t =   133.62s Checking existence of `"Permitir" Cell`
+    t =   133.97s Checking existence of `"Allow" Button`
+    t =   134.18s Checking existence of `"Allow" Cell`
+    t =   134.89s Checking existence of `"Concluído" Button`
+    t =   135.24s Checking existence of `"Concluído" Cell`
+    t =   135.29s Checking existence of `"Done" Button`
+    t =   135.74s Checking existence of `"Done" Cell`
+    t =   135.80s Checking existence of `"OK" Button`
+    t =   136.15s Checking existence of `"OK" Cell`
+    t =   136.45s Checking existence of `"Corrida" Button`
+    t =   136.65s Checking existence of `"Corrida" Cell`
+    t =   137.02s Checking existence of `Switch (First Match)`
+    t =   137.19s Checking existence of `"Revisar" Button`
+    t =   137.42s Checking existence of `"Revisar" Cell`
+    t =   137.78s Checking existence of `"Review" Button`
+    t =   138.01s Checking existence of `"Review" Button`
+    t =   138.35s Find the "Review" Button
+    t =   138.58s Find the "UIA.Health.WatchAuthSheet.ReviewButton" Button
+[robo] toca Review
+    t =   138.93s Tap "UIA.Health.WatchAuthSheet.ReviewButton" Button
+    t =   138.93s     Wait for com.apple.Carousel to idle
+    t =   138.94s     Find the "UIA.Health.WatchAuthSheet.ReviewButton" Button
+    t =   139.10s     Check for interrupting elements affecting "UIA.Health.WatchAuthSheet.ReviewButton" Button
+    t =   139.38s     Synthesize event
+    t =   140.20s     Wait for com.apple.Carousel to idle
+    t =   140.66s Checking existence of `"bpm" StaticText`
+[robo] volta 1
+    t =   143.14s Checking existence of `StaticText (First Match)`
+    t =   143.39s Checking existence of `Switch (First Match)`
+    t =   143.81s Checking existence of `"Revisar" Button`
+    t =   145.24s Checking existence of `"Revisar" Cell`
+    t =   145.84s Checking existence of `"Review" Button`
+    t =   146.66s Checking existence of `"Review" Cell`
+    t =   147.22s Checking existence of `"Avançar" Button`
+    t =   147.27s Checking existence of `"Avançar" Cell`
+    t =   148.97s Checking existence of `"Seguinte" Button`
+    t =   149.89s Checking existence of `"Seguinte" Cell`
+    t =   150.24s Checking existence of `"Next" Button`
+    t =   150.47s Checking existence of `"Next" Cell`
+    t =   150.87s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   151.38s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   151.64s Checking existence of `"Allow While Using App" Button`
+    t =   152.39s Checking existence of `"Allow While Using App" Cell`
+    t =   152.87s Checking existence of `"Permitir" Button`
+    t =   153.30s Checking existence of `"Permitir" Cell`
+    t =   153.74s Checking existence of `"Allow" Button`
+    t =   154.17s Checking existence of `"Allow" Cell`
+    t =   154.70s Checking existence of `"Concluído" Button`
+    t =   155.61s Checking existence of `"Concluído" Cell`
+    t =   156.12s Checking existence of `"Done" Button`
+    t =   156.54s Checking existence of `"Done" Cell`
+    t =   156.92s Checking existence of `"OK" Button`
+    t =   157.31s Checking existence of `"OK" Cell`
+    t =   157.65s Checking existence of `"Corrida" Button`
+    t =   158.65s Checking existence of `"Corrida" Cell`
+    t =   159.03s Checking existence of `Switch (First Match)`
+    t =   159.17s Find the Switch (First Match)
+    t =   159.35s Find the "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+    t =   159.58s Find the "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+[robo] liga 
+    t =   159.91s Tap "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+    t =   159.91s     Wait for com.apple.Carousel to idle
+    t =   159.92s     Find the "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+    t =   160.14s     Check for interrupting elements affecting "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+    t =   160.44s     Synthesize event
+    t =   160.76s     Wait for com.apple.Carousel to idle
+    t =   160.77s Checking existence of `"bpm" StaticText`
+[robo] volta 2
+    t =   163.61s Checking existence of `StaticText (First Match)`
+    t =   164.40s Checking existence of `Switch (First Match)`
+    t =   165.37s Checking existence of `"Revisar" Button`
+    t =   165.53s Checking existence of `"Revisar" Cell`
+    t =   166.08s Checking existence of `"Review" Button`
+    t =   166.52s Checking existence of `"Review" Cell`
+    t =   166.59s Checking existence of `"Avançar" Button`
+    t =   167.94s Checking existence of `"Avançar" Cell`
+    t =   169.11s Checking existence of `"Seguinte" Button`
+    t =   169.93s Checking existence of `"Seguinte" Cell`
+    t =   170.31s Checking existence of `"Next" Button`
+    t =   170.91s Checking existence of `"Next" Cell`
+    t =   171.47s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   171.69s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   172.08s Checking existence of `"Allow While Using App" Button`
+    t =   172.30s Checking existence of `"Allow While Using App" Cell`
+    t =   173.86s Checking existence of `"Permitir" Button`
+    t =   174.61s Checking existence of `"Permitir" Cell`
+    t =   174.96s Checking existence of `"Allow" Button`
+    t =   175.42s Checking existence of `"Allow" Cell`
+    t =   176.63s Checking existence of `"Concluído" Button`
+    t =   177.24s Checking existence of `"Concluído" Cell`
+    t =   177.35s Checking existence of `"Done" Button`
+    t =   178.45s Checking existence of `"Done" Cell`
+    t =   178.69s Checking existence of `"OK" Button`
+    t =   179.09s Checking existence of `"OK" Cell`
+    t =   179.22s Checking existence of `"Corrida" Button`
+    t =   179.40s Checking existence of `"Corrida" Cell`
+    t =   179.47s Checking existence of `Switch (First Match)`
+    t =   179.59s Find the Switch (First Match)
+    t =   179.69s Checking existence of `"Revisar" Button`
+    t =   179.89s Checking existence of `"Revisar" Cell`
+    t =   180.26s Checking existence of `"Review" Button`
+    t =   180.48s Checking existence of `"Review" Cell`
+    t =   180.75s Checking existence of `"Avançar" Button`
+    t =   180.97s Checking existence of `"Avançar" Cell`
+    t =   181.11s Checking existence of `"Seguinte" Button`
+    t =   181.28s Checking existence of `"Seguinte" Cell`
+    t =   181.59s Checking existence of `"Next" Button`
+    t =   181.95s Checking existence of `"Next" Cell`
+    t =   182.15s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   182.53s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   182.68s Checking existence of `"Allow While Using App" Button`
+    t =   183.02s Checking existence of `"Allow While Using App" Cell`
+    t =   183.26s Checking existence of `"Permitir" Button`
+    t =   183.77s Checking existence of `"Permitir" Cell`
+    t =   183.92s Checking existence of `"Allow" Button`
+    t =   184.37s Checking existence of `"Allow" Cell`
+    t =   184.71s Checking existence of `"Concluído" Button`
+    t =   185.05s Checking existence of `"Concluído" Cell`
+    t =   185.28s Checking existence of `"Done" Button`
+    t =   185.62s Checking existence of `"Done" Cell`
+    t =   186.01s Checking existence of `"OK" Button`
+    t =   186.47s Checking existence of `"OK" Cell`
+    t =   187.05s Checking existence of `"Corrida" Button`
+    t =   187.47s Checking existence of `"Corrida" Cell`
+    t =   187.92s Checking existence of `"bpm" StaticText`
+    t =   188.32s Checking existence of `"Allow While Using App" Button`
+    t =   188.43s Swipe up Target Application 'com.flowritmo.app.watchkitapp'
+    t =   188.43s     Wait for com.flowritmo.app.watchkitapp to idle
+    t =   188.44s     Find the Target Application 'com.flowritmo.app.watchkitapp'
+    t =   188.61s     Check for interrupting elements affecting "FLOWRITMO" Application
+    t =   188.80s         Wait for com.apple.Carousel to idle
+    t =   189.00s     Found 1 interrupting element:
+    t =   189.00s         Find the Alert (Identity Binding)
+    t =   189.08s Alert from Application 'com.apple.Carousel'
+    t =   189.08s     Invoking UI interruption monitors for Alert from Application 'com.apple.Carousel'
+    t =   189.08s         Find the Alert
+    t =   189.18s Default interruption handler attempting to dismiss alert by swiping down on Alert.
+    t =   189.19s         Swipe down Alert
+    t =   189.19s             Wait for com.apple.Carousel to idle
+    t =   189.20s             Find the Alert
+    t =   189.29s             Check for interrupting elements affecting Alert
+    t =   189.57s             Synthesize event
+    t =   190.05s             Wait for com.apple.Carousel to idle
+    t =   190.72s         Waiting 1.0s for Alert at {{0.0, 0.0}, {208.0, 248.0}} to not exist
+    t =   191.72s             Checking `Expect predicate `existsNoRetry == 0` for object Alert at {{0.0, 0.0}, {208.0, 248.0}}`
+    t =   191.72s                 Checking existence of `Alert at {{0.0, 0.0}, {208.0, 248.0}}`
+    t =   191.81s                 Capturing element debug description
+    t =   191.81s                     Requesting snapshot of accessibility hierarchy for app with pid 13116
+    t =   191.94s                     Find: Descendants matching type Alert
+    t =   191.94s                     Find: Identity Binding
+    t =   191.95s                     Requesting snapshot of accessibility hierarchy for app with pid 13116
+    t =   192.03s                     Requesting snapshot of accessibility hierarchy for app with pid 13116
+    t =   192.06s             Checking existence of `Alert at {{0.0, 0.0}, {208.0, 248.0}}`
+    t =   192.20s         Collecting debug information to assist test failure triage
+    t =   192.20s             Requesting snapshot of accessibility hierarchy for app with pid 13116
+    t =   192.42s         Checking existence of `Button (Elements matching predicate 'userTestingAttributes CONTAINS "cancel-button"')`
+    t =   192.49s         Get all elements bound by accessibility element for: Elements matching predicate 'userTestingAttributes CONTAINS "default-button"'
+    t =   192.56s         Checking existence of `Button (Elements matching predicate 'label CONTAINS[d] "Don’t" OR label CONTAINS "Cancel"')`
+    t =   192.64s         Requesting snapshot of accessibility hierarchy for app with pid 13116
+    t =   192.76s         Find: Descendants matching type Alert
+    t =   192.76s         Find: Identity Binding
+    t =   193.14s         Requesting snapshot of accessibility hierarchy for app with pid 13116
+    t =   193.42s         Find: Descendants matching type Alert
+    t =   193.43s         Find: Identity Binding
+    t =   193.43s         Requesting snapshot of accessibility hierarchy for app with pid 13116
+    t =   193.54s         Find: Descendants matching type Alert
+    t =   193.55s         Requesting snapshot of accessibility hierarchy for app with pid 13116
+    t =   193.80s Default interruption handler not attempting to dismiss alert: unable to find any qualified button in Attributes: Alert, 0x109cb5a40, {{0.0, 0.0}, {208.0, 248.0}}
+Element subtree:
+ →Alert, 0x109cb5a40, {{0.0, 0.0}, {208.0, 248.0}}
+    Other, 0x109cb7840, {{0.0, 0.0}, {208.0, 248.0}}
+      Other, 0x109cb7980, {{0.0, 0.0}, {208.0, 248.0}}
+        Other, 0x109cb70c0, {{0.0, 0.0}, {208.0, 248.0}}
+          Other, 0x109cb7700, {{0.0, 0.0}, {208.0, 248.0}}
+        Other, 0x109cd8000, {{0.0, 0.0}, {208.0, 248.0}}
+          NavigationBar, 0x109cd8140, {{0.0, 0.0}, {208.0, 62.0}}, identifier: 'Write Access'
+            Button, 0x109cd8280, {{15.0, 18.0}, {35.0, 35.0}}, identifier: 'BackButton', label: 'Back'
+            StaticText, 0x109cd83c0, {{56.0, 36.5}, {137.0, 19.5}}, label: 'Write Access'
+          Other, 0x109cd8500, {{0.0, 0.0}, {208.0, 248.0}}
+            Other, 0x109cd8640, {{0.0, 0.0}, {208.0, 248.0}}
+              Other, 0x109cd8780, {{0.0, 0.0}, {208.0, 248.0}}
+                CollectionView, 0x109cd88c0, {{0.0, 0.0}, {208.0, 248.0}}
+                  Other, 0x109cd8a00, {{0.0, 0.0}, {208.0, 248.0}}
+                    Other, 0x109cd8b40, {{0.0, 0.0}, {208.0, 91.1}}
+                  Other, 0x109cd8c80, {{0.0, 0.0}, {208.0, 248.0}}
+                  Cell, 0x109cd8dc0, {{2.0, 62.0}, {204.0, 78.5}}, identifier: 'UIA.Health.WatchAuthSheet.StaticText.Label', label: 'Allow Write Access', value: “FLOWRITMO” would ...
+                    Other, 0x109cd8f00, {{2.0, 62.0}, {204.0, 78.5}}
+                    Other, 0x109cd9040, {{2.0, 62.0}, {204.0, 78.5}}
+                      StaticText, 0x109cd9180, {{10.0, 62.0}, {188.0, 19.5}}, label: 'Allow Write Access'
+                      StaticText, 0x109cd92c0, {{10.0, 84.0}, {188.0, 56.5}}, label: '“FLOWRITMO” would like permission to write the following data to Health.'
+                  Other, 0x109cd9400, {{0.0, 162.5}, {208.0, 3.5}}
+                  Cell, 0x109cd9540, {{2.0, 166.0}, {204.0, 55.0}}, identifier: 'UIA.Health.WatchAuthSheet.SwitchCellALL_REQUESTED_DATA', label: 'All Requested Data Below', value: 1
+                    Other, 0x109cd9680, {{2.0, 166.0}, {204.0, 55.0}}
+                      Other, 0x109cd97c0, {{2.0, 166.0}, {204.0, 55.0}}
+                    Other, 0x109cd9900, {{2.0, 166.0}, {204.0, 55.0}}
+                      StaticText, 0x109cd9a40, {{15.0, 175.0}, {137.0, 37.0}}, label: 'All Requested Data Below'
+                      Switch, 0x109cd9b80, {{157.0, 182.5}, {36.0, 22.0}}, identifier: 'UIA.Health.WatchAuthSheet.SwitchOutlet', value: 1
+                  Other, 0x109cd9cc0, {{0.0, 243.0}, {208.0, 19.5}}
+                    StaticText, 0x109cd9e00, {{15.0, 243.0}, {178.0, 16.0}}, label: 'Activity'
+Path to element:
+ →Application, 0x109cb6440, pid: 13116, identifier: 'Carousel'
+  ↳Alert, 0x109cb5a40, {{0.0, 0.0}, {208.0, 248.0}}
+Query chain:
+ →Find: Application 'com.apple.Carousel'
+  Output: {
+    Application, 0x109ca5900, pid: 13116, identifier: 'Carousel'
+  }
+  ↪︎Find: Descendants matching type Alert
+    Output: {
+      Alert, 0x109ca8280, {{0.0, 0.0}, {208.0, 248.0}}
+      Alert, 0x109ca4500, {{0.0, 0.0}, {208.0, 248.0}}
+    }
+    ↪︎Find: Identity Binding
+      Output: {
+        Alert, 0x109cb2080, {{0.0, 0.0}, {208.0, 248.0}}
+      }
+.
+    t =   193.80s         Find the Alert at {{0.0, 0.0}, {208.0, 248.0}}
+    t =   193.93s         Find the Alert
+    t =   194.03s No monitors handled UI interruption, checking to see if element still exists...
+    t =   194.05s             Checking existence of `Alert`
+    t =   194.14s Did not handle the interruption, but will attempt to continue…
+    t =   194.17s     Synthesize event
+    t =   194.62s     Wait for com.flowritmo.app.watchkitapp to idle
+    t =   194.63s Checking existence of `"bpm" StaticText`
+[robo] volta 3
+    t =   196.70s Checking existence of `StaticText (First Match)`
+    t =   196.74s Checking existence of `Switch (First Match)`
+    t =   196.78s Checking existence of `"Revisar" Button`
+    t =   196.82s Checking existence of `"Revisar" Cell`
+    t =   196.88s Checking existence of `"Review" Button`
+    t =   196.94s Checking existence of `"Review" Cell`
+    t =   197.03s Checking existence of `"Avançar" Button`
+    t =   197.08s Checking existence of `"Avançar" Cell`
+    t =   197.14s Checking existence of `"Seguinte" Button`
+    t =   197.27s Checking existence of `"Seguinte" Cell`
+    t =   197.32s Checking existence of `"Next" Button`
+    t =   197.39s Checking existence of `"Next" Cell`
+    t =   197.45s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   197.55s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   197.60s Checking existence of `"Allow While Using App" Button`
+    t =   197.66s Checking existence of `"Allow While Using App" Cell`
+    t =   197.75s Checking existence of `"Permitir" Button`
+    t =   197.83s Checking existence of `"Permitir" Cell`
+    t =   197.92s Checking existence of `"Allow" Button`
+    t =   197.96s Checking existence of `"Allow" Cell`
+    t =   198.00s Checking existence of `"Concluído" Button`
+    t =   198.08s Checking existence of `"Concluído" Cell`
+    t =   198.14s Checking existence of `"Done" Button`
+    t =   198.21s Checking existence of `"Done" Cell`
+    t =   198.25s Checking existence of `"OK" Button`
+    t =   198.30s Checking existence of `"OK" Cell`
+    t =   198.41s Checking existence of `"Corrida" Button`
+    t =   198.47s Checking existence of `"Corrida" Cell`
+    t =   198.54s Checking existence of `Switch (First Match)`
+    t =   198.67s Find the Switch (First Match)
+    t =   198.78s Checking existence of `"Revisar" Button`
+    t =   198.89s Checking existence of `"Revisar" Cell`
+    t =   199.00s Checking existence of `"Review" Button`
+    t =   199.22s Checking existence of `"Review" Cell`
+    t =   199.38s Checking existence of `"Avançar" Button`
+    t =   199.54s Checking existence of `"Avançar" Cell`
+    t =   199.67s Checking existence of `"Seguinte" Button`
+    t =   199.89s Checking existence of `"Seguinte" Cell`
+    t =   200.02s Checking existence of `"Next" Button`
+    t =   200.12s Checking existence of `"Next" Cell`
+    t =   200.29s Find the "Next" Cell
+    t =   200.41s Find the "UIA.Health.WatchAuthSheet.ConfigureCell.Button" Cell
+[robo] toca Next
+    t =   200.59s Tap "UIA.Health.WatchAuthSheet.ConfigureCell.Button" Cell
+    t =   200.59s     Wait for com.apple.Carousel to idle
+    t =   200.61s     Find the "UIA.Health.WatchAuthSheet.ConfigureCell.Button" Cell
+    t =   200.70s     Check for interrupting elements affecting "UIA.Health.WatchAuthSheet.ConfigureCell.Button" Cell
+    t =   200.92s     Synthesize event
+    t =   201.26s     Wait for com.apple.Carousel to idle
+    t =   201.82s Checking existence of `"bpm" StaticText`
+[robo] volta 4
+    t =   203.88s Checking existence of `StaticText (First Match)`
+    t =   203.92s Checking existence of `Switch (First Match)`
+    t =   203.98s Checking existence of `"Revisar" Button`
+    t =   204.23s Checking existence of `"Revisar" Cell`
+    t =   204.32s Checking existence of `"Review" Button`
+    t =   204.44s Checking existence of `"Review" Cell`
+    t =   204.50s Checking existence of `"Avançar" Button`
+    t =   204.63s Checking existence of `"Avançar" Cell`
+    t =   204.69s Checking existence of `"Seguinte" Button`
+    t =   204.96s Checking existence of `"Seguinte" Cell`
+    t =   205.02s Checking existence of `"Next" Button`
+    t =   205.16s Checking existence of `"Next" Cell`
+    t =   205.20s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   205.24s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   205.41s Checking existence of `"Allow While Using App" Button`
+    t =   205.50s Checking existence of `"Allow While Using App" Cell`
+    t =   205.55s Checking existence of `"Permitir" Button`
+    t =   205.69s Checking existence of `"Permitir" Cell`
+    t =   205.94s Checking existence of `"Allow" Button`
+    t =   206.05s Checking existence of `"Allow" Cell`
+    t =   206.11s Checking existence of `"Concluído" Button`
+    t =   206.23s Checking existence of `"Concluído" Cell`
+    t =   206.29s Checking existence of `"Done" Button`
+    t =   206.49s Checking existence of `"Done" Cell`
+    t =   206.59s Checking existence of `"OK" Button`
+    t =   206.65s Checking existence of `"OK" Cell`
+    t =   206.78s Checking existence of `"Corrida" Button`
+    t =   206.83s Checking existence of `"Corrida" Cell`
+    t =   206.88s Checking existence of `Switch (First Match)`
+    t =   206.99s Find the Switch (First Match)
+    t =   207.13s Find the "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+    t =   207.28s Find the "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+[robo] liga 
+    t =   207.51s Tap "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+    t =   207.52s     Wait for com.apple.Carousel to idle
+    t =   207.53s     Find the "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+    t =   208.09s     Check for interrupting elements affecting "UIA.Health.WatchAuthSheet.SwitchOutlet" Switch
+    t =   208.40s     Synthesize event
+    t =   208.72s     Wait for com.apple.Carousel to idle
+    t =   208.73s Checking existence of `"bpm" StaticText`
+[robo] volta 5
+    t =   210.84s Checking existence of `StaticText (First Match)`
+    t =   210.95s Checking existence of `Switch (First Match)`
+    t =   211.15s Checking existence of `"Revisar" Button`
+    t =   211.46s Checking existence of `"Revisar" Cell`
+    t =   211.53s Checking existence of `"Review" Button`
+    t =   212.17s Checking existence of `"Review" Cell`
+    t =   212.34s Checking existence of `"Avançar" Button`
+    t =   212.41s Checking existence of `"Avançar" Cell`
+    t =   212.59s Checking existence of `"Seguinte" Button`
+    t =   212.80s Checking existence of `"Seguinte" Cell`
+    t =   212.91s Checking existence of `"Next" Button`
+    t =   213.11s Checking existence of `"Next" Cell`
+    t =   213.16s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   213.36s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   213.49s Checking existence of `"Allow While Using App" Button`
+    t =   213.54s Checking existence of `"Allow While Using App" Cell`
+    t =   214.26s Checking existence of `"Permitir" Button`
+    t =   214.34s Checking existence of `"Permitir" Cell`
+    t =   214.47s Checking existence of `"Allow" Button`
+    t =   214.58s Checking existence of `"Allow" Cell`
+    t =   214.64s Checking existence of `"Concluído" Button`
+    t =   214.70s Checking existence of `"Concluído" Cell`
+    t =   214.89s Checking existence of `"Done" Button`
+    t =   214.99s Checking existence of `"Done" Cell`
+    t =   215.06s Checking existence of `"OK" Button`
+    t =   215.15s Checking existence of `"OK" Cell`
+    t =   215.22s Checking existence of `"Corrida" Button`
+    t =   215.36s Checking existence of `"Corrida" Cell`
+    t =   215.42s Checking existence of `Switch (First Match)`
+    t =   215.53s Find the Switch (First Match)
+    t =   215.65s Checking existence of `"Revisar" Button`
+    t =   215.92s Checking existence of `"Revisar" Cell`
+    t =   216.13s Checking existence of `"Review" Button`
+    t =   216.37s Checking existence of `"Review" Cell`
+    t =   216.55s Checking existence of `"Avançar" Button`
+    t =   216.98s Checking existence of `"Avançar" Cell`
+    t =   217.10s Checking existence of `"Seguinte" Button`
+    t =   217.36s Checking existence of `"Seguinte" Cell`
+    t =   217.69s Checking existence of `"Next" Button`
+    t =   218.01s Checking existence of `"Next" Cell`
+    t =   218.27s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   218.47s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   218.70s Checking existence of `"Allow While Using App" Button`
+    t =   218.94s Checking existence of `"Allow While Using App" Cell`
+    t =   219.27s Checking existence of `"Permitir" Button`
+    t =   219.44s Checking existence of `"Permitir" Cell`
+    t =   219.56s Checking existence of `"Allow" Button`
+    t =   219.82s Checking existence of `"Allow" Cell`
+    t =   219.97s Checking existence of `"Concluído" Button`
+    t =   220.15s Checking existence of `"Concluído" Cell`
+    t =   220.33s Checking existence of `"Done" Button`
+    t =   220.57s Checking existence of `"Done" Cell`
+    t =   220.86s Checking existence of `"OK" Button`
+    t =   221.00s Checking existence of `"OK" Cell`
+    t =   221.12s Checking existence of `"Corrida" Button`
+    t =   221.29s Checking existence of `"Corrida" Cell`
+    t =   221.47s Checking existence of `"bpm" StaticText`
+    t =   221.51s Checking existence of `"Allow While Using App" Button`
+    t =   221.61s Swipe up Target Application 'com.flowritmo.app.watchkitapp'
+    t =   221.61s     Wait for com.flowritmo.app.watchkitapp to idle
+    t =   221.63s     Find the Target Application 'com.flowritmo.app.watchkitapp'
+    t =   221.71s     Check for interrupting elements affecting "FLOWRITMO" Application
+    t =   221.74s         Wait for com.apple.Carousel to idle
+    t =   222.00s     Found 1 interrupting element:
+    t =   222.00s         Find the Alert (Identity Binding)
+    t =   222.10s Alert from Application 'com.apple.Carousel'
+    t =   222.11s     Invoking UI interruption monitors for Alert from Application 'com.apple.Carousel'
+    t =   222.11s         Find the Alert
+    t =   222.28s Default interruption handler attempting to dismiss alert by swiping down on Alert.
+    t =   222.29s         Swipe down Alert
+    t =   222.29s             Wait for com.apple.Carousel to idle
+    t =   222.30s             Find the Alert
+    t =   222.41s             Check for interrupting elements affecting Alert
+    t =   222.81s             Synthesize event
+    t =   227.65s             Wait for com.apple.Carousel to idle
+    t =   228.17s         Waiting 1.0s for Alert at {{0.0, 0.0}, {208.0, 248.0}} to not exist
+    t =   229.18s             Checking `Expect predicate `existsNoRetry == 0` for object Alert at {{0.0, 0.0}, {208.0, 248.0}}`
+    t =   229.18s                 Checking existence of `Alert at {{0.0, 0.0}, {208.0, 248.0}}`
+    t =   229.27s                 Capturing element debug description
+    t =   229.27s                     Requesting snapshot of accessibility hierarchy for app with pid 13116
+    t =   229.39s                     Find: Descendants matching type Alert
+    t =   229.40s                     Find: Identity Binding
+    t =   229.41s                     Requesting snapshot of accessibility hierarchy for app with pid 13116
+    t =   229.49s                     Requesting snapshot of accessibility hierarchy for app with pid 13116
+    t =   229.51s             Checking existence of `Alert at {{0.0, 0.0}, {208.0, 248.0}}`
+    t =   229.85s         Collecting debug information to assist test failure triage
+    t =   229.85s             Requesting snapshot of accessibility hierarchy for app with pid 13116
+    t =   230.01s         Checking existence of `Button (Elements matching predicate 'userTestingAttributes CONTAINS "cancel-button"')`
+    t =   230.10s         Get all elements bound by accessibility element for: Elements matching predicate 'userTestingAttributes CONTAINS "default-button"'
+    t =   230.19s         Checking existence of `Button (Elements matching predicate 'label CONTAINS[d] "Don’t" OR label CONTAINS "Cancel"')`
+    t =   230.27s         Requesting snapshot of accessibility hierarchy for app with pid 13116
+    t =   230.46s         Find: Descendants matching type Alert
+    t =   230.46s         Find: Identity Binding
+    t =   230.88s         Requesting snapshot of accessibility hierarchy for app with pid 13116
+    t =   230.99s         Find: Descendants matching type Alert
+    t =   231.00s         Find: Identity Binding
+    t =   231.02s         Requesting snapshot of accessibility hierarchy for app with pid 13116
+    t =   231.15s         Find: Descendants matching type Alert
+    t =   231.16s         Requesting snapshot of accessibility hierarchy for app with pid 13116
+    t =   231.38s Default interruption handler not attempting to dismiss alert: unable to find any qualified button in Attributes: Alert, 0x109cad180, {{0.0, 0.0}, {208.0, 248.0}}
+Element subtree:
+ →Alert, 0x109cad180, {{0.0, 0.0}, {208.0, 248.0}}
+    Other, 0x109cad2c0, {{0.0, 0.0}, {208.0, 248.0}}
+      Other, 0x109cad400, {{0.0, 0.0}, {208.0, 248.0}}
+        Other, 0x109cad540, {{0.0, 0.0}, {208.0, 248.0}}
+          Other, 0x109cad680, {{0.0, 0.0}, {208.0, 248.0}}
+        Other, 0x109cad7c0, {{0.0, 0.0}, {208.0, 248.0}}
+          NavigationBar, 0x109cad900, {{0.0, 0.0}, {208.0, 62.0}}, identifier: 'Read Access'
+            Button, 0x109cada40, {{15.0, 18.0}, {35.0, 35.0}}, identifier: 'BackButton', label: 'Back'
+            StaticText, 0x109cadb80, {{56.0, 36.5}, {137.0, 19.5}}, label: 'Read Access'
+          Other, 0x109cadcc0, {{0.0, 0.0}, {208.0, 248.0}}
+            Other, 0x109cade00, {{0.0, 0.0}, {208.0, 248.0}}
+              Other, 0x109cadf40, {{0.0, 0.0}, {208.0, 248.0}}
+                CollectionView, 0x109cae080, {{0.0, 0.0}, {208.0, 248.0}}
+                  Other, 0x109cae1c0, {{0.0, 0.0}, {208.0, 248.0}}
+                    Other, 0x109cae300, {{0.0, 0.0}, {208.0, 91.1}}
+                  Other, 0x109cae440, {{0.0, 0.0}, {208.0, 248.0}}
+                  Cell, 0x109cae580, {{2.0, 62.0}, {204.0, 97.0}}, identifier: 'UIA.Health.WatchAuthSheet.StaticText.Label', label: 'Allow Read Access', value: “FLOWRITMO” would ...
+                    Other, 0x109cae6c0, {{2.0, 62.0}, {204.0, 97.0}}
+                    Other, 0x109cae800, {{2.0, 62.0}, {204.0, 97.0}}
+                      StaticText, 0x109cae940, {{10.0, 62.0}, {188.0, 19.5}}, label: 'Allow Read Access'
+                      StaticText, 0x109caea80, {{10.0, 84.0}, {188.0, 75.0}}, label: '“FLOWRITMO” would like permission to read the following data from Health.'
+                  Other, 0x109caebc0, {{0.0, 181.0}, {208.0, 3.5}}
+                  Cell, 0x109caed00, {{2.0, 184.5}, {204.0, 55.0}}, identifier: 'UIA.Health.WatchAuthSheet.SwitchCellALL_REQUESTED_DATA', label: 'All Requested Data Below', value: 1
+                    Other, 0x109caee40, {{2.0, 184.5}, {204.0, 55.0}}
+                      Other, 0x109caef80, {{2.0, 184.5}, {204.0, 55.0}}
+                    Other, 0x109caf0c0, {{2.0, 184.5}, {204.0, 55.0}}
+                      StaticText, 0x109caf200, {{15.0, 193.5}, {137.0, 37.0}}, label: 'All Requested Data Below'
+                      Switch, 0x109caf340, {{157.0, 201.0}, {36.0, 22.0}}, identifier: 'UIA.Health.WatchAuthSheet.SwitchOutlet', value: 1
+Path to element:
+ →Application, 0x109cac500, pid: 13116, identifier: 'Carousel'
+  ↳Alert, 0x109cad180, {{0.0, 0.0}, {208.0, 248.0}}
+Query chain:
+ →Find: Application 'com.apple.Carousel'
+  Output: {
+    Application, 0x10dd3e940, pid: 13116, identifier: 'Carousel'
+  }
+  ↪︎Find: Descendants matching type Alert
+    Output: {
+      Alert, 0x109cdd680, {{0.0, 0.0}, {208.0, 248.0}}
+      Alert, 0x10dd3d540, {{0.0, 0.0}, {208.0, 248.0}}
+    }
+    ↪︎Find: Identity Binding
+      Output: {
+        Alert, 0x109cab5c0, {{0.0, 0.0}, {208.0, 248.0}}
+      }
+.
+    t =   231.39s         Find the Alert at {{0.0, 0.0}, {208.0, 248.0}}
+    t =   231.48s         Find the Alert
+    t =   231.57s No monitors handled UI interruption, checking to see if element still exists...
+    t =   231.62s             Checking existence of `Alert`
+    t =   231.72s Did not handle the interruption, but will attempt to continue…
+    t =   231.76s     Synthesize event
+    t =   232.35s     Wait for com.flowritmo.app.watchkitapp to idle
+    t =   232.37s Checking existence of `"bpm" StaticText`
+[robo] volta 6
+    t =   235.90s Checking existence of `StaticText (First Match)`
+    t =   236.02s Checking existence of `Switch (First Match)`
+    t =   236.07s Checking existence of `"Revisar" Button`
+    t =   236.18s Checking existence of `"Revisar" Cell`
+    t =   236.27s Checking existence of `"Review" Button`
+    t =   236.37s Checking existence of `"Review" Cell`
+    t =   236.47s Checking existence of `"Avançar" Button`
+    t =   236.57s Checking existence of `"Avançar" Cell`
+    t =   236.67s Checking existence of `"Seguinte" Button`
+    t =   236.89s Checking existence of `"Seguinte" Cell`
+    t =   236.98s Checking existence of `"Next" Button`
+    t =   237.12s Checking existence of `"Next" Cell`
+    t =   237.20s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   237.30s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   237.35s Checking existence of `"Allow While Using App" Button`
+    t =   237.48s Checking existence of `"Allow While Using App" Cell`
+    t =   237.57s Checking existence of `"Permitir" Button`
+    t =   237.66s Checking existence of `"Permitir" Cell`
+    t =   237.91s Checking existence of `"Allow" Button`
+    t =   238.00s Checking existence of `"Allow" Cell`
+    t =   238.09s Checking existence of `"Concluído" Button`
+    t =   238.20s Checking existence of `"Concluído" Cell`
+    t =   238.29s Checking existence of `"Done" Button`
+    t =   238.37s Checking existence of `"Done" Cell`
+    t =   238.48s Checking existence of `"OK" Button`
+    t =   238.56s Checking existence of `"OK" Cell`
+    t =   238.69s Checking existence of `"Corrida" Button`
+    t =   238.92s Checking existence of `"Corrida" Cell`
+    t =   238.98s Checking existence of `Switch (First Match)`
+    t =   239.15s Find the Switch (First Match)
+    t =   239.45s Checking existence of `"Revisar" Button`
+    t =   239.79s Checking existence of `"Revisar" Cell`
+    t =   239.98s Checking existence of `"Review" Button`
+    t =   240.24s Checking existence of `"Review" Cell`
+    t =   240.48s Checking existence of `"Avançar" Button`
+    t =   240.67s Checking existence of `"Avançar" Cell`
+    t =   240.99s Checking existence of `"Seguinte" Button`
+    t =   241.21s Checking existence of `"Seguinte" Cell`
+    t =   241.52s Checking existence of `"Next" Button`
+    t =   241.73s Checking existence of `"Next" Cell`
+    t =   242.29s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   242.50s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   242.91s Checking existence of `"Allow While Using App" Button`
+    t =   243.50s Checking existence of `"Allow While Using App" Cell`
+    t =   243.96s Checking existence of `"Permitir" Button`
+    t =   244.17s Checking existence of `"Permitir" Cell`
+    t =   244.38s Checking existence of `"Allow" Button`
+    t =   244.58s Checking existence of `"Allow" Cell`
+    t =   244.85s Checking existence of `"Concluído" Button`
+    t =   245.08s Checking existence of `"Concluído" Cell`
+    t =   245.22s Checking existence of `"Done" Button`
+    t =   245.45s Checking existence of `"Done" Cell`
+    t =   245.62s Find the "Done" Cell
+    t =   245.89s Find the "UIA.Health.WatchAuthSheet.ConfigureCell.Button" Cell
+[robo] toca Done
+    t =   246.13s Tap "UIA.Health.WatchAuthSheet.ConfigureCell.Button" Cell
+    t =   246.13s     Wait for com.apple.Carousel to idle
+    t =   246.14s     Find the "UIA.Health.WatchAuthSheet.ConfigureCell.Button" Cell
+    t =   246.30s     Check for interrupting elements affecting "UIA.Health.WatchAuthSheet.ConfigureCell.Button" Cell
+    t =   246.61s     Synthesize event
+    t =   247.16s     Wait for com.apple.Carousel to idle
+    t =   247.42s Checking existence of `"bpm" StaticText`
+[robo] volta 7
+    t =   249.65s Checking existence of `StaticText (First Match)`
+    t =   250.06s Checking existence of `Switch (First Match)`
+    t =   251.24s Checking existence of `"Revisar" Button`
+    t =   253.45s Checking existence of `"Revisar" Cell`
+    t =   254.00s Checking existence of `"Review" Button`
+    t =   254.22s Checking existence of `"Review" Cell`
+    t =   254.58s Checking existence of `"Avançar" Button`
+    t =   255.22s Checking existence of `"Avançar" Cell`
+    t =   255.45s Checking existence of `"Seguinte" Button`
+    t =   255.64s Checking existence of `"Seguinte" Cell`
+    t =   256.20s Checking existence of `"Next" Button`
+    t =   256.36s Checking existence of `"Next" Cell`
+    t =   256.55s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   256.67s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   256.84s Checking existence of `"Allow While Using App" Button`
+    t =   256.96s Checking existence of `"Allow While Using App" Cell`
+    t =   257.05s Checking existence of `"Permitir" Button`
+    t =   257.15s Checking existence of `"Permitir" Cell`
+    t =   257.26s Checking existence of `"Allow" Button`
+    t =   257.34s Checking existence of `"Allow" Cell`
+    t =   257.45s Checking existence of `"Concluído" Button`
+    t =   257.53s Checking existence of `"Concluído" Cell`
+    t =   257.83s Checking existence of `"Done" Button`
+    t =   257.91s Checking existence of `"Done" Cell`
+    t =   258.06s Checking existence of `"OK" Button`
+    t =   258.16s Checking existence of `"OK" Cell`
+    t =   258.25s Checking existence of `"Corrida" Button`
+    t =   258.39s Checking existence of `"Corrida" Cell`
+    t =   258.53s Checking existence of `Switch (First Match)`
+    t =   258.58s Checking existence of `"Revisar" Button`
+    t =   258.61s Checking existence of `"Revisar" Cell`
+    t =   258.66s Checking existence of `"Review" Button`
+    t =   258.70s Checking existence of `"Review" Cell`
+    t =   258.79s Checking existence of `"Avançar" Button`
+    t =   258.86s Checking existence of `"Avançar" Cell`
+    t =   258.89s Checking existence of `"Seguinte" Button`
+    t =   258.94s Checking existence of `"Seguinte" Cell`
+    t =   259.00s Checking existence of `"Next" Button`
+    t =   259.07s Checking existence of `"Next" Cell`
+    t =   259.11s Checking existence of `"Permitir Durante o Uso do App" Button`
+    t =   259.17s Checking existence of `"Permitir Durante o Uso do App" Cell`
+    t =   259.26s Checking existence of `"Allow While Using App" Button`
+    t =   259.30s Checking existence of `"Allow While Using App" Cell`
+    t =   259.37s Checking existence of `"Permitir" Button`
+    t =   259.42s Checking existence of `"Permitir" Cell`
+    t =   259.49s Checking existence of `"Allow" Button`
+    t =   259.53s Checking existence of `"Allow" Cell`
+    t =   259.57s Checking existence of `"Concluído" Button`
+    t =   259.61s Checking existence of `"Concluído" Cell`
+    t =   259.67s Checking existence of `"Done" Button`
+    t =   259.71s Checking existence of `"Done" Cell`
+    t =   259.75s Checking existence of `"OK" Button`
+    t =   259.87s Checking existence of `"OK" Cell`
+    t =   259.90s Checking existence of `"Corrida" Button`
+    t =   259.94s Checking existence of `"Corrida" Cell`
+    t =   260.02s Checking existence of `"bpm" StaticText`
+    t =   260.08s Checking existence of `"bpm" StaticText`
+    t =   260.13s Checking existence of `"bpm" StaticText`
+    t =   260.16s Checking existence of `"bpm" StaticText`
+    t =   260.20s Checking existence of `"bpm" StaticText`
+    t =   260.23s Checking existence of `"bpm" StaticText`
+    t =   260.26s Checking existence of `"bpm" StaticText`
+    t =   260.29s Checking existence of `"bpm" StaticText`
+    t =   260.34s Checking existence of `"bpm" StaticText`
+    t =   260.40s Checking existence of `"bpm" StaticText`
+    t =   260.44s Checking existence of `"bpm" StaticText`
+    t =   260.51s Checking existence of `"bpm" StaticText`
+    t =   260.55s Checking existence of `"bpm" StaticText`
+    t =   260.60s Checking existence of `"bpm" StaticText`
+    t =   260.65s Checking existence of `"bpm" StaticText`
+    t =   260.71s Checking existence of `"bpm" StaticText`
+    t =   260.76s Checking existence of `"bpm" StaticText`
+    t =   260.81s Checking existence of `"bpm" StaticText`
+    t =   260.85s Waiting 10.0s for "bpm" StaticText to exist
+    t =   261.87s     Checking `Expect predicate `existsNoRetry == 1` for object "bpm" StaticText`
+    t =   261.87s         Checking existence of `"bpm" StaticText`
+    t =   261.91s Tear Down
+Test Case '-[RoboWatch.GravarTreino testAceitar]' passed (262.257 seconds).
+Test Suite 'GravarTreino' passed at 2027-01-01 20:44:32.132.
+	 Executed 1 test, with 0 failures (0 unexpected) in 262.257 (262.262) seconds
+Test Suite 'RoboWatch.xctest' passed at 2027-01-01 20:44:32.134.
+	 Executed 1 test, with 0 failures (0 unexpected) in 262.257 (262.265) seconds
+Test Suite 'Selected tests' passed at 2027-01-01 20:44:32.136.
+	 Executed 1 test, with 0 failures (0 unexpected) in 262.257 (262.268) seconds
+2027-01-01 20:44:34.314 xcodebuild[20369:63137] [MT] IDETestOperationsObserverDebug: 270.025 elapsed -- Testing started completed.
+2027-01-01 20:44:34.314 xcodebuild[20369:63137] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-01 20:44:34.314 xcodebuild[20369:63137] [MT] IDETestOperationsObserverDebug: 270.025 sec, +270.025 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/ritmo/ritmo/r-aceitar-1.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+[auto] 5s corrida=1 fase=ativo passo= tempo=1 dist=0 bpm=0 ainda=false erro=-
+[auto] 10s corrida=1 fase=ativo passo= tempo=6 dist=0 bpm=0 ainda=false erro=-
+[auto] 15s corrida=1 fase=ativo passo= tempo=11 dist=15 bpm=106 ainda=false erro=-
+[auto] 20s corrida=1 fase=ativo passo= tempo=16 dist=29 bpm=110 ainda=false erro=-
+[auto] 25s corrida=1 fase=ativo passo= tempo=21 dist=45 bpm=125 ainda=false erro=-
+[auto] 30s corrida=1 fase=ativo passo= tempo=26 dist=61 bpm=134 ainda=false erro=-
+[auto] 35s corrida=1 fase=pausado passo= tempo=26 dist=69 bpm=134 ainda=false erro=-
+[auto] 40s corrida=1 fase=pausado passo= tempo=26 dist=69 bpm=135 ainda=false erro=-
+[auto] 45s corrida=1 fase=ativo passo= tempo=31 dist=76 bpm=135 ainda=false erro=-
+[auto] 50s corrida=1 fase=ativo passo= tempo=36 dist=92 bpm=125 ainda=false erro=-
+[auto] 55s corrida=1 fase=ativo passo= tempo=41 dist=109 bpm=122 ainda=false erro=-
+[auto] 60s corrida=1 fase=ativo passo= tempo=46 dist=124 bpm=119 ainda=false erro=-
+[auto] 65s corrida=1 fase=resumo passo=salvo tempo=0 dist=124 bpm=119 ainda=false erro=-
+[auto] SALVO rotas=[46] dur=48 meta=["FlowritmoPausas": 1798836459706-1798836469712, "_HKPrivateMetadataKeySessionUUID": 73B0DAB0-4802-419C-8910-BDAA0A75A22E, "HKIndoorWorkout": 0, "FlowritmoRelogio": 1] app=com.flowritmo.app erro=-
+[auto] 5s corrida=2 fase=ativo passo= tempo=1 dist=0 bpm=131 ainda=false erro=-
+[auto] 10s corrida=2 fase=ativo passo= tempo=6 dist=14 bpm=107 ainda=false erro=-
+[auto] 15s corrida=2 fase=ativo passo= tempo=11 dist=31 bpm=108 ainda=false erro=-
+[auto] 20s corrida=2 fase=ativo passo= tempo=16 dist=39 bpm=110 ainda=false erro=-
+[auto] 25s corrida=2 fase=ativo passo= tempo=21 dist=55 bpm=110 ainda=false erro=-
+[auto] 30s corrida=2 fase=ativo passo= tempo=26 dist=79 bpm=123 ainda=false erro=-
+[auto] 35s corrida=2 fase=pausado passo= tempo=26 dist=79 bpm=123 ainda=false erro=-
+[auto] 40s corrida=2 fase=pausado passo= tempo=26 dist=79 bpm=131 ainda=false erro=-
+[auto] 45s corrida=2 fase=ativo passo= tempo=31 dist=79 bpm=131 ainda=false erro=-
+[auto] 50s corrida=2 fase=ativo passo= tempo=36 dist=94 bpm=113 ainda=false erro=-
+[auto] 55s corrida=2 fase=ativo passo= tempo=41 dist=109 bpm=114 ainda=false erro=-
+[auto] 60s corrida=2 fase=ativo passo= tempo=46 dist=124 bpm=128 ainda=false erro=-
+[auto] 65s corrida=2 fase=resumo passo=salvo tempo=0 dist=132 bpm=128 ainda=false erro=-
+[auto] SALVO rotas=[46] dur=49 meta=["_HKPrivateMetadataKeySessionUUID": 3A0C68BA-93D4-4886-863C-A9C107B3C9F2, "FlowritmoRelogio": 1, "FlowritmoPausas": 1798836524738-1798836534743, "HKIndoorWorkout": 0] app=com.flowritmo.app erro=-
+[auto] 5s corrida=3 fase=ativo passo= tempo=1 dist=0 bpm=0 ainda=false erro=-
+[auto] 10s corrida=3 fase=ativo passo= tempo=6 dist=7 bpm=0 ainda=false erro=-
+[auto] 15s corrida=3 fase=ativo passo= tempo=11 dist=22 bpm=126 ainda=false erro=-
+[auto] 20s corrida=3 fase=ativo passo= tempo=16 dist=37 bpm=119 ainda=false erro=-
+[auto] 25s corrida=3 fase=ativo passo= tempo=21 dist=52 bpm=135 ainda=false erro=-
+[auto] 30s corrida=3 fase=ativo passo= tempo=26 dist=68 bpm=122 ainda=false erro=-
+[auto] 35s corrida=3 fase=pausado passo= tempo=26 dist=68 bpm=122 ainda=false erro=-
+[auto] 40s corrida=3 fase=pausado passo= tempo=26 dist=68 bpm=134 ainda=false erro=-
+[auto] 45s corrida=3 fase=ativo passo= tempo=31 dist=76 bpm=134 ainda=false erro=-
+[auto] 50s corrida=3 fase=ativo passo= tempo=36 dist=91 bpm=123 ainda=false erro=-
+[auto] 55s corrida=3 fase=ativo passo= tempo=41 dist=107 bpm=120 ainda=false erro=-
+[auto] 60s corrida=3 fase=ativo passo= tempo=46 dist=122 bpm=107 ainda=false erro=-
+[auto] 65s corrida=3 fase=resumo passo=salvo tempo=0 dist=122 bpm=107 ainda=false erro=-
+[auto] SALVO rotas=[47] dur=48 meta=["FlowritmoRelogio": 1, "_HKPrivateMetadataKeySessionUUID": 2BF86AE8-4DF5-4E0B-8D9A-C8858C555C4E, "FlowritmoPausas": 1798836589771-1798836599775, "HKIndoorWorkout": 0] app=com.flowritmo.app erro=-
+[auto] 5s corrida=4 fase=ativo passo= tempo=1 dist=0 bpm=0 ainda=false erro=-
+[auto] 10s corrida=4 fase=ativo passo= tempo=6 dist=15 bpm=128 ainda=false erro=-
+[auto] 15s corrida=4 fase=ativo passo= tempo=11 dist=31 bpm=113 ainda=false erro=-
+[auto] 20s corrida=4 fase=ativo passo= tempo=16 dist=38 bpm=113 ainda=false erro=-
+[auto] 25s corrida=4 fase=ativo passo= tempo=21 dist=52 bpm=133 ainda=false erro=-
+[auto] 30s corrida=4 fase=ativo passo= tempo=26 dist=68 bpm=122 ainda=false erro=-
+[auto] 35s corrida=4 fase=pausado passo= tempo=26 dist=68 bpm=122 ainda=false erro=-
+[auto] 40s corrida=4 fase=pausado passo= tempo=26 dist=68 bpm=122 ainda=false erro=-
+[auto] 45s corrida=4 fase=ativo passo= tempo=31 dist=68 bpm=122 ainda=false erro=-
+[auto] 50s corrida=4 fase=ativo passo= tempo=36 dist=68 bpm=122 ainda=false erro=-
+[auto] 55s corrida=4 fase=ativo passo= tempo=41 dist=68 bpm=122 ainda=false erro=-
+[auto] 60s corrida=4 fase=ativo passo= tempo=46 dist=68 bpm=122 ainda=false erro=-
+[auto] 65s corrida=4 fase=salvando passo= tempo=51 dist=68 bpm=122 ainda=false erro=-
+[auto] 70s corrida=4 fase=salvando passo=salvando tempo=46 dist=68 bpm=122 ainda=false erro=-
+[auto] 75s corrida=4 fase=salvando passo=salvando tempo=46 dist=68 bpm=122 ainda=false erro=-
+[auto] 80s corrida=4 fase=salvando passo=salvando tempo=46 dist=68 bpm=122 ainda=false erro=-
+[auto] 85s corrida=4 fase=salvando passo=salvando tempo=46 dist=68 bpm=122 ainda=false erro=-
+[auto] 90s corrida=4 fase=salvando passo=salvando tempo=46 dist=68 bpm=122 ainda=false erro=-
+[auto] 95s corrida=4 fase=salvando passo=salvando tempo=46 dist=68 bpm=122 ainda=false erro=-
+[auto] 100s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 105s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 110s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 115s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 120s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 125s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 130s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 135s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 140s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 145s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 150s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 155s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 160s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 165s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 170s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 175s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 180s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 185s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 190s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 195s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 200s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] 205s corrida=4 fase=resumo passo=salvando tempo=46 dist=68 bpm=122 ainda=true erro=-
+[auto] NÃO SALVOU
+[auto] 5s corrida=5 fase=ativo passo= tempo=1 dist=0 bpm=0 ainda=false erro=-
+[auto] 10s corrida=5 fase=ativo passo= tempo=6 dist=0 bpm=0 ainda=false erro=-
+[auto] 15s corrida=5 fase=ativo passo= tempo=11 dist=0 bpm=0 ainda=false erro=-
+[auto] 20s corrida=5 fase=ativo passo= tempo=16 dist=0 bpm=0 ainda=false erro=-
+[auto] 25s corrida=5 fase=ativo passo= tempo=21 dist=0 bpm=0 ainda=false erro=-
+[auto] 30s corrida=5 fase=ativo passo= tempo=26 dist=0 bpm=0 ainda=false erro=-
+[auto] 35s corrida=5 fase=ativo passo= tempo=31 dist=0 bpm=0 ainda=false erro=-
+[auto] 40s corrida=5 fase=ativo passo= tempo=36 dist=0 bpm=0 ainda=false erro=-
+[auto] 45s corrida=5 fase=salvando passo=fechando tempo=36 dist=0 bpm=0 ainda=false erro=-
+[auto] 50s corrida=5 fase=salvando passo=fechando tempo=36 dist=0 bpm=0 ainda=false erro=-
+[auto] 55s corrida=5 fase=salvando passo=fechando tempo=36 dist=0 bpm=0 ainda=false erro=-
+[auto] 60s corrida=5 fase=salvando passo=fechando tempo=36 dist=0 bpm=0 ainda=false erro=-
+[auto] 65s corrida=5 fase=salvando passo=fechando tempo=36 dist=0 bpm=0 ainda=false erro=-
+[auto] 70s corrida=5 fase=salvando passo=fechando tempo=36 dist=0 bpm=0 ainda=false erro=-
+[auto] 75s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 80s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 85s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 90s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 95s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 100s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 105s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 110s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 115s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 120s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 125s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 130s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 135s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 140s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 145s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 150s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 155s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 160s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 165s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 170s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 175s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 180s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 185s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 190s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 195s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 200s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 205s corrida=5 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] NÃO SALVOU
+[auto] 5s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 10s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 15s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 20s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 25s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 30s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 35s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 40s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 45s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 50s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 55s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 60s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 65s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 70s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 75s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 80s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 85s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 90s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 95s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 100s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 105s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 110s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 115s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 120s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 125s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 130s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 135s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 140s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 145s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 150s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 155s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 160s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 165s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 170s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 175s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 180s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 185s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 190s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 195s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 200s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 205s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 210s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 215s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 220s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 225s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 230s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 235s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 240s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 245s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 250s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 255s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 260s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 265s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 270s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 275s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 280s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 285s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 290s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 295s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 300s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 305s corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] DESISTI corrida=6 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 5s corrida=1 fase=ativo passo= tempo=1 dist=0 bpm=132 ainda=false erro=-
+[auto] 10s corrida=1 fase=ativo passo= tempo=6 dist=0 bpm=132 ainda=false erro=-
+[auto] 15s corrida=1 fase=ativo passo= tempo=11 dist=16 bpm=133 ainda=false erro=-
+[auto] 20s corrida=1 fase=ativo passo= tempo=16 dist=31 bpm=117 ainda=false erro=-
+[auto] 25s corrida=1 fase=ativo passo= tempo=21 dist=46 bpm=130 ainda=false erro=-
+[auto] 30s corrida=1 fase=ativo passo= tempo=26 dist=63 bpm=113 ainda=false erro=-
+[auto] 35s corrida=1 fase=pausado passo= tempo=26 dist=70 bpm=118 ainda=false erro=-
+[auto] 40s corrida=1 fase=pausado passo= tempo=26 dist=70 bpm=105 ainda=false erro=-
+[auto] 45s corrida=1 fase=ativo passo= tempo=31 dist=77 bpm=105 ainda=false erro=-
+[auto] 50s corrida=1 fase=ativo passo= tempo=36 dist=84 bpm=116 ainda=false erro=-
+[auto] 55s corrida=1 fase=ativo passo= tempo=41 dist=99 bpm=129 ainda=false erro=-
+[auto] 60s corrida=1 fase=ativo passo= tempo=46 dist=114 bpm=105 ainda=false erro=-
+[auto] 65s corrida=1 fase=resumo passo=salvo tempo=0 dist=114 bpm=105 ainda=false erro=-
+[auto] SALVO rotas=[47] dur=48 meta=["HKIndoorWorkout": 0, "FlowritmoRelogio": 1, "FlowritmoPausas": 1798837552825-1798837562826, "_HKPrivateMetadataKeySessionUUID": D97F8535-D96F-4D43-8C3B-F61772073530] app=com.flowritmo.app erro=-
+[auto] 5s corrida=2 fase=ativo passo= tempo=1 dist=0 bpm=129 ainda=false erro=-
+[auto] 10s corrida=2 fase=ativo passo= tempo=6 dist=15 bpm=106 ainda=false erro=-
+[auto] 15s corrida=2 fase=ativo passo= tempo=11 dist=30 bpm=112 ainda=false erro=-
+[auto] 20s corrida=2 fase=ativo passo= tempo=16 dist=45 bpm=111 ainda=false erro=-
+[auto] 25s corrida=2 fase=ativo passo= tempo=21 dist=45 bpm=111 ainda=false erro=-
+[auto] 30s corrida=2 fase=ativo passo= tempo=26 dist=75 bpm=128 ainda=false erro=-
+[auto] 35s corrida=2 fase=pausado passo= tempo=26 dist=75 bpm=128 ainda=false erro=-
+[auto] 40s corrida=2 fase=pausado passo= tempo=26 dist=75 bpm=130 ainda=false erro=-
+[auto] 45s corrida=2 fase=ativo passo= tempo=31 dist=75 bpm=130 ainda=false erro=-
+[auto] 50s corrida=2 fase=ativo passo= tempo=36 dist=90 bpm=134 ainda=false erro=-
+[auto] 55s corrida=2 fase=ativo passo= tempo=41 dist=105 bpm=107 ainda=false erro=-
+[auto] 60s corrida=2 fase=ativo passo= tempo=46 dist=119 bpm=114 ainda=false erro=-
+[auto] 65s corrida=2 fase=resumo passo=salvo tempo=0 dist=119 bpm=114 ainda=false erro=-
+[auto] SALVO rotas=[47] dur=49 meta=["FlowritmoRelogio": 1, "HKIndoorWorkout": 0, "_HKPrivateMetadataKeySessionUUID": 24F02978-A3FF-4C99-8C67-F121C58AFA9B, "FlowritmoPausas": 1798837617825-1798837627826] app=com.flowritmo.app erro=-
+[auto] 5s corrida=3 fase=ativo passo= tempo=1 dist=0 bpm=0 ainda=false erro=-
+[auto] 10s corrida=3 fase=ativo passo= tempo=6 dist=7 bpm=0 ainda=false erro=-
+[auto] 15s corrida=3 fase=ativo passo= tempo=11 dist=24 bpm=136 ainda=false erro=-
+[auto] 20s corrida=3 fase=ativo passo= tempo=16 dist=40 bpm=125 ainda=false erro=-
+[auto] 25s corrida=3 fase=ativo passo= tempo=21 dist=55 bpm=125 ainda=false erro=-
+[auto] 30s corrida=3 fase=ativo passo= tempo=26 dist=69 bpm=118 ainda=false erro=-
+[auto] 35s corrida=3 fase=pausado passo= tempo=26 dist=69 bpm=118 ainda=false erro=-
+[auto] 40s corrida=3 fase=pausado passo= tempo=26 dist=69 bpm=118 ainda=false erro=-
+[auto] 45s corrida=3 fase=ativo passo= tempo=31 dist=69 bpm=118 ainda=false erro=-
+[auto] 50s corrida=3 fase=ativo passo= tempo=36 dist=69 bpm=118 ainda=false erro=-
+[auto] 55s corrida=3 fase=ativo passo= tempo=41 dist=69 bpm=118 ainda=false erro=-
+[auto] 60s corrida=3 fase=ativo passo= tempo=46 dist=69 bpm=118 ainda=false erro=-
+[auto] 65s corrida=3 fase=salvando passo= tempo=51 dist=69 bpm=118 ainda=false erro=-
+[auto] 70s corrida=3 fase=salvando passo=salvando tempo=46 dist=69 bpm=118 ainda=false erro=-
+[auto] 75s corrida=3 fase=salvando passo=salvando tempo=46 dist=69 bpm=118 ainda=false erro=-
+[auto] 80s corrida=3 fase=salvando passo=salvando tempo=46 dist=69 bpm=118 ainda=false erro=-
+[auto] 85s corrida=3 fase=salvando passo=salvando tempo=46 dist=69 bpm=118 ainda=false erro=-
+[auto] 90s corrida=3 fase=salvando passo=salvando tempo=46 dist=69 bpm=118 ainda=false erro=-
+[auto] 95s corrida=3 fase=salvando passo=salvando tempo=46 dist=69 bpm=118 ainda=false erro=-
+[auto] 100s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 105s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 110s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 115s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 120s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 125s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 130s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 135s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 140s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 145s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 150s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 155s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 160s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 165s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 170s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 175s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 180s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 185s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 190s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 195s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 200s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] 205s corrida=3 fase=resumo passo=salvando tempo=46 dist=69 bpm=118 ainda=true erro=-
+[auto] NÃO SALVOU
+[auto] 5s corrida=4 fase=ativo passo= tempo=1 dist=0 bpm=0 ainda=false erro=-
+[auto] 10s corrida=4 fase=ativo passo= tempo=6 dist=0 bpm=0 ainda=false erro=-
+[auto] 15s corrida=4 fase=ativo passo= tempo=11 dist=0 bpm=0 ainda=false erro=-
+[auto] 20s corrida=4 fase=ativo passo= tempo=16 dist=0 bpm=0 ainda=false erro=-
+[auto] 25s corrida=4 fase=ativo passo= tempo=21 dist=0 bpm=0 ainda=false erro=-
+[auto] 30s corrida=4 fase=ativo passo= tempo=26 dist=0 bpm=0 ainda=false erro=-
+[auto] 35s corrida=4 fase=ativo passo= tempo=31 dist=0 bpm=0 ainda=false erro=-
+[auto] 40s corrida=4 fase=ativo passo= tempo=36 dist=0 bpm=0 ainda=false erro=-
+[auto] 45s corrida=4 fase=salvando passo=fechando tempo=36 dist=0 bpm=0 ainda=false erro=-
+[auto] 50s corrida=4 fase=salvando passo=fechando tempo=36 dist=0 bpm=0 ainda=false erro=-
+[auto] 55s corrida=4 fase=salvando passo=fechando tempo=36 dist=0 bpm=0 ainda=false erro=-
+[auto] 60s corrida=4 fase=salvando passo=fechando tempo=36 dist=0 bpm=0 ainda=false erro=-
+[auto] 65s corrida=4 fase=salvando passo=fechando tempo=36 dist=0 bpm=0 ainda=false erro=-
+[auto] 70s corrida=4 fase=salvando passo=fechando tempo=36 dist=0 bpm=0 ainda=false erro=-
+[auto] 75s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 80s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 85s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 90s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 95s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 100s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 105s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 110s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 115s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 120s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 125s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 130s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 135s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 140s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 145s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 150s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 155s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 160s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 165s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 170s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 175s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 180s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 185s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 190s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 195s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 200s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] 205s corrida=4 fase=resumo passo=fechando tempo=36 dist=0 bpm=0 ainda=true erro=-
+[auto] NÃO SALVOU
+[auto] 5s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 10s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 15s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 20s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 25s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 30s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 35s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 40s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 45s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 50s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 55s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 60s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 65s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 70s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 75s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 80s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 85s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 90s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 95s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 100s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 105s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 110s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 115s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 120s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 125s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 130s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 135s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 140s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 145s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 150s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 155s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 160s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 165s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 170s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 175s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 180s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 185s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 190s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 195s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 200s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 205s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 210s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 215s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 220s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 225s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 230s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 235s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 240s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 245s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 250s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 255s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 260s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 265s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 270s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 275s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 280s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 285s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 290s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 295s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 300s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] 305s corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
+[auto] DESISTI corrida=5 fase=salvando passo= tempo=0 dist=0 bpm=0 ainda=false erro=-
