@@ -58,4 +58,16 @@ for (const p of G.PLANOS) {
   const r = [c('4:16', 250), c('4:15', 250), c('4:05', 250), c('4:04', 250), c('--', 250), c('4:10', 0), c('12:40', 750)]
   if (r.join() !== 'lento,certo,certo,rapido,,,lento') throw Error('compararPace ' + r)
 }
+{
+  const { novaVigia, vigiarPace } = await import('../lib/guia.js')
+  const roda = (f, ate = 120, passo = 0.5) => { const v = novaVigia(), r = []; for (let t = 100; t < 100 + ate; t += passo) { const [e, l] = f(t - 100); const a = vigiarPace(v, e, l, t); if (a) r.push(a + (t - 100)) } return r.join() }
+  const confere = (a, b) => { if (a !== b) throw Error('ritmo ' + a + ' | ' + b) }
+  confere(roda(() => [0, 'lento']), 'lento20,lento50,lento80,lento110')
+  confere(roda(() => [0, 'certo']), '')
+  confere(roda(() => [0, null]), '')
+  confere(roda((s) => [0, s % 9 < 8 ? 'rapido' : 'certo']), '') // oscilando não incomoda
+  confere(roda((s) => [0, s < 30 ? 'lento' : 'rapido'], 60), 'lento20,rapido50')
+  confere(roda((s) => [s < 15 ? 0 : 1, 'lento'], 40), 'lento35') // etapa nova: 10 s para embalar
+  confere(roda(() => [0, 'lento'], 120, 9), '') // sem medição seguida não avisa
+}
 console.log('guia: ok')

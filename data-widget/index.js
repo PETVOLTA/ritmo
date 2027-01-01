@@ -7,7 +7,7 @@ import { HeartRate, Vibrator, VIBRATOR_SCENE_SHORT_STRONG, VIBRATOR_SCENE_DURATI
 import { setPageBrightTime, resetPageBrightTime, pauseDropWristScreenOff, resetDropWristScreenOff } from '@zos/display'
 import { getDistanceUnit, getLanguage, DISTANCE_UNIT_IMPERIAL } from '@zos/settings'
 import { localStorage } from '@zos/storage'
-import { PLANOS, planoDe, novoGuia, etapaAtual, proximaEtapa, falta, parte, andar, pular, resumo, lerTempo, lerDistancia, lerPace, compararPace, relogio, ritmo, km } from '../lib/guia'
+import { PLANOS, planoDe, novoGuia, etapaAtual, proximaEtapa, falta, parte, andar, pular, resumo, lerTempo, lerDistancia, lerPace, compararPace, novaVigia, vigiarPace, relogio, ritmo, km } from '../lib/guia'
 import { BasePage } from '@zeppos/zml/base-page'
 import { LOJA } from '../lib/variante'
 import { ehPortugues, ingles } from '../lib/idioma'
@@ -151,7 +151,10 @@ function dois(y, a, la, b, lb) {
 // No Bip Max o "lembrete forte" ficava repetindo até a próxima vibração. Agora é uma vibração longa só,
 // e o motor é sempre desligado logo depois.
 let calar = null
+let segundo = null // segundo toque do aviso de ritmo lento
 function parar() {
+  if (segundo !== null) clearTimeout(segundo)
+  segundo = null
   if (calar !== null) clearTimeout(calar)
   calar = null
   tentar(() => vibrador && vibrador.stop())
@@ -164,6 +167,19 @@ function vibrar(modo) {
     vibrador.start()
     calar = setTimeout(parar, 1300)
   })
+}
+let vigia = novaVigia()
+/** Fora do pace alvo: 2 toques curtos = lento, 1 longo = rápido. Descanso não cobra ritmo. */
+function avisarRitmo() {
+  const e = etapaAtual(plano, guia)
+  if (!e || !e.pace || e.tipo === 'recupera') return
+  if (falta(plano, guia, dados.t, dados.d) <= (e.metros ? 20 : 5)) return // não mistura com a contagem do fim
+  const lado = vigiarPace(vigia, guia.zeroT + ':' + guia.trechos.length, compararPace(dados.pace, e.pace), dados.t)
+  if (lado === 'rapido') vibrar(VIBRATOR_SCENE_DURATION)
+  if (lado === 'lento') {
+    vibrar(VIBRATOR_SCENE_SHORT_STRONG)
+    segundo = setTimeout(() => vibrar(VIBRATOR_SCENE_SHORT_STRONG), 500)
+  }
 }
 function avisar(a) {
   if (!a) return
@@ -899,7 +915,11 @@ function volta() {
     teste.ultimo = agora
     // novo treino no relógio: o cronômetro voltou para trás
     if (dados.t < guia.antT - 5) sair()
-    else avisar(andar(plano, guia, dados.t, dados.d))
+    else {
+      const a = andar(plano, guia, dados.t, dados.d)
+      if (a) avisar(a)
+      else avisarRitmo()
+    }
   }
   mostrar()
 }

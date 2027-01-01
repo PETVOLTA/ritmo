@@ -210,8 +210,11 @@ async def main():
             cor = lambda: pg.evaluate("__M.ws.find(w=>w.p.text===(__M.pace||'').replace(\"'\",':').replace('\"','')).p.color")
             for pc, c, f in (("4'38", 0xff8a1f, '18-lento'), ("3'55", 0x4db8ff, '19-rapido'), ("4'12", 0x00f52a, '20-certo')):
                 await pg.evaluate('(p)=>{__M.pace=p+String.fromCharCode(34)}', pc); await correr(2, 1); assert await cor() == c, (pc, await cor()); await foto(f)
+            modos = lambda: pg.evaluate("__M.vib.map(v=>v[1]).join(' ')")
+            for pc, v in (("4'38", 'bip bip'), ("3'55", 'longo'), ("4'12", '')):
+                await pg.evaluate('(p)=>{__M.pace=p+String.fromCharCode(34);__M.vib=[]}', pc); await correr(33, 1); assert await modos() == v, (pc, await modos()); assert not await pg.evaluate('__M.tocando')
             await pg.evaluate('__M.pace=null')
-            await toque('PULAR'); await correr(2, 2); assert await tem('12:30'); assert await tot() in ('0:30', '0:31'), await tot(); await foto('17-alvo-lento'); await pg.evaluate('__M.t+=3700;__M.d+=1'); await pg.clock.run_for(1200); assert (await tot()).startswith('1:02:'), await tot(); await foto('17b-mais-de-1h'); await toque('PULAR'); await toque('OUTRO TREINO')
+            await toque('PULAR'); await correr(2, 2); assert await tem('12:30'); assert await tot() in ('2:09', '2:10'), await tot(); await foto('17-alvo-lento'); await pg.evaluate('__M.t+=3700;__M.d+=1'); await pg.clock.run_for(1200); assert (await tot()).startswith('1:03:'), await tot(); await foto('17b-mais-de-1h'); await toque('PULAR'); await toque('OUTRO TREINO')
             if SERVIDOR:
                 async def ate(f, oque, n=60):
                     for _ in range(n):
