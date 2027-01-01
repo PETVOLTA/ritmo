@@ -318,7 +318,7 @@ export async function start(type: ActivityType, useGps = true, workout: Workout 
   points = [];
   distance = 0;
   kvSet('pendingGuided', null);
-  state = { ...IDLE, status: 'recording', type, startedAt: Date.now(), foregroundOnly: false };
+  state = { ...IDLE, status: 'recording', type, startedAt: Date.now(), foregroundOnly: false, hyrox: !!state.hyrox && type === 'workout' };
   fgSub?.remove();
   fgSub = null;
   if (workout) beginGuided(workout);
