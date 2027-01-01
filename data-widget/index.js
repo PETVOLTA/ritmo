@@ -792,7 +792,7 @@ function telaEtapa(e) {
     const em = Q ? [22, 212, 240, 212] : [62, 176, 242, 176]
     const esq = { x: px(em[0]), w: px(em[1]) }
     const dir = { x: px(em[2]), w: px(em[3]) }
-    const [y1, h1, t1, th, y2, t2] = Q ? [44, 92, 98, 80, 134, 28] : [90, 74, 74, 54, 160, 21]
+    const [y1, h1, t1, th, y2, t2] = Q ? [44, 92, 98, 70, 134, 28] : [90, 74, 74, 54, 160, 21]
     ref.grande = texto(y1, h1, t1, '', BRANCO, Object.assign({ font: NUM }, esq))
     texto(y2, Q ? 36 : 28, t2, e.metros ? 'faltam (m)' : e.segundos ? 'faltam' : 'nesta etapa', CINZA, esq)
     ref.total = texto(y1, h1, totalLongo() ? th : t1, '', BRANCO, Object.assign({ font: NUM }, dir))
