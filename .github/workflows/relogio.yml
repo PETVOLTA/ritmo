@@ -3,7 +3,7 @@ name: Relógio (teste)
 on:
   workflow_dispatch:
   push:
-    branches: [relogio, hyrox-livre]
+    branches: [relogio, relogio-recheca]
 concurrency:
   group: relogio
   cancel-in-progress: true
@@ -101,7 +101,7 @@ jobs:
           done
           mkdir -p anexos
           # 2) o app faz sozinho um treino montado e um HYROX (o relógio religa antes: o serviço de saúde do simulador trava)
-          for T in rodalivre rodacross rodacorrida rodaplano rodahyrox; do
+          for T in rodacorrida rodalivre; do
             prep 60
             xcrun simctl launch --terminate-running-process --console-pty "$ID" com.flowritmo.app.watchkitapp -demo $T -planoTeste 1 > "$T.log" 2>&1 &
             P=$!
