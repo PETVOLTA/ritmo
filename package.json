@@ -1,8 +1,8 @@
 {
   "name": "flowritmo-amazfit",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
-  "scripts": { "test": "node teste/guia.test.mjs && node teste/hyrox.test.mjs && node teste/planos.test.mjs" },
+  "scripts": { "test": "node teste/guia.test.mjs && node teste/hyrox.test.mjs && node teste/planos.test.mjs && node teste/camera.test.mjs" },
   "dependencies": { "@zeppos/zml": "0.0.50" },
   "devDependencies": { "@zeppos/device-types": "4.0.0", "@zeppos/zeus-cli": "1.10.3", "esbuild": "^0.25.0" }
 }

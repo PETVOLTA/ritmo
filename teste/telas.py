@@ -1,5 +1,7 @@
 """Relógio de mentira: roda data-widget/index.js no navegador, desenha as telas e confere o fluxo."""
 import asyncio, base64, os, subprocess, sys
+import segno, zxingcpp  # pip install segno zxing-cpp
+from PIL import Image, ImageDraw
 from playwright.async_api import async_playwright
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SAIDA = sys.argv[1]; os.makedirs(SAIDA, exist_ok=True)
@@ -31,6 +33,19 @@ const cor=(n)=>'#'+(n>>>0).toString(16).padStart(6,'0'),fonte=(p)=>p.text_size+'
 const fala=(p,cx,cy,w)=>{x.font=fonte(p);x.fillStyle=cor(p.color);x.textAlign='center';x.textBaseline='middle';const ls=String(p.text).split('\n'),lh=p.text_size*1.25;ls.forEach((l,i)=>{const y=cy+(i-(ls.length-1)/2)*lh;const tw=x.measureText(l).width;if(tw>w)M.fora.push(l+' larga');if(M.redondo&&l){const r=M.w/2,dy=Math.max(Math.abs(y-p.text_size*.4-r),Math.abs(y+p.text_size*.4-r)),meia=Math.sqrt(Math.max(0,r*r-dy*dy));if(Math.abs(cx-r)+tw/2>meia-14)M.fora.push(l+' encosta na borda')}const L=p.align_h==='LEFT',R=p.align_h==='RIGHT';x.textAlign=L?'left':R?'right':'center';x.fillText(l,L?p.x:R?p.x+p.w:cx,y)})};
 for(const {t,p} of M.ws){if(t==='TEXT')fala(p,p.x+p.w/2,p.y+p.h/2,p.w);else if(t==='BUTTON'){x.fillStyle=cor(p.normal_color);x.beginPath();x.roundRect(p.x,p.y,p.w,p.h,p.radius);x.fill();fala(p,p.x+p.w/2,p.y+p.h/2,p.w)}else if(t==='FILL_RECT'){x.fillStyle=cor(p.color);x.beginPath();x.roundRect(p.x,p.y,p.w,p.h,p.radius);x.fill()}else if(t==='ARC'){x.strokeStyle=cor(p.color);x.lineWidth=p.line_width;x.lineCap='round';x.beginPath();x.arc(p.x+p.w/2,p.y+p.h/2,p.w/2-p.line_width/2,p.start_angle*Math.PI/180,p.end_angle*Math.PI/180);x.stroke()}}
 x.restore();return M.fora}'''
+def por_qr(arquivo, qrs):
+    """O QR Code do relógio: quadradinhos inteiros, no meio do espaço. Confere que uma câmera lê o que está desenhado."""
+    im = Image.open(arquivo).convert('RGBA'); d = ImageDraw.Draw(im)
+    for p in qrs:
+        d.rounded_rectangle((p['bg_x'], p['bg_y'], p['bg_x'] + p['bg_w'] - 1, p['bg_y'] + p['bg_h'] - 1), p['bg_radius'], 'white')
+        m = [list(l) for l in segno.make(p['content'], error='m', boost_error=False, micro=False).matrix]; n = len(m); e = p['w'] // n; f = (p['w'] - n * e) // 2
+        for i, l in enumerate(m):
+            for j, v in enumerate(l):
+                if v: d.rectangle((p['x'] + f + j * e, p['y'] + f + i * e, p['x'] + f + (j + 1) * e - 1, p['y'] + f + (i + 1) * e - 1), 'black')
+        print('QR', os.path.basename(arquivo), len(p['content']), 'letras', n, 'quadradinhos de', e, 'pontos')
+    im.save(arquivo)
+    lidos = [x.text for x in zxingcpp.read_barcodes(im.convert('RGB'))]
+    assert lidos == [p['content'] for p in qrs], ('a câmera não leu', arquivo, lidos)
 SERVIDOR = os.environ.get('SERVIDOR')
 import json, urllib.request, urllib.error
 async def http(q):
@@ -61,6 +76,9 @@ async def main():
                 fora = await pg.evaluate(DESENHO)
                 if fora: print('AVISO', nome, n, fora)
                 f = f'{SAIDA}/{nome}-{n}.png'; await pg.screenshot(path=f, omit_background=True); fotos.append(f)
+                qrs = await pg.evaluate("__M.ws.filter(w=>w.t==='QRCODE').map(w=>w.p)")
+                if qrs: por_qr(f, qrs)
+                return [q['content'] for q in qrs]
             async def correr(seg, vel):
                 for _ in range(int(seg * 2)):
                     await pg.evaluate(f'__M.t+=.5;__M.d+={vel}*.5'); await pg.clock.run_for(500)
@@ -161,14 +179,23 @@ async def main():
             await pg.evaluate('__M.cod=0'); await passar(17000); assert await tem('SEM ATUALIZAR') and await tem('Treino novo'); await foto('14c-sem-atualizar')
             # celular longe no fim do treino: avisa, guarda e entrega quando o Zepp volta
             await toque('Treino novo', 0); await correr(3, 4); await toque('PULAR'); await passar(3000)
-            assert await tem('Treino feito') and await tem('Abra o app Zepp'), 'não avisou que falta enviar'; await foto('14d-falta-enviar')
-            await pg.evaluate('__M.cod=200'); await passar(17000); assert await tem('Enviado pro iPhone') and await pg.evaluate('__M.recebidos.length') == 1, 'não enviou'; await foto('14e-enviado')
-            await toque('OUTRO TREINO'); assert not await tem('esperando envio')
+            assert await tem('Treino feito') and await tem('só no relógio'), 'não avisou que falta enviar'; await foto('14d-falta-enviar')
+            await toque('ENVIAR PRO IPHONE'); assert await tem('Aponte a câmera') and await pg.evaluate('__M.aceso'); [c1] = await foto('14e-camera'); assert c1.startswith('https://easytime-henna.vercel.app/a#1.'), c1
+            await toque('VOLTAR'); assert await tem('Treino feito') and not await pg.evaluate('__M.aceso')
+            # o Zepp voltou com o QR Code na tela: entrega sozinho e a tela sai
+            await toque('ENVIAR PRO IPHONE'); await pg.evaluate('__M.cod=200'); await passar(17000); assert await tem('Enviado pro iPhone') and await pg.evaluate('__M.recebidos.length') == 1 and not await pg.evaluate('__M.aceso'), 'não enviou'; await foto('14f-enviado')
+            await toque('OUTRO TREINO'); assert not await tem('Enviar treino feito')
             await pg.evaluate("__M.nome='Com estação'"); await toque('Meus treinos'); await passar(17000); await toque('Com estação', 0); await correr(12, 0)
-            await pg.evaluate('__M.cod=0'); await toque('FIM DA PROVA'); await passar(13000); assert await tem('Abra o app Zepp') and not await tem('DESFAZER'); await foto('14f-prova-falta')
-            await reabrir(); await passar(2000); assert await tem('1 treino esperando envio'); await foto('14g-inicio-esperando')
-            await pg.evaluate('__M.cod=200'); await passar(17000); assert not await tem('esperando envio') and await pg.evaluate("__M.recebidos.at(-1).r.l[0][1]") == 'SkiErg', 'não entregou depois'
-            await toque('Meus treinos'); await toque('Com estação', 0); await correr(12, 0); await toque('FIM DA PROVA'); await passar(13000); assert await tem('Enviado!'); await foto('14h-prova-enviado'); await toque('OUTRO TREINO'); await toque('Meus treinos')
+            await pg.evaluate('__M.cod=0'); await toque('FIM DA PROVA'); await passar(3000); assert await tem('ENVIAR PRO IPHONE') and await tem('DESFAZER'); await foto('14g-prova-falta'); await passar(10000); assert await tem('Falta enviar') and await tem('INÍCIO') and not await tem('DESFAZER'); await foto('14g2-prova-falta')
+            await toque('VER TEMPOS'); await toque('FECHAR'); await toque('ENVIAR PRO IPHONE'); [c2] = await foto('14h-prova-camera'); await toque('JÁ ENVIEI'); assert await tem('Enviado!'), 'já enviei'
+            # leu com a câmera: não cobra mais, mas continua guardado para o Zepp
+            await toque('OUTRO TREINO'); assert not await tem('Enviar treino feito') and await pg.evaluate('JSON.parse(__M.ls.fila).length') == 1
+            # dois treinos feitos longe do celular: mostra um de cada vez
+            for _ in range(2): await toque('Meus treinos'); await toque('Com estação', 0); await correr(12, 0); await toque('FIM DA PROVA'); await passar(13000); await toque('INÍCIO' if await tem('INÍCIO') else 'OUTRO TREINO')
+            await reabrir(); await passar(2000); assert await tem('Enviar treino feito'); await foto('14i-inicio-falta')
+            await toque('Enviar treino feito'); assert await tem('Com estação') and not await tem('Aponte'); [c3] = await foto('14j-dois'); await toque('JÁ ENVIEI'); [c4] = await foto('14k-dois'); assert len({c1, c2, c3, c4}) == 4 and await tem('Aponte'); await toque('JÁ ENVIEI'); assert await tem('Meus treinos') and not await tem('Enviar treino feito')
+            await pg.evaluate('__M.cod=200;__M.recebidos=[]'); await passar(17000); assert await pg.evaluate('__M.recebidos.length') == 3 and await pg.evaluate('__M.ls.fila') == '[]' and await pg.evaluate("__M.recebidos.at(-1).r.l[0][1]") == 'SkiErg', 'não entregou depois'
+            await toque('Meus treinos'); await toque('Com estação', 0); await correr(12, 0); await toque('FIM DA PROVA'); await passar(13000); assert await tem('Enviado!'); await foto('14l-prova-enviado'); await toque('OUTRO TREINO'); await toque('Meus treinos')
             await pg.evaluate('__M.cod=401'); await passar(17000); await pg.evaluate('__M.cod=200;__M.lig=false'); await passar(8000); assert await tem('888'), 'desligado não voltou ao código'
             await pg.evaluate('(n)=>{__M.o.onDestroy();__M.net=false;__M.ls={nuvem:n}}', guardado); await reabrir()
             pg.contar = True; await toque('Meus treinos'); await foto('15a-meus'); await toque('MAIS 1/2'); await foto('15aa-meus2'); await toque('MAIS 2/2'); await toque('Com alvo'); await foto('15b-contagem'); assert await tem('PREPARE-SE')
@@ -225,7 +252,6 @@ async def main():
                 assert sql('select count(*) from amazfit_resultados', '22222222-2222-2222-2222-222222222222') == '0', 'outro atleta leu'
             erros = [e for e in erros if 'sem eventos' not in e]; assert not erros, erros
         await br.close()
-        from PIL import Image
         n = 8; folha = Image.new('RGB', (n * 500, 490 * ((len(fotos) + 7) // 8)), (60, 60, 60))
         for i, f in enumerate(fotos): im = Image.open(f); folha.paste(im, ((i % n) * 500 + 10, (i // n) * 490 + 5))
         folha.save(f'{SAIDA}/folha.png')

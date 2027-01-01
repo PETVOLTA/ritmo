@@ -12,6 +12,7 @@ import { BasePage } from '@zeppos/zml/base-page'
 import { LOJA } from '../lib/variante'
 import { ehPortugues, ingles } from '../lib/idioma'
 import { lerPlanos, distancia, resultadoGuia, resultadoProva } from '../lib/planos'
+import { SITE, MAIOR, codigoCamera } from '../lib/camera'
 import { DIVISOES, FORMATOS, novaProva, provaDoPlano, etapasDe, terminou, avancar, desfazer, somas, cronometro } from '../lib/hyrox'
 
 const VERDE = 0x00f52a
@@ -320,15 +321,16 @@ function linha(y, nome, resumoTxt, forte, acao, alt) {
   if (Q) {
     const h = alt || 118
     const n = cabe(tr(nome), 24)
-    botao(y, 464, h, '', forte ? VERDE : FUNDO, BRANCO, acao)
+    botao(y, 464, h, '', forte === true ? VERDE : forte || FUNDO, BRANCO, acao)
     texto(y + h / 2 - 48, 54, letra(n, 42, 420), n, forte ? 0x000000 : BRANCO).setEnable(false)
     texto(y + h / 2 + 8, 36, letra(tr(resumoTxt), 27, 420), resumoTxt, forte ? 0x000000 : CINZA).setEnable(false)
     return
   }
-  botao(y, 360, 84, '', forte ? VERDE : FUNDO, BRANCO, acao)
+  const h = alt || 84
+  botao(y, 360, h, '', forte === true ? VERDE : forte || FUNDO, BRANCO, acao)
   // o texto fica por cima do botão e deixa o toque passar
-  texto(y + 9, 36, 26, cabe(nome, 22), forte ? 0x000000 : BRANCO).setEnable(false)
-  texto(y + 43, 28, 18, resumoTxt, forte ? 0x000000 : CINZA).setEnable(false)
+  texto(y + h / 2 - 33, 36, h < 84 ? 24 : 26, cabe(nome, 22), forte ? 0x000000 : BRANCO).setEnable(false)
+  texto(y + h / 2 + 1, 28, 18, resumoTxt, forte ? 0x000000 : CINZA).setEnable(false)
 }
 const titulo = (txt) => (Q ? texto(-24, 56, 40, txt, VERDE) : txt === 'MEUS TREINOS' ? texto(50, 38, 26, txt, VERDE, { x: px(100), w: px(280) }) : texto(58, 40, 28, txt, VERDE))
 /** Botões de baixo: só VOLTAR, ou VOLTAR e mais um. */
@@ -347,13 +349,18 @@ const linhaY = (i, y0, passo) => (Q ? 42 + i * 125 : y0 + i * passo)
 function telaInicio() {
   titulo('FLOWRITMO')
   const tres = dados.d !== null
-  const alt = tres ? 142 : 210
-  const onde = (i) => (Q ? 40 + i * (alt + 10) : 112 + i * 94)
+  const falta = envio() === 'falta'
+  const quantas = 2 + (tres ? 1 : 0) + (falta ? 1 : 0)
+  const alt = Q ? { 2: 210, 3: 142, 4: 104 }[quantas] : quantas === 4 ? 70 : 84
+  let vez = 0
+  const onde = () => (Q ? 40 + vez++ * (alt + (quantas === 4 ? 8 : 10)) : quantas === 4 ? 104 + vez++ * 75 : 112 + vez++ * 94)
   const n = nuvem.planos ? nuvem.planos.length : 0
-  linha(onde(0), 'Meus treinos', naFila ? naFila + (naFila === 1 ? ' treino' : ' treinos') + ' esperando envio' : !nuvem.ligado ? 'montados no iPhone' : n ? n + (n === 1 ? ' treino' : ' treinos') + ' do iPhone' : 'monte no iPhone', true, abrirMeus, alt)
+  // treino que ficou só no relógio
+  if (falta) linha(onde(), 'Enviar treino feito', 'aponte a câmera do iPhone', LARANJA, abrirCamera, alt)
+  linha(onde(), 'Meus treinos', !nuvem.ligado ? 'montados no iPhone' : n ? n + (n === 1 ? ' treino' : ' treinos') + ' do iPhone' : 'monte no iPhone', !falta, abrirMeus, alt)
   // sem distância (treino de academia, por exemplo) não tem como contar os metros dos tiros
-  if (tres) linha(onde(1), 'Tiros', '6 × 400 m ou 5 × 1 km', false, ir('tiros'), alt)
-  linha(onde(tres ? 2 : 1), PROVA, LOJA ? 'completa, meia ou estações' : 'completo, meio ou estações', false, ir('hyrox'), alt)
+  if (tres) linha(onde(), 'Tiros', '6 × 400 m ou 5 × 1 km', false, ir('tiros'), alt)
+  linha(onde(), PROVA, LOJA ? 'completa, meia ou estações' : 'completo, meio ou estações', false, ir('hyrox'), alt)
   // só no teste: o que o relógio diz da própria tela
   if (Q && !LOJA) texto(494, 26, 18, 'tela ' + informada + ' · ' + pxDoRelogio(480), CINZA)
 }
@@ -368,14 +375,59 @@ function telaTiros() {
 
 const guardarNuvem = () => tentar(() => localStorage.setItem(NUVEM, JSON.stringify(nuvem)))
 const fila = () => tentar(() => JSON.parse(ler(FILA))) || []
-// Os tempos só saem do relógio com o app Zepp aberto no celular: a tela final diz se já foram.
-let naFila = 0
+// Os tempos saem pelo app Zepp; quando ele não responde, a tela final oferece a câmera do iPhone (QR Code).
+let naFila = 0 // ainda não confirmados pelo servidor
+let aLer = [] // desses, os que ainda não foram mostrados para a câmera
 let falhou = false // a última conversa com o servidor não deu certo
 let pedidoEm = 0
-const contarFila = () => (naFila = nuvem.ligado ? fila().length : 0)
+let camera = null // resultado que está no QR Code
+function contarFila() {
+  const f = nuvem.ligado ? fila() : []
+  naFila = f.length
+  aLer = f.filter((x) => !x.cam)
+  // chegou pelo Zepp enquanto o QR Code estava na tela
+  if (camera && !aLer.some((x) => x.id === camera.id)) {
+    camera = null
+    acender(false)
+  }
+}
 /** null (relógio não ligado à conta), 'ok', 'indo' ou 'falta' */
-const envio = () => (!nuvem.ligado ? null : !naFila ? 'ok' : falhou ? 'falta' : 'indo')
+const envio = () => (!nuvem.ligado ? null : !aLer.length ? 'ok' : falhou || Date.now() - pedidoEm > 8000 ? 'falta' : 'indo')
 const COR_ENVIO = { ok: VERDE, indo: CINZA, falta: LARANJA }
+function abrirCamera() {
+  camera = aLer[aLer.length - 1] || null
+  if (camera) acender(true)
+  mostrar()
+}
+function fecharCamera(leu) {
+  if (leu) {
+    // continua na fila: se o Zepp voltar, chega de novo pelo mesmo número e não duplica
+    tentar(() => localStorage.setItem(FILA, JSON.stringify(fila().map((x) => (x.id === camera.id ? Object.assign({}, x, { cam: 1 }) : x)))))
+    contarFila()
+    if (aLer.length) return abrirCamera()
+  }
+  camera = null
+  acender(false)
+  mostrar()
+}
+function telaCamera() {
+  const nome = cabe(camera.r.n || PROVA, 24)
+  const cabeca = aLer.length > 1 ? nome : 'Aponte a câmera'
+  const codigo = SITE + codigoCamera(nuvem.chave, camera)
+  const [x, y, lado, margem] = Q ? [32, 4, 416, 14] : [80, 72, 320, 12]
+  if (Q) texto(-38, 40, letra(tr(cabeca), 30, 440), cabeca, VERDE)
+  else texto(38, 32, letra(tr(cabeca), 20, 244), cabeca, VERDE, { x: px(90), w: px(300) })
+  const deu = codigo.length <= MAIOR && tentar(() => {
+    const w = createWidget(widget.QRCODE, { content: codigo, x: px(x + margem), y: px(y + Y + margem), w: px(lado - 2 * margem), h: px(lado - 2 * margem), bg_x: px(x), bg_y: px(y + Y), bg_w: px(lado), bg_h: px(lado), bg_radius: px(16) })
+    if (w) ws.push(w)
+    return !!w
+  })
+  if (!deu) texto(150, 160, Q ? 30 : 22, 'Não consegui montar\no código da câmera.\nAbra o app Zepp.', BRANCO, { text_style: text_style.WRAP })
+  const voltar = () => fecharCamera(false)
+  if (!deu) return botao(Q ? 428 : 392, Q ? 280 : 150, Q ? 62 : 46, 'VOLTAR', BOTAO, BRANCO, voltar, undefined, Q ? 28 : 19)
+  botao(Q ? 428 : 398, Q ? 208 : 122, Q ? 62 : 44, 'VOLTAR', BOTAO, BRANCO, voltar, Q ? 26 : 112, Q ? 28 : 18)
+  botao(Q ? 428 : 398, Q ? 208 : 122, Q ? 62 : 44, 'JÁ ENVIEI', VERDE, 0x000000, () => fecharCamera(true), 246, Q ? 28 : 18)
+}
 function abrirMeus() {
   menu = 'meus'
   pagina = 0
@@ -657,21 +709,29 @@ function telaProvaFim() {
   trilho(VERDE)
   encher(1)
   const como = envio()
+  const pedir = como === 'falta'
   if (Q && como) {
-    const recado = { ok: 'Enviado! Encerre a corrida', indo: 'Enviando pro iPhone...', falta: 'Abra o app Zepp pra enviar' }[como]
+    const recado = { ok: 'Enviado! Encerre a corrida', indo: 'Enviando pro iPhone...', falta: 'Falta enviar os tempos' }[como]
     texto(0, 46, 38, 'Mandou bem!', VERDE)
     texto(44, 38, letra(recado, 29, 450), recado, COR_ENVIO[como], { x: px(10), w: px(460) })
-  } else if (como) texto(56, 40, 26, { ok: 'Enviado!', indo: 'Enviando...', falta: 'Abra o app Zepp' }[como], COR_ENVIO[como])
+  } else if (como) texto(56, 40, 26, { ok: 'Enviado!', indo: 'Enviando...', falta: 'Falta enviar' }[como], COR_ENVIO[como])
   else texto(Q ? 6 : 56, Q ? 54 : 40, Q ? 44 : 30, 'Mandou bem!', VERDE)
   texto(Q ? (como ? 80 : 58) : 92, Q ? (como ? 128 : 150) : 124, Q ? (como ? 144 : 158) : 124, cronometro(r.total), BRANCO, Q ? { font: NUM, x: px(4), w: px(472) } : { font: NUM })
   if (!r.corrida) texto(226, 40, Q ? 34 : 24, 'só nas estações', CINZA)
   else dois(Q ? 208 : 218, cronometro(r.corrida), 'corrida', cronometro(r.estacoes), 'estações')
-  botao(Q ? 316 : 302, Q ? 440 : 260, Q ? 92 : 60, 'VER TEMPOS', VERDE, 0x000000, () => {
+  const verTempos = () => {
     vendo = prova
     pagina = 0
     mostrar()
-  }, undefined, Q ? 42 : 24)
-  if (podeDesfazer()) botao(Q ? 418 : 374, Q ? 300 : 170, Q ? 74 : 50, 'DESFAZER', BOTAO, BRANCO, voltarEtapa, undefined, Q ? 32 : 20)
+  }
+  const desfaz = podeDesfazer()
+  if (pedir) {
+    botao(Q ? 316 : 300, Q ? 440 : 284, Q ? 90 : 56, 'ENVIAR PRO IPHONE', LARANJA, 0x000000, abrirCamera, undefined, Q ? 38 : 22)
+    botao(Q ? 416 : 364, Q ? 214 : 132, Q ? 70 : 44, 'VER TEMPOS', BOTAO, BRANCO, verTempos, Q ? 20 : 104, Q ? 27 : 16)
+    return botao(Q ? 416 : 364, Q ? 214 : 132, Q ? 70 : 44, desfaz ? 'DESFAZER' : 'INÍCIO', BOTAO, BRANCO, desfaz ? voltarEtapa : sair, Q ? 246 : 244, Q ? 27 : 16)
+  }
+  botao(Q ? 316 : 302, Q ? 440 : 260, Q ? 92 : 60, 'VER TEMPOS', VERDE, 0x000000, verTempos, undefined, Q ? 42 : 24)
+  if (desfaz) botao(Q ? 418 : 374, Q ? 300 : 170, Q ? 74 : 50, 'DESFAZER', BOTAO, BRANCO, voltarEtapa, undefined, Q ? 32 : 20)
   else botao(Q ? 418 : 374, Q ? 370 : 210, Q ? 74 : 50, 'OUTRO TREINO', BOTAO, BRANCO, sair, undefined, Q ? 32 : 20)
 }
 function telaTempos(p, fechar) {
@@ -764,8 +824,13 @@ function telaFim() {
   texto(Q ? 18 : 78, Q ? 64 : 50, Q ? 50 : 36, 'Treino feito!')
   dois(Q ? 100 : 150, km(r.metros), 'distância', r.pace ? ritmo(r.pace) : cronometro(r.tempo), r.pace ? 'pace dos tiros' : 'tempo')
   const como = envio()
-  const recado = { ok: 'Enviado pro iPhone!\nPode encerrar a corrida.', indo: 'Enviando pro iPhone...\nEspere um instante.', falta: 'Abra o app Zepp no celular\npra enviar os seus tempos.' }[como]
-  texto(Q ? 214 : 244, Q ? 96 : 70, Q ? 28 : 21, recado || 'Encerre a corrida no relógio.\nEla vai pro app sozinha.', recado ? COR_ENVIO[como] : CINZA, { text_style: text_style.WRAP })
+  const recado = { ok: 'Enviado pro iPhone!\nPode encerrar a corrida.', indo: 'Enviando pro iPhone...\nEspere um instante.', falta: 'Os seus tempos ainda\nestão só no relógio.' }[como]
+  const pedir = como === 'falta'
+  texto(Q ? (pedir ? 200 : 214) : pedir ? 232 : 244, Q ? (pedir ? 84 : 96) : pedir ? 60 : 70, Q ? 28 : 21, recado || 'Encerre a corrida no relógio.\nEla vai pro app sozinha.', recado ? COR_ENVIO[como] : CINZA, { text_style: text_style.WRAP })
+  if (pedir) {
+    botao(Q ? 296 : 300, Q ? 440 : 284, Q ? 90 : 56, 'ENVIAR PRO IPHONE', LARANJA, 0x000000, abrirCamera, undefined, Q ? 38 : 22)
+    return botao(Q ? 398 : 364, Q ? 370 : 210, Q ? 78 : 46, 'OUTRO TREINO', BOTAO, BRANCO, sair, undefined, Q ? 32 : 19)
+  }
   if (plano.chave === 'teste1') texto(Q ? 322 : 318, Q ? 34 : 28, Q ? 24 : 17, 'teste: parou ' + teste.buraco + ' s · saiu ' + teste.saidas + '×', AZUL)
   botao(Q ? 384 : 360, Q ? 430 : 250, Q ? 96 : 56, 'OUTRO TREINO', BOTAO, BRANCO, sair, undefined, Q ? 38 : 24)
 }
@@ -773,6 +838,7 @@ function telaFim() {
 /** O que tem que estar na tela agora: [nome, função que desenha] */
 function qualTela(e) {
   if (contagem) return ['contagem' + contagem.fim, telaContagem]
+  if (camera) return ['camera' + camera.id + camera.r.l.length, telaCamera]
   if (prova) {
     if (vendo) return ['tempos' + pagina, () => telaTempos(vendo, () => (vendo = null))]
     const d = podeDesfazer() ? 'd' : ''
@@ -784,7 +850,7 @@ function qualTela(e) {
   if (menu === 'meus') return ['meus' + pagina + aviso + (nuvem.codigo || '') + !!nuvem.ligado + versao, telaMeus]
   if (menu === 'hyrox') return ['hyrox', telaHyrox]
   if (menu === 'ultima') return ['ultima' + pagina, () => telaTempos(ultima(), () => (menu = 'hyrox'))]
-  return ['inicio' + (dados.d === null) + versao + '-' + naFila, telaInicio]
+  return ['inicio' + (dados.d === null) + versao + (envio() === 'falta'), telaInicio]
 }
 function telaEspera() {
   titulo('FLOWRITMO')
