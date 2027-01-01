@@ -3,7 +3,7 @@ name: Relógio (teste)
 on:
   workflow_dispatch:
   push:
-    branches: [relogio, hyrox-livre]
+    branches: [relogio]
 concurrency:
   group: relogio
   cancel-in-progress: true

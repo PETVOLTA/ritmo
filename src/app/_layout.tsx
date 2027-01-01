@@ -24,6 +24,7 @@ import { amazfitStatus, buscarResultadosAmazfit, enviarTreinosAmazfit } from '@/
 import { importZepp, setZeppConnected, zeppStatus } from '@/lib/zepp';
 import { identificarTreinos } from '@/lib/tipo-db';
 import { C } from '@/lib/theme';
+import { iniciarDemo } from './demo';
 import { useData } from '@/lib/useData';
 import { syncWatchPlans } from '@/lib/watch-sync';
 
@@ -171,6 +172,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
+    if (ready) iniciarDemo();
   }, [ready]);
 
   if (!ready) return null;

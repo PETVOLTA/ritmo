@@ -1,0 +1,85 @@
+name: Telas do iPhone (teste)
+on:
+  push:
+    branches: [telas, hyrox-telas]
+concurrency:
+  group: telas
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  telas:
+    runs-on: macos-26-intel
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: |
+          XCODE=$(ls -d /Applications/Xcode_26.*.app | grep -viE "beta|candidate" | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+      - run: npm ci
+      - id: app
+        uses: actions/cache/restore@v4
+        with:
+          path: pronto
+          key: app-sim-${{ hashFiles('package-lock.json', 'app.json', 'plugins/**', 'modules/**') }}
+      - if: steps.app.outputs.cache-hit != 'true'
+        run: npx expo prebuild --platform ios --clean --no-install
+      - if: steps.app.outputs.cache-hit != 'true'
+        run: cd ios && (pod install || (sleep 20; pod install) || (sleep 20; pod install))
+      - name: Compilar para o simulador
+        if: steps.app.outputs.cache-hit != 'true'
+        run: |
+          WS=$(ls -d ios/*.xcworkspace | head -1); SC=$(basename "$WS" .xcworkspace)
+          xcodebuild -workspace "$WS" -scheme "$SC" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES ARCHS=$(uname -m) build > sim.log 2>&1 || {
+            grep -n -E "error:|BUILD" sim.log | grep -v YES_ERROR | sort -u | head -60; tail -30 sim.log; exit 1; }
+          mkdir -p pronto && cp -R build/Build/Products/Release-iphonesimulator/*.app pronto/
+      - if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: pronto
+          key: app-sim-${{ hashFiles('package-lock.json', 'app.json', 'plugins/**', 'modules/**') }}
+      - name: Só o código das telas (app já montado)
+        if: steps.app.outputs.cache-hit == 'true'
+        run: |
+          APP=$(ls -d pronto/*.app | head -1)
+          npx expo export:embed --platform ios --dev false --entry-file node_modules/expo-router/entry.js --bundle-output "$APP/main.jsbundle" --assets-dest "$APP"
+          ls -la "$APP/main.jsbundle"
+      - name: Passear pelas telas
+        timeout-minutes: 35
+        run: |
+          mkdir -p telas
+          APP=$(ls -d pronto/*.app | head -1)
+          xcrun simctl list devices available | grep iPhone
+          roda() {
+            ID=$(xcrun simctl list devices available | grep -F "$1" | head -1 | grep -oE '[0-9A-F-]{36}'); [ -n "$ID" ] || { echo "sem $1"; return; }
+            xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b >/dev/null; sleep 60
+            xcrun simctl ui "$ID" appearance dark || true
+            xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+            xcrun simctl install "$ID" "$APP"
+            xcrun simctl privacy "$ID" grant location-always com.flowritmo.app
+            pkill -f fotografo.py; ID="$ID" PRE="$2" python3 scripts/fotografo.py &
+            ( while true; do xcrun simctl location "$ID" start --speed=4 --interval=1 48.8584,2.2945 48.8784,2.2945 48.8784,2.3345; sleep 900; done ) &
+            L=$!
+            xcrun simctl launch --console-pty "$ID" com.flowritmo.app > "log-$2.txt" 2>&1 &
+            P=$!; Q=$L; touch "sys-$2.txt"
+            for i in $(seq 70); do sleep 3; grep -aqE '\[demo\] (FIM|ERRO)' "log-$2.txt" && break; [ -f "telas/$2-FIM.png" ] && break; done
+            xcrun simctl io "$ID" screenshot "telas/$2-ultima.png"
+            grep -ahoE '\[demo\].*' "log-$2.txt" "sys-$2.txt" | awk '!v[$0]++'
+            pkill -f fotografo.py; kill $P $Q 2>/dev/null; xcrun simctl shutdown "$ID"
+          }
+          set +e
+          roda "iPhone 16e" e16
+          pkill -f fotografo.py; pkill -f 'simctl location'; pkill sleep
+          exit 0
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir pub && cp telas/*.png telas/*.txt log-*.txt sys-*.txt pub/ || true
+          cd pub && git init -q -b iphone-telas && git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Telas do iPhone"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" iphone-telas
