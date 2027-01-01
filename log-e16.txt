@@ -1,0 +1,39 @@
+2027-01-01 19:42:58.389 FLOWRITMO[8170:32432] You've implemented -[<UIApplicationDelegate> application:didReceiveRemoteNotification:fetchCompletionHandler:], but you still need to add "remote-notification" to the list of your supported UIBackgroundModes in your Info.plist.
+2027-01-01 19:42:58.391 FLOWRITMO[8170:32432] _setUpFeatureFlags called with release level 2
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+W0101 19:43:01.603718 189169664 ReactInstance.cpp:312] ReactInstance: evaluateJavaScript() with JS bundle
+Received activity update: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846, active
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+I0101 19:44:26.244493 189169664 UIManagerBinding.cpp:150] instanceHandle is null, event of type topRegionChangeStart will be dropped
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Updating activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+Stopping activity with id: 0ED6802A-1A4F-4481-ABDA-F8E8316AA846
+com.flowritmo.app: 8170
