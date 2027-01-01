@@ -16,7 +16,7 @@ import { getProfile, saveProfile } from '@/lib/db';
 import { useData } from '@/lib/useData';
 import { comAquecimento, livreComAquecimento, metrosAquecimento, temAquecimento } from '@/lib/warmup';
 import { aquecimentoEscolhido, distText, escolherAquecimento, etapasDoAquecimento, getWorkout, listWorkouts, selectWorkout, selectedWorkoutId, totals } from '@/lib/workouts';
-import { fmtDuration, fmtKm, fmtPace, fmtSpeed, maxSpeed } from '@/lib/geo';
+import { estimateCalories, fmtDuration, fmtKm, fmtPace, fmtSpeed, maxSpeed } from '@/lib/geo';
 import * as rec from '@/lib/recorder';
 import { C, F, S } from '@/lib/theme';
 import { ACTIVITY_TYPES, isPaceType, typeLabel, type ActivityType } from '@/lib/types';
@@ -135,16 +135,23 @@ function Inicio() {
   const outra = mais.find((t) => t.key === r.type);
   const abrirMais = () =>
     ActionSheetIOS.showActionSheetWithOptions(
-      { title: 'Modalidade', options: ['Cancelar', ...mais.map((t) => t.label)], cancelButtonIndex: 0, userInterfaceStyle: 'dark' },
+      {
+        title: 'Modalidade',
+        message: 'HYROX livre marca só o tempo. Para marcar cada estação, use Treino montado.',
+        options: ['Cancelar', 'HYROX livre', ...mais.map((t) => (t.key === 'workout' ? 'Funcional' : t.label))],
+        cancelButtonIndex: 0,
+        userInterfaceStyle: 'dark',
+      },
       (i) => {
-        if (i > 0) rec.setType(mais[i - 1].key);
+        if (i === 1) rec.setType('workout', true);
+        if (i > 1) rec.setType(mais[i - 2].key);
       },
     );
 
   const acc = r.gpsAccuracy;
   const gpsOk = acc != null && acc <= 20;
   const cor = workout ? AZUL : C.neon;
-  const nome = r.type === 'gym' ? 'Academia' : r.type === 'workout' ? 'Funcional / Hyrox' : `${typeLabel(r.type)} livre`;
+  const nome = r.type === 'gym' ? 'Academia' : r.hyrox ? 'HYROX livre' : r.type === 'workout' ? 'Funcional' : `${typeLabel(r.type)} livre`;
   const falta = montado && !workout;
   const alturaMapa = Math.max(170, win.height - insets.top - insets.bottom - (podeAquecer ? 366 : workout ? 330 : 298));
 
@@ -246,7 +253,7 @@ function Inicio() {
           {PRINCIPAIS.map((k) => (
             <Opcao key={k} label={typeLabel(k)} active={r.type === k} onPress={() => rec.setType(k)} />
           ))}
-          <Opcao label={outra ? outra.label.replace('Funcional / Hyrox', 'Funcional') : 'Mais'} active={!!outra} onPress={abrirMais} accessibilityHint="Trilha, esteira, funcional e academia" />
+          <Opcao label={r.hyrox ? 'HYROX' : outra ? outra.label.replace('Funcional / Hyrox', 'Funcional') : 'Mais'} active={!!outra} onPress={abrirMais} accessibilityHint="HYROX livre, trilha, esteira, funcional e academia" />
         </Row>
       )}
 
@@ -304,7 +311,7 @@ function Inicio() {
           <LiveMap />
         </View>
       ) : null}
-      {!gpsType && !falta ? <Text style={{ color: C.muted, textAlign: 'center', fontWeight: '600', paddingTop: 8 }}>Grava só o tempo, sem mapa nem distância.</Text> : null}
+      {!gpsType && !falta ? <Text style={{ color: C.muted, textAlign: 'center', fontWeight: '600', paddingTop: 8 }}>{r.hyrox ? 'Só o tempo do treino, sem marcar estações. No fim, a imagem sai pronta para postar.' : 'Grava só o tempo, sem mapa nem distância.'}</Text> : null}
 
       {counting ? <Countdown subtitle={workout ? workout.name : nome} onDone={() => void begin()} onCancel={() => setCounting(false)} /> : null}
     </ScrollView>
@@ -420,7 +427,7 @@ function LiveView({ onFinish, gpsType }: { onFinish: () => void; gpsType: boolea
         ) : null}
 
         <View style={{ alignItems: 'center' }}>
-          <Label>Tempo</Label>
+          <Label>{r.hyrox ? 'HYROX livre' : 'Tempo'}</Label>
           <Text style={[F.hero, { color: paused ? C.muted : C.neon, fontSize: 84 }]} adjustsFontSizeToFit numberOfLines={1}>
             {fmtDuration(t)}
           </Text>
@@ -454,6 +461,11 @@ function LiveView({ onFinish, gpsType }: { onFinish: () => void; gpsType: boolea
               </Text>
             ) : null}
           </>
+        ) : r.hyrox ? (
+          <View style={{ alignItems: 'center' }}>
+            <Text style={[F.big, { color: C.white }]}>{Math.round(estimateCalories('workout', 0, t, getProfile().weight))}</Text>
+            <Text style={{ color: C.muted, fontWeight: '700' }}>kcal estimadas</Text>
+          </View>
         ) : (
           <RestTimer />
         )}

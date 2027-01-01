@@ -9,8 +9,9 @@ import { NUM_FONT } from '@/components/ShareCards';
 import { MARCA } from '@/lib/marca-path';
 import { C } from '@/lib/theme';
 
-export type CleanKind = 'lateral' | 'lateralrota' | 'rota3' | 'coluna' | 'grade' | 'linha' | 'etiqueta';
-export const CLEAN: { key: CleanKind; label: string; rota?: boolean }[] = [
+export type CleanKind = 'lateral' | 'lateralrota' | 'rota3' | 'coluna' | 'grade' | 'linha' | 'etiqueta' | 'hyrox';
+export const CLEAN: { key: CleanKind; label: string; rota?: boolean; hyrox?: boolean }[] = [
+  { key: 'hyrox', label: 'HYROX', hyrox: true },
   { key: 'rota3', label: 'Trajeto + números', rota: true },
   { key: 'lateralrota', label: 'Lateral + trajeto', rota: true },
   { key: 'lateral', label: 'Lateral' },
@@ -198,6 +199,22 @@ export function CleanCard({ kind, stats, coords, story, soLobo, dia, data, desta
           </Meio>
         );
       }
+      case 'hyrox':
+        return (
+          <View style={{ flex: 1, justifyContent: 'flex-end', paddingHorizontal: 28, paddingBottom: story ? 92 : 34 }}>
+            <Marca s={19} lobo={48} soLobo={soLobo} />
+            <Text style={{ color: C.white, fontSize: 46, lineHeight: 56, fontWeight: '900', letterSpacing: -1, marginTop: story ? 20 : 10 }}>HYROX</Text>
+            <Text style={{ color: C.white, fontSize: 14, lineHeight: 19, fontWeight: '700' }}>{dia + ' · ' + data}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: NUM_FONT, color: C.neon, fontSize: 92, lineHeight: 100, marginTop: 6, paddingRight: 8 }}>
+              {destaque}
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 26, marginTop: 8 }}>
+              {stats.slice(1, 4).map((s) => (
+                <Numero key={s[0]} s={s} align="flex-start" />
+              ))}
+            </View>
+          </View>
+        );
       case 'etiqueta':
         return (
           <Meio>

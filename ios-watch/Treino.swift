@@ -37,6 +37,9 @@ final class Treino: NSObject, ObservableObject {
     @Published var guia: Guia?
     /// Só no Cross
     @Published var cross: SessaoCross?
+    /// HYROX livre: só o tempo, sem etapas
+    var hyroxLivre: Bool { modalidade == .hyrox && prova == nil && cross == nil }
+    private static let lugarLivre = "hyroxLivre"
     private var crossAntes: Double?
     @Published var erro: String?
 
@@ -175,6 +178,7 @@ final class Treino: NSObject, ObservableObject {
             prova?.guardar()
             guia?.guardar()
             cross?.guardar()
+            if hyroxLivre { UserDefaults.standard.set(true, forKey: Self.lugarLivre) }
             WKInterfaceDevice.current().play(.start)
             b.beginCollection(withStart: agora) { ok, e in
                 guard !ok else { return }
@@ -262,6 +266,7 @@ final class Treino: NSObject, ObservableObject {
             guard let s else { return }
             DispatchQueue.main.async {
                 let guardada = Prova.guardada(), guiada = Guia.guardada(), doCross = SessaoCross.guardada()
+                let livre = UserDefaults.standard.bool(forKey: Self.lugarLivre)
                 self.limpar()
                 self.modalidade = Modalidade(config: s.workoutConfiguration)
                 if self.modalidade == .hyrox, guardada == nil, let doCross {
@@ -275,7 +280,9 @@ final class Treino: NSObject, ObservableObject {
                     self.guia = guiada
                     guiada.guardar()
                 }
-                if self.modalidade == .hyrox {
+                if self.modalidade == .hyrox, livre {
+                    UserDefaults.standard.set(true, forKey: Self.lugarLivre)
+                } else if self.modalidade == .hyrox {
                     self.prova = guardada ?? Prova(divisao: .openM, formato: .completo)
                     self.prova?.guardar()
                 }
@@ -456,6 +463,7 @@ final class Treino: NSObject, ObservableObject {
                 "FlowritmoPausas": pausas(b.workoutEvents, fim),
             ]
             if let prova { marcas.merge(prova.marcas) { $1 } }
+            if hyroxLivre { marcas["FlowritmoHyroxLivre"] = "1" }
             if let m = cross?.paraSaude(tempoFinal) { marcas["FlowritmoCross"] = m }
             if let g = guia, !g.trechos.isEmpty, let m = g.paraSaude { marcas["FlowritmoPlano"] = m }
             try? await b.addMetadata(marcas)
@@ -551,7 +559,7 @@ final class Treino: NSObject, ObservableObject {
             if km > 0 { parciais = [Parcial(km: km, segundos: 0)] }
             return
         }
-        guard prova == nil, guia == nil, cross == nil, km > (parciais.last?.km ?? 0) else { return } // no HYROX e nos treinos guiados quem conta são as etapas
+        guard prova == nil, guia == nil, cross == nil, !hyroxLivre, km > (parciais.last?.km ?? 0) else { return } // no HYROX e nos treinos guiados quem conta são as etapas
         let p = Parcial(km: km, segundos: t - tempoUltimoKm)
         tempoUltimoKm = t
         parciais.append(p)
@@ -596,6 +604,7 @@ final class Treino: NSObject, ObservableObject {
         cross = nil
         crossAntes = nil
         SessaoCross.esquecer()
+        UserDefaults.standard.removeObject(forKey: Self.lugarLivre)
         relogio?.invalidate()
         relogio = nil
         medidaEm = .distantPast

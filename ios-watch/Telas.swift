@@ -9,7 +9,7 @@ struct Raiz: View {
             switch t.fase {
             case .parado: Inicio()
             case .contagem: Contagem()
-            case .ativo, .pausado: if t.cross != nil { AoVivoCross() } else if t.prova != nil { AoVivoHyrox() } else if t.guia != nil { AoVivoGuia() } else { AoVivo() }
+            case .ativo, .pausado: if t.cross != nil { AoVivoCross() } else if t.prova != nil { AoVivoHyrox() } else if t.guia != nil { AoVivoGuia() } else if t.hyroxLivre { AoVivoLivre() } else { AoVivo() }
             case .salvando: Espera()
             case .resumo: Resumo()
             }
@@ -84,7 +84,7 @@ struct Contagem: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Text(t.guia?.plano.nome ?? t.prova?.plano?.nome ?? t.modalidade.nome).lineLimit(1).font(.headline).foregroundStyle(Cor.apagado)
+            Text(t.guia?.plano.nome ?? t.prova?.plano?.nome ?? (t.hyroxLivre ? "HYROX livre" : t.modalidade.nome)).lineLimit(1).font(.headline).foregroundStyle(Cor.apagado)
             Text("\(n)")
                 .font(.system(size: 88, weight: .black, design: .rounded))
                 .foregroundStyle(Cor.neon)
@@ -322,7 +322,13 @@ struct Resumo: View {
                 Label(t.salvandoAinda ? "Terminando de salvar…" : "Treino salvo", systemImage: t.salvandoAinda ? "clock.fill" : "checkmark.circle.fill")
                     .font(.headline)
                     .foregroundStyle(Cor.neon)
-                if let s = t.cross { ResumoCross(s: s) } else if let p = t.prova { ResumoHyrox(p: p) } else {
+                if let s = t.cross { ResumoCross(s: s) } else if let p = t.prova { ResumoHyrox(p: p) } else if t.hyroxLivre {
+                    Text("HYROX LIVRE").font(.system(size: 13, weight: .heavy)).foregroundStyle(Cor.apagado)
+                    Text(Formato.tempo(t.tempoFinal))
+                        .font(.system(size: 46, weight: .black, design: .rounded).monospacedDigit())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                } else {
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
                     Text(Formato.km(t.distancia)).font(.system(size: 44, weight: .black, design: .rounded).monospacedDigit())
                     Text("km").font(.headline)

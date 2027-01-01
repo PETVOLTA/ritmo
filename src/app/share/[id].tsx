@@ -33,7 +33,7 @@ import { activityEfforts, getActivity, getGuided, getTrack, kvGet, kvSet } from 
 import { listWorkouts } from '@/lib/workouts';
 import { bestEfforts, elevationGain, fmtDuration, fmtKm, fmtPace, fmtSpeed, paceFrom, previewCoords, sliceTrack, splits, trackTotals } from '@/lib/geo';
 import { C, S } from '@/lib/theme';
-import { isPaceType, typeLabel } from '@/lib/types';
+import { ehHyroxLivre, isPaceType, typeLabel } from '@/lib/types';
 import { fmtDateShort } from '@/lib/useData';
 
 type Template = CleanKind | 'chao' | 'trajeto' | 'gigante' | 'peito' | 'sticker' | 'combo' | 'dark' | 'photo' | 'splits' | 'pr' | 'marcas' | 'treino';
@@ -52,7 +52,9 @@ export default function Share() {
   const guided = useMemo(() => getGuided(id), [id]);
   const prs = useMemo(() => activityEfforts(id).filter((e) => e.rank === 1), [id]);
   const fullCoords = useMemo(() => previewCoords(track, 600), [track]);
+  const hyroxLivre = useMemo(() => !!a && ehHyroxLivre(a), [a]);
   const [tpl, setTpl] = useState<Template>(() =>
+    hyroxLivre ? 'hyrox' :
     params.tpl === 'pr' && prs.length ? 'pr' : prs.length ? 'pr' : 'chao',
   );
   const [format, setFormat] = useState<Format>('story');
@@ -129,7 +131,7 @@ export default function Share() {
   }));
   const pr = prs[Math.min(prIdx, prs.length - 1)];
   const n: ShareNumbers = {
-    kind: typeLabel(a.type),
+    kind: hyroxLivre ? 'HYROX' : typeLabel(a.type),
     time: fmtDuration(time),
     dist: hasDist ? fmtKm(dist) : null,
     pace: hasDist ? (paceType ? `${fmtPace(paceFrom(dist, time))} /km` : `${fmtSpeed(dist / Math.max(1, time))} km/h`) : null,
@@ -257,7 +259,7 @@ export default function Share() {
         return (
           <View style={{ flex: 1, backgroundColor: C.bg, padding: 22, justifyContent: 'space-between' }}>
             <View>
-              <Text style={{ color: C.neon, fontSize: 11, fontWeight: '900', letterSpacing: 1.5 }}>{typeLabel(a.type).toUpperCase()}</Text>
+              <Text style={{ color: C.neon, fontSize: 11, fontWeight: '900', letterSpacing: 1.5 }}>{hyroxLivre ? 'TREINO LIVRE' : typeLabel(a.type).toUpperCase()}</Text>
               <Text style={{ color: C.white, fontSize: 20, fontWeight: '900' }} numberOfLines={2}>
                 {a.title}
               </Text>
@@ -366,7 +368,7 @@ export default function Share() {
       <View style={{ alignSelf: 'stretch', gap: S.sm }}>
         <Label>Modelo</Label>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: S.sm }}>
-          {CLEAN.filter((m) => !m.rota || coords.length > 1).map((m) => (
+          {CLEAN.filter((m) => (m.hyrox ? hyroxLivre : !m.rota || coords.length > 1)).map((m) => (
             <Chip key={m.key} label={m.label} active={tpl === m.key} onPress={() => setTpl(m.key)} />
           ))}
           <Chip label={coords.length > 1 ? 'Chão 3D' : 'Tempo neon'} active={tpl === 'chao'} onPress={() => setTpl('chao')} />
