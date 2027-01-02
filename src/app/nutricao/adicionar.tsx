@@ -34,7 +34,7 @@ export default function Adicionar() {
 
   const busca = texto.trim().length > 0;
   const dados = useMemo(() => {
-    if (busca) return buscar(texto, d.meus);
+    if (busca) return buscar(texto, d.meus, 40, d.rec.map((r) => r.a.ref));
     if (lista === 'recentes') return d.rec.map((r) => r.a);
     if (lista === 'favoritos') return d.fav.flatMap((r) => buscarPorRef(r) ?? []);
     return d.meus.filter((a) => (a.fonte === 'Receita') === (lista === 'receitas'));

@@ -136,7 +136,7 @@ export type Alimento = Macros & {
   medidas?: Medida[];
   /** unidade da base: valores por 100 g ou por 100 ml (rótulo de bebida) */
   unidade?: 'g' | 'ml';
-  fonte: 'TACO' | 'USDA' | 'Open Food Facts' | 'Você' | 'Receita';
+  fonte: 'TACO' | 'IBGE' | 'USDA' | 'Open Food Facts' | 'Você' | 'Receita';
 };
 /** Uma unidade da medida e quanto ela pesa (g, ou ml quando a base do alimento é ml). */
 export type Medida = { nome: string; g: number };
@@ -167,6 +167,271 @@ export const MEDIDAS: Record<string, Medida[]> = {
   u4: [{ nome: 'pegador', g: 110 }],
   u5: [{ nome: 'dose', g: 30 }],
   u6: [{ nome: 'colher de sopa', g: 15 }],
+  'i8570107': [{ nome: 'colher de servir', g: 60 }, { nome: 'prato raso', g: 250 }],
+  'i8579006': [{ nome: 'prato raso', g: 250 }],
+  'i8505401': [{ nome: 'colher de servir', g: 50 }],
+  'i8579004': [{ nome: 'colher de servir', g: 60 }],
+  'i8579005': [{ nome: 'colher de servir', g: 60 }],
+  'i8507401': [{ nome: 'colher de servir', g: 60 }],
+  'i8506301': [{ nome: 'colher de servir', g: 60 }, { nome: 'prato raso', g: 250 }],
+  'i8502701': [{ nome: 'colher de servir', g: 60 }, { nome: 'prato raso', g: 250 }],
+  'i8501402': [{ nome: 'espiga', g: 100 }],
+  'i6300707': [{ nome: 'colher de servir', g: 60 }],
+  'i8500919': [{ nome: 'pegador', g: 110 }, { nome: 'prato raso', g: 250 }],
+  'i6503401-8': [{ nome: 'pegador', g: 110 }],
+  'i6503401-9': [{ nome: 'pegador', g: 110 }],
+  'i6503401-10': [{ nome: 'pegador', g: 110 }],
+  'i6504802': [{ nome: 'pacote preparado', g: 280 }],
+  'i8500906': [{ nome: 'unidade', g: 60 }],
+  'i8500909': [{ nome: 'escumadeira', g: 90 }],
+  'i8500913': [{ nome: 'unidade', g: 80 }],
+  'i6503501': [{ nome: 'colher de servir', g: 60 }],
+  'i8501503': [{ nome: 'colher de sopa', g: 8 }, { nome: 'punhado', g: 25 }],
+  'i6400401-4': [{ nome: 'unidade média', g: 150 }],
+  'i6400401-5': [{ nome: 'porção', g: 100 }],
+  'i6400501-2': [{ nome: 'pedaço', g: 70 }],
+  'i8506601': [{ nome: 'colher de servir', g: 60 }],
+  'i8500218': [{ nome: 'fatia', g: 80 }],
+  'i8500217': [{ nome: 'colher de servir', g: 60 }],
+  'i8507001': [{ nome: 'colher de servir', g: 60 }],
+  'i8503203': [{ nome: 'concha', g: 130 }, { nome: 'cumbuca', g: 250 }],
+  'i6301603': [{ nome: 'concha', g: 100 }],
+  'i6303001': [{ nome: 'colher de servir', g: 50 }],
+  'i6503605': [{ nome: 'colher de servir', g: 50 }],
+  'i6500301': [{ nome: 'colher de sopa', g: 10 }],
+  'i6504601': [{ nome: 'colher de sopa', g: 12 }],
+  'i6501301': [{ nome: 'colher de sopa', g: 8 }],
+  'i6501510': [{ nome: 'colher de sopa', g: 12 }],
+  'i6501516': [{ nome: 'unidade média', g: 80 }],
+  'i6501505': [{ nome: 'taça', g: 120 }],
+  'i6304201': [{ nome: 'xícara', g: 10 }],
+  'i8506001': [{ nome: 'colher de sopa', g: 15 }],
+  'i6600501': [{ nome: 'punhado', g: 25 }],
+  'i6600601': [{ nome: 'punhado', g: 25 }],
+  'i6602201': [{ nome: 'punhado', g: 25 }],
+  'i6600301': [{ nome: 'unidade', g: 10 }],
+  'i6700304': [{ nome: 'colher de servir', g: 40 }],
+  'i6704201-7': [{ nome: 'unidade', g: 40 }],
+  'i6704201-2': [{ nome: 'unidade', g: 40 }],
+  'i6704201-5': [{ nome: 'unidade', g: 40 }],
+  'i6705001-7': [{ nome: 'colher de servir', g: 40 }],
+  'i8578404': [{ nome: 'colher de servir', g: 40 }],
+  'i6704101-7': [{ nome: 'colher de servir', g: 40 }],
+  'i6704301-2': [{ nome: 'colher de servir', g: 40 }],
+  'i6705201-2': [{ nome: 'colher de servir', g: 40 }],
+  'i6705201-7': [{ nome: 'colher de servir', g: 40 }],
+  'i6705401-7': [{ nome: 'colher de servir', g: 40 }],
+  'i6705401-5': [{ nome: 'fatia', g: 30 }],
+  'i6401101-7': [{ nome: 'colher de servir', g: 40 }],
+  'i6401201-7': [{ nome: 'colher de servir', g: 40 }],
+  'i6700901-7': [{ nome: 'colher de servir', g: 40 }],
+  'i6705701-7': [{ nome: 'colher de sopa', g: 15 }],
+  'i6700701-2': [{ nome: 'colher de servir', g: 40 }],
+  'i6701704-7': [{ nome: 'colher de servir', g: 40 }],
+  'i6700601-7': [{ nome: 'colher de servir', g: 40 }],
+  'i6701401-7': [{ nome: 'colher de servir', g: 40 }],
+  'i6704409-2': [{ nome: 'colher de servir', g: 40 }],
+  'i6702301': [{ nome: 'unidade', g: 120 }],
+  'i6705301': [{ nome: 'unidade', g: 10 }, { nome: 'xícara', g: 70 }],
+  'i7700602': [{ nome: 'unidade', g: 8 }, { nome: 'colher de sopa', g: 20 }],
+  'i7700701': [{ nome: 'unidade', g: 15 }],
+  'i7704001': [{ nome: 'colher de sopa', g: 15 }],
+  'i7010301': [{ nome: 'unidade', g: 10 }],
+  'i8508401': [{ nome: 'prato', g: 80 }],
+  'i8508403': [{ nome: 'colher de servir', g: 50 }],
+  'i8500802': [{ nome: 'colher de servir', g: 60 }],
+  'i6803912': [{ nome: 'colher de sopa', g: 15 }],
+  'i6804501': [{ nome: 'unidade', g: 8 }],
+  'i6807401': [{ nome: 'unidade', g: 110 }],
+  'i6809901': [{ nome: 'xícara', g: 140 }],
+  'i8507801': [{ nome: 'tigela 300 ml', g: 300 }, { nome: 'tigela 500 ml', g: 500 }],
+  'i8504401': [{ nome: 'taça', g: 150 }],
+  'i6902401': [{ nome: 'punhado', g: 30 }],
+  'i7104301-7': [{ nome: 'colher de servir', g: 60 }, { nome: 'colher de sopa', g: 25 }],
+  'i7104301-8': [{ nome: 'colher de servir', g: 60 }],
+  'i8100201-4': [{ nome: 'pedaço', g: 60 }],
+  'i8100201-5': [{ nome: 'pedaço', g: 60 }],
+  'i8500213': [{ nome: 'colher de servir', g: 50 }],
+  'i8503801': [{ nome: 'fatia', g: 35 }, { nome: 'porção', g: 150 }],
+  'i7702604': [{ nome: 'unidade', g: 30 }],
+  'i8571110': [{ nome: 'colher de servir', g: 70 }],
+  'i8571111': [{ nome: 'colher de servir', g: 70 }],
+  'i7102801': [{ nome: 'pedaço', g: 100 }],
+  'i7101901-2': [{ nome: 'fatia', g: 40 }],
+  'i7105601-4': [{ nome: 'pedaço', g: 100 }],
+  'i7105402-4': [{ nome: 'pedaço', g: 100 }],
+  'i7107204': [{ nome: 'concha', g: 130 }],
+  'i8500210': [{ nome: 'pedaço', g: 10 }],
+  'i8101005': [{ nome: 'fatia', g: 10 }],
+  'i7104101-4': [{ nome: 'pedaço', g: 100 }],
+  'i7104101-5': [{ nome: 'pedaço', g: 100 }],
+  'i7800302-5': [{ nome: 'pedaço', g: 80 }],
+  'i7800302-13': [{ nome: 'pedaço', g: 80 }],
+  'i7800401-8': [{ nome: 'porção', g: 120 }],
+  'i7800401-9': [{ nome: 'porção', g: 120 }],
+  'i7800402-5': [{ nome: 'filé médio', g: 100 }],
+  'i7800701-4': [{ nome: 'unidade', g: 35 }],
+  'i7800701-5': [{ nome: 'unidade', g: 35 }],
+  'i7801101-2': [{ nome: 'colher de servir', g: 60 }],
+  'i7801301-2': [{ nome: 'unidade', g: 30 }],
+  'i7800901-2': [{ nome: 'unidade', g: 25 }],
+  'i8571113': [{ nome: 'colher de servir', g: 70 }],
+  'i8571112': [{ nome: 'colher de servir', g: 70 }],
+  'i7802901-4': [{ nome: 'unidade', g: 22 }],
+  'i7802902-4': [{ nome: 'unidade', g: 100 }],
+  'i8101101-3': [{ nome: 'unidade', g: 56 }],
+  'i7801801-4': [{ nome: 'fatia grossa', g: 40 }],
+  'i8102801': [{ nome: 'fatia', g: 15 }],
+  'i7802701-4': [{ nome: 'fatia', g: 50 }],
+  'i7802702-4': [{ nome: 'fatia', g: 30 }],
+  'i7803001-5': [{ nome: 'unidade', g: 110 }],
+  'i7803913-4': [{ nome: 'pedaço', g: 100 }],
+  'i8102101-2': [{ nome: 'unidade', g: 50 }],
+  'i7702801': [{ nome: 'unidade', g: 35 }],
+  'i8102204-4': [{ nome: 'gomo', g: 60 }],
+  'i8102501-2': [{ nome: 'fatia', g: 10 }],
+  'i8104001': [{ nome: 'colher de sopa', g: 15 }],
+  'i7400101-3': [{ nome: 'filé médio', g: 120 }],
+  'i7400101-5': [{ nome: 'filé médio', g: 120 }],
+  'i7400101-6': [{ nome: 'filé médio', g: 120 }],
+  'i7400101-13': [{ nome: 'posta', g: 150 }],
+  'i8507101': [{ nome: 'concha', g: 130 }],
+  'i8506401': [{ nome: 'concha', g: 130 }],
+  'i7260101-7': [{ nome: 'unidade média', g: 10 }, { nome: 'porção', g: 100 }],
+  'i7260101-6': [{ nome: 'unidade', g: 20 }],
+  'i7265101-6': [{ nome: 'anel', g: 10 }, { nome: 'porção', g: 100 }],
+  'i7261101-2': [{ nome: 'colher de sopa', g: 20 }],
+  'i7264101-2': [{ nome: 'unidade', g: 12 }],
+  'i8505601': [{ nome: 'concha', g: 130 }],
+  'i8505701': [{ nome: 'colher de servir', g: 60 }],
+  'i8500212': [{ nome: 'unidade', g: 150 }],
+  'i8504201': [{ nome: 'peça', g: 25 }],
+  'i7706302': [{ nome: 'lata drenada', g: 120 }, { nome: 'colher de sopa', g: 20 }],
+  'i7803301-11': [{ nome: 'ovo', g: 55 }],
+  'i7803501-2': [{ nome: 'unidade', g: 10 }],
+  'i8506501': [{ nome: 'unidade (2 ovos)', g: 110 }],
+  'i8507701': [{ nome: 'xícara', g: 150 }],
+  'i7902303': [{ nome: 'copo', g: 200 }],
+  'i7902301': [{ nome: 'copo', g: 200 }],
+  'i7901201': [{ nome: 'pote', g: 170 }],
+  'i7901401': [{ nome: 'pote', g: 170 }],
+  'i7903201': [{ nome: 'colher de sopa', g: 15 }],
+  'i7901505': [{ nome: 'colher de sopa', g: 12 }],
+  'i7902005': [{ nome: 'espeto', g: 60 }, { nome: 'fatia', g: 30 }],
+  'i7902501': [{ nome: 'fatia', g: 20 }],
+  'i7903301': [{ nome: 'colher de sopa', g: 15 }],
+  'i7902801': [{ nome: 'unidade', g: 17 }],
+  'i7902403': [{ nome: 'colher de sopa', g: 8 }],
+  'i7901901': [{ nome: 'fatia', g: 30 }],
+  'i7906001': [{ nome: 'fatia', g: 30 }],
+  'i7906201': [{ nome: 'fatia', g: 30 }],
+  'i8500503': [{ nome: 'copo', g: 200 }],
+  'i8500504': [{ nome: 'copo', g: 200 }],
+  'i8500506': [{ nome: 'copo', g: 200 }],
+  'i8500505': [{ nome: 'copo', g: 200 }],
+  'i8500507': [{ nome: 'copo', g: 200 }],
+  'i6907501': [{ nome: 'copo 300 ml', g: 300 }],
+  'i8501303': [{ nome: 'xícara', g: 150 }, { nome: 'copo', g: 200 }],
+  'i8501305': [{ nome: 'xícara', g: 150 }],
+  'i8501304': [{ nome: 'xícara pequena', g: 50 }],
+  'i8000103': [{ nome: 'unidade', g: 50 }],
+  'i8000201': [{ nome: 'unidade', g: 60 }],
+  'i8006601': [{ nome: 'fatia', g: 25 }],
+  'i8000237': [{ nome: 'unidade', g: 20 }],
+  'i8000240': [{ nome: 'unidade', g: 60 }],
+  'i8003902': [{ nome: 'unidade', g: 50 }],
+  'i8000234': [{ nome: 'fatia', g: 80 }],
+  'i6907401': [{ nome: 'unidade', g: 60 }],
+  'i8570328': [{ nome: 'pão francês', g: 60 }],
+  'i8570330': [{ nome: 'unidade', g: 100 }],
+  'i8500313': [{ nome: 'unidade', g: 100 }],
+  'i8500302': [{ nome: 'unidade', g: 150 }],
+  'i8500303': [{ nome: 'unidade', g: 110 }],
+  'i8500304': [{ nome: 'unidade', g: 130 }],
+  'i8500305': [{ nome: 'unidade', g: 160 }],
+  'i8500307': [{ nome: 'unidade', g: 150 }],
+  'i8500308': [{ nome: 'unidade', g: 180 }],
+  'i8500323': [{ nome: 'unidade', g: 130 }],
+  'i8500315': [{ nome: 'unidade', g: 90 }],
+  'i8500317': [{ nome: 'unidade', g: 90 }],
+  'i8500319': [{ nome: 'unidade', g: 90 }],
+  'i8500914': [{ nome: 'fatia', g: 110 }],
+  'i8500917': [{ nome: 'fatia', g: 130 }],
+  'i8500910': [{ nome: 'unidade', g: 200 }],
+  'i8500223': [{ nome: 'unidade', g: 80 }],
+  'i8500226': [{ nome: 'unidade', g: 80 }],
+  'i8500224': [{ nome: 'unidade', g: 80 }],
+  'i8500227': [{ nome: 'unidade', g: 80 }],
+  'i8500207': [{ nome: 'unidade', g: 60 }],
+  'i8500232': [{ nome: 'unidade', g: 30 }],
+  'i8500228': [{ nome: 'unidade', g: 40 }],
+  'i8003601': [{ nome: 'fatia', g: 120 }],
+  'i8506801': [{ nome: 'fatia', g: 100 }],
+  'i8505901': [{ nome: 'pedaço', g: 150 }],
+  'i8506901': [{ nome: 'colher de servir', g: 60 }],
+  'i7801407': [{ nome: 'concha', g: 130 }, { nome: 'prato fundo', g: 325 }],
+  'i8504501': [{ nome: 'concha', g: 130 }, { nome: 'prato fundo', g: 325 }],
+  'i8507301': [{ nome: 'concha', g: 130 }, { nome: 'prato fundo', g: 325 }],
+  'i8002227': [{ nome: 'pacote pequeno', g: 45 }],
+  'i8002236': [{ nome: 'unidade', g: 6 }],
+  'i8004809': [{ nome: 'unidade', g: 40 }],
+  'i8004201': [{ nome: 'fatia', g: 60 }],
+  'i8004001': [{ nome: 'fatia', g: 60 }],
+  'i8010601': [{ nome: 'fatia', g: 60 }],
+  'i8004601': [{ nome: 'fatia', g: 60 }],
+  'i8004701': [{ nome: 'unidade', g: 50 }],
+  'i8003701': [{ nome: 'unidade', g: 80 }],
+  'i6905001': [{ nome: 'unidade', g: 75 }],
+  'i8003702': [{ nome: 'unidade', g: 20 }],
+  'i6903801': [{ nome: 'unidade', g: 100 }],
+  'i6903701': [{ nome: 'unidade', g: 60 }],
+  'i6903601': [{ nome: 'unidade', g: 20 }],
+  'i6902601': [{ nome: 'fatia', g: 100 }],
+  'i6906001': [{ nome: 'taça', g: 120 }],
+  'i6904202': [{ nome: 'porção', g: 100 }],
+  'i6904203': [{ nome: 'colher de sopa', g: 25 }],
+  'i6903901': [{ nome: 'unidade', g: 40 }],
+  'i6908501': [{ nome: 'unidade', g: 10 }],
+  'i6905901': [{ nome: 'unidade', g: 30 }],
+  'i6900904': [{ nome: 'unidade', g: 30 }],
+  'i6905801': [{ nome: 'pedaço', g: 30 }],
+  'i6910002': [{ nome: 'quadradinho', g: 7 }],
+  'i6900610': [{ nome: 'unidade', g: 5 }],
+  'i6900603': [{ nome: 'unidade', g: 5 }],
+  'i6900601': [{ nome: 'unidade', g: 3 }],
+  'i6905401': [{ nome: 'unidade', g: 20 }],
+  'i6900502': [{ nome: 'unidade', g: 60 }],
+  'i6901001': [{ nome: 'colher de sopa', g: 20 }],
+  'i6907901': [{ nome: 'colher de sopa', g: 20 }],
+  'i6907201': [{ nome: 'unidade', g: 22 }],
+  'i7004802': [{ nome: 'colher de sopa', g: 15 }, { nome: 'sachê', g: 7 }],
+  'i7001501': [{ nome: 'colher de sopa', g: 15 }],
+  'i7010401': [{ nome: 'colher de sopa', g: 12 }],
+  'i7079202': [{ nome: 'colher de sopa', g: 15 }],
+  'i7906501': [{ nome: 'colher de sopa', g: 30 }],
+  'i7905601': [{ nome: 'colher de sopa', g: 15 }],
+  'i7904201': [{ nome: 'ponta de faca', g: 5 }, { nome: 'colher de sopa', g: 12 }],
+  'i6901801': [{ nome: 'gota', g: 0.05 }],
+  'i8200801': [{ nome: 'lata', g: 350 }, { nome: 'copo', g: 200 }],
+  'i8200505': [{ nome: 'lata', g: 350 }, { nome: 'copo', g: 200 }],
+  'i8205901': [{ nome: 'lata', g: 250 }],
+  'i8300201': [{ nome: 'caneca', g: 300 }],
+  'i8304301': [{ nome: 'lata', g: 350 }],
+  'i8302415': [{ nome: 'taça', g: 150 }],
+  'i8301201': [{ nome: 'taça', g: 120 }],
+  'i8303101': [{ nome: 'copo', g: 200 }],
+  'i8301001': [{ nome: 'dose', g: 50 }],
+  'i8300801': [{ nome: 'dose', g: 50 }],
+  'i8301901': [{ nome: 'dose', g: 30 }],
+  'i8202804': [{ nome: 'cuia', g: 200 }],
+  'i8500402': [{ nome: 'copo', g: 200 }],
+  'i8500403': [{ nome: 'copo', g: 200 }],
+  'i8500413': [{ nome: 'copo', g: 200 }],
+  'i8500414': [{ nome: 'copo', g: 200 }],
+  'i8500416': [{ nome: 'copo', g: 200 }],
+  'i8500406': [{ nome: 'copo', g: 200 }],
+  'i8500411': [{ nome: 'copo', g: 200 }],
+  'i8500601': [{ nome: 'copo', g: 200 }],
 };
 
 /** Quantos gramas tem 1 ml. null = não é líquido (não oferece ml). Só óleo, mel e leite condensado fogem de 1. */
@@ -174,12 +439,12 @@ export function gramasPorMl(a: Pick<Alimento, 'nome' | 'fonte' | 'unidade'>): nu
   if (a.unidade === 'ml') return 1;
   const t = semAcento(a.nome);
   if (a.fonte === 'Receita') return null;
-  if (a.fonte === 'TACO' || a.fonte === 'USDA') {
-    if (/\bpo\b|farinha|concentrado|queijo|pao|bolo|canjica|biscoito|chocolate/.test(t)) return null;
+  if (a.fonte === 'TACO' || a.fonte === 'IBGE' || a.fonte === 'USDA') {
+    if (/\bpo\b|farinha|concentrado|queijo|pao|bolo|canjica|biscoito|chocolate|barra|creme/.test(t)) return null;
     if (/^(oleo|azeite)/.test(t)) return 0.92;
     if (/^mel\b/.test(t)) return 1.4;
     if (/^leite condensado/.test(t)) return 1.3;
-    return /^(leite|suco|refrigerante|cerveja|agua de coco|cafe|cha|bebida|caldo de cana|iogurte)\b/.test(t) ? 1 : null;
+    return /^(leite|suco|refresco|refrigerante|cerveja|chope|vinho|espumante|caipirinha|uisque|vodca|licor|energetico|agua de coco|cafe|cappuccino|chimarrao|cha|bebida|caldo de cana|iogurte|vitamina|milk shake)\b/.test(t) ? 1 : null;
   }
   return 1; // digitado ou lido no código: a pessoa escolhe
 }
@@ -210,54 +475,181 @@ export const ALIM: Alimento[] = ALIMENTOS.map(([ref, nome, kcal, p, c, g, fibra]
   fibra,
   medidas: MEDIDAS[ref],
   porcao: MEDIDAS[ref]?.[0].g ?? null,
-  fonte: ref[0] === 't' ? 'TACO' : 'USDA',
+  fonte: ref[0] === 't' ? 'TACO' : ref[0] === 'i' ? 'IBGE' : 'USDA',
 }));
 const porRef = new Map(ALIM.map((a) => [a.ref, a]));
 export const alimentoDaTabela = (ref: string) => porRef.get(ref) ?? null;
 
 export const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 /** Os do dia a dia aparecem primeiro na busca. */
-const COMUNS = new Set(Object.keys(MEDIDAS));
+const COMUNS = new Set(
+  ('t1 t3 t561 t567 t53 t52 t410 t488 t490 t157 t486 t182 t179 t222 t7 t260 t448 t471 u1 u2 u3 u4 u5 u6 t88 t91 t93 t129 t140 t8 t13 t16 t39 t533 t551 t131 t235 t236 t164 t163 t226 t239 t200 t214 t215 t251 t256 t78 t109 t110 t100 t142 t152 t261 t463 t461 t467 t469 t468 t451 t455 t377 t370 t346 t381 t326 t408 t396 t406 t411 t386 t56 t58 t442 t417 t424 t439 t317 t318 t277 t478 t480 t481 t474 t501 t495 t507 t518 t540 t537 t538 t542 t556 t579 t588 t589 t590 t577 t61 t47 t241 t90 t491 t494 u8 u9 u11 u12 u13 u14 u16 i8570107 i8506301 i8502701 i8500919 i6503401-8 i6504802 i8500913 i6503501 i8501503 i6400401-4 i6400501-2 i8500217 i8503203 i6503605 i6500301 i6501516 i6600501 i6602201 i6704201-7 i6705001-7 i6705201-2 i6700901-7 i6701704-7 i6704409-2 i6705301 i7700602 i7010301 i8508401 i8508403 i8500802 i6803912 i8507801 i8504401 i7104301-7 i8100201-4 i8503801 i7702604 i8571110 i8500210 i8101005 i7800302-5 i7800701-4 i7801101-2 i8571113 i7802901-4 i7801801-4 i8102801 i8102101-2 i8102204-4 i7400101-3 i7400101-5 i7260101-7 i8504201 i7706302 i7803301-11 i7803501-2 i8506501 i7902303 i7901201 i7902005 i7902501 i7902403 i7906001 i8500503 i6907501 i8501303 i8501305 i8501304 i8000103 i8006601 i8000237 i8000240 i8000234 i8570328 i8570330 i8500313 i8500302 i8500303 i8500304 i8500323 i8500914 i8500917 i8500223 i8500226 i8500227 i8003601 i8505901 i7801407 i8504501 i8507301 i8002227 i8002236 i8004201 i8004601 i6905001 i6903601 i6902601 i6906001 i6900603 i6900502 i6901001 i6907201 i7004802 i7001501 i7079202 i7906501 i8200801 i8205901 i8302415 i8303101 i8500402 i8500403 i8500414').split(' '),
+);
+/** O primeiro palpite de cada palavra curta: "arroz" é arroz branco, "pão" é pão francês. */
+const PRIMEIROS = new Set('t3 t561 t53 t488 t490 t410 t182 t222 u1 t471 u4 t463 t448 t91 t157 t78 t377 i7104301-7 t551 t214 t109 t7 t478'.split(' '));
 /** Outros nomes que as pessoas digitam. */
 const SINONIMOS: [RegExp, string][] = [
   [/mozarela|mucarela/, 'mussarela mucarela mozarela'],
-  [/tangerina|mexerica/, 'mexerica bergamota tangerina'],
-  [/^mandioca/, 'aipim macaxeira'],
+  [/tangerina|mexerica/, 'mexerica bergamota tangerina ponkan'],
+  [/mandioca/, 'aipim macaxeira'],
   [/^abobora/, 'jerimum moranga'],
+  [/batata baroa/, 'mandioquinha salsa'],
   [/patinho|contra-file|alcatra/, 'bife'],
-  [/^refrigerante cola/, 'coca'],
+  [/^refrigerante cola/, 'coca coca-cola pepsi'],
+  [/^refrigerante zero/, 'coca zero coca-cola'],
+  [/^refrigerante laranja/, 'fanta'],
   [/^peito de frango/, 'file'],
+  [/^peito de frango sem pele cozido/, 'desfiado'],
   [/^cuscuz de milho/, 'cuscuz flocao'],
+  [/^pao frances/, 'pao de sal cacetinho pao careca'],
+  [/^(goma de )?tapioca/, 'beiju'],
+  [/^esfirra/, 'esfiha'],
+  [/^quibe/, 'kibe'],
+  [/^cachorro-quente/, 'hot dog'],
+  [/^cheeseburger/, 'x-salada xburguer sanduiche lanche'],
+  [/^hamburguer \(sand/, 'lanche'],
+  [/^x-egg/, 'x-tudo sanduiche'],
+  [/^misto/, 'pao com queijo e presunto'],
+  [/^panqueca/, 'crepe'],
+  [/^peixe de agua doce/, 'tilapia tambaqui traira'],
+  [/^ovo mexido/, 'ovos mexidos'],
+  [/^guariroba/, 'gueroba gariroba palmito amargo'],
+  [/^cogumelo/, 'champignon shimeji'],
+  [/^feijao-de-corda/, 'feijao verde macassar'],
+  [/^macarrao/, 'espaguete massa'],
+  [/^macarrao com carne/, 'bolonhesa'],
+  [/^pasta de amendoim/, 'manteiga de amendoim'],
+  [/^whey/, 'proteina em po suplemento'],
+  [/^bebida isotonica/, 'gatorade powerade'],
+  [/^energetico/, 'red bull monster'],
+  [/^acai/, 'acai na tigela'],
+  [/^salgadinho de pacote/, 'chips doritos cheetos'],
+  [/^carne de soja/, 'pts'],
+  [/^castanha-do-brasil/, 'castanha do para'],
+  [/^mirtilo/, 'blueberry'],
+  [/^cappuccino/, 'capuccino'],
+  [/^cachaca/, 'pinga'],
+  [/^chope/, 'chopp'],
+  [/^uisque/, 'whisky'],
+  [/^espumante/, 'champanhe'],
+  [/^picole/, 'sorvete'],
+  [/^bolinho de chuva/, 'bolinho frito'],
+  [/^aveia/, 'mingau'],
+  [/^leite integral/, 'leite de vaca'],
+  [/^estrogonofe/, 'strogonoff'],
+  [/^soja queijo/, 'tofu'],
+  [/^sopa|^canja|^caldo verde/, 'sopa caldo'],
 ];
+const VAZIAS = new Set(['de', 'da', 'do', 'das', 'dos', 'com', 'e', 'a', 'o', 'no', 'na', 'em', 'ao']);
+const palavras = (t: string) => t.split(/[^a-z0-9%]+/).filter(Boolean);
+const semFinal = (w: string) => w.replace(/s$/, '').replace(/[ao]$/, '');
+/** Como a palavra soa: k/qu/c, ss/ç/z, ch/x, h mudo e letra dobrada ficam iguais. */
+export const som = (w: string) =>
+  w
+    .replace(/ph/g, 'f')
+    .replace(/sh|ch/g, 'x')
+    .replace(/qu(?=[ei])|q|ck|c(?![eih])/g, 'k')
+    .replace(/sc(?=[ei])|c(?=[ei])|z/g, 's')
+    .replace(/g(?=[ei])/g, 'j')
+    .replace(/gu(?=[ei])/g, 'g')
+    .replace(/(^|[^ln])h/g, '$1')
+    .replace(/w/g, 'v')
+    .replace(/y/g, 'i')
+    .replace(/n(?=[pb])/g, 'm')
+    .replace(/(aum|aun|am)$/, 'ao')
+    .replace(/(.)\1+/g, '$1');
+/** Quantas letras de diferença entre o que foi digitado e o começo da palavra (troca de vizinhas conta 1). Passou de `max`, desiste. */
+function erros(x: string, w: string, max: number): number {
+  const a = x, b = w.slice(0, x.length + max);
+  let antes: number[] = [], ant = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const at = [i];
+    for (let j = 1; j <= b.length; j++) {
+      at[j] = Math.min(ant[j] + 1, at[j - 1] + 1, ant[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) at[j] = Math.min(at[j], antes[j - 2] + 1);
+    }
+    if (Math.min(...at) > max) return max + 1;
+    antes = ant;
+    ant = at;
+  }
+  return Math.min(...ant);
+}
+type Indice = { a: Alimento; t: string; doNome: number; junto: string; pal: string[]; sons: string[] };
+const indexar = (a: Alimento, t: string, doNome = 99): Indice => {
+  const pal = palavras(t);
+  return { a, t, doNome, junto: pal.join(''), pal, sons: pal.map(som) };
+};
 const indice = ALIM.map((a) => {
   const t = semAcento(a.nome);
-  return { a, t: [t, ...SINONIMOS.filter(([r]) => r.test(t)).map(([, x]) => x)].join(' ') };
+  return indexar(a, [t, ...SINONIMOS.filter(([r]) => r.test(t)).map(([, x]) => x)].join(' '), palavras(t).length);
 });
 
-const semFinal = (w: string) => w.replace(/s$/, '').replace(/[ao]$/, '');
-/** Busca que não liga para acento, ordem nem plural simples. Quem é comum e pronto para comer vem antes. */
-export function buscar(texto: string, extras: Alimento[] = [], max = 40): Alimento[] {
-  const termos = semAcento(texto).split(/[^a-z0-9%]+/).filter((x) => x && !['de', 'da', 'do', 'com', 'e', 'a', 'o'].includes(x)).map((x) => (x.length > 4 ? x.replace(/s$/, '').replace(/[ao]$/, '') : x));
+/** Pontos de uma palavra digitada num alimento; 0 = não tem. Certinha vale mais que parecida. */
+function pontos(x: string, xs: string, d: Indice, solto: boolean): number {
+  const raiz = x.length > 4 ? semFinal(x) : x;
+  let i = d.pal.findIndex((w) => w === x);
+  if (i < 0) i = d.pal.findIndex((w) => w.startsWith(raiz));
+  const lugar = (j: number) => Math.min(j, 5) + (j >= d.doNome ? 2 : 0); // nome vale mais que apelido
+  const inteira = (w: string, y: string) => (w === y ? 4 : semFinal(w) === semFinal(y) ? 3 : 0);
+  if (i >= 0) return 10 - lugar(i) + inteira(d.pal[i], x);
+  if (x.length > 2) {
+    const raizS = xs.length > 4 ? semFinal(xs) : xs;
+    i = d.sons.findIndex((w) => w === xs);
+    if (i < 0) i = d.sons.findIndex((w) => w.startsWith(raizS));
+    if (i >= 0) return 8 - lugar(i) + inteira(d.sons[i], xs);
+    if (d.t.includes(raiz)) return 2;
+    if (x.length > 4 && d.junto.includes(x)) return x.length;
+  }
+  if (!solto || xs.length < 4) return 0;
+  const max = xs.length > 6 ? 2 : 1;
+  let melhor = 0;
+  d.sons.forEach((w, j) => {
+    if (w.length < 3) return;
+    const e = erros(xs, w, max);
+    if (e <= max) melhor = Math.max(melhor, 7 - e * 2 - Math.min(j, 3) * 0.5 - (w[0] === xs[0] ? 0 : 1) - Math.abs(w.length - xs.length) * 0.15);
+  });
+  return Math.max(0, melhor);
+}
+
+/**
+ * Busca a cada letra. Não liga para acento, ordem, plural, grafia (kibe/quibe, mussarela/muçarela) nem letra errada.
+ * O que a pessoa já usa (`usados`) vem antes, depois o do dia a dia. Se uma palavra não existir em nada, ela não trava o resto.
+ */
+export function buscar(texto: string, extras: Alimento[] = [], max = 40, usados: string[] = []): Alimento[] {
+  const todas = palavras(semAcento(texto));
+  const uteis = todas.filter((x) => !VAZIAS.has(x));
+  const termos = (uteis.length ? uteis : todas).map((x) => [x, som(x)] as const);
   if (!termos.length) return [];
-  const nota = (t: string, ref: string) => {
-    const pal = t.split(/[^a-z0-9%]+/);
-    let n = 0;
-    for (const x of termos) {
-      const i = pal.findIndex((w) => w.startsWith(x));
-      if (i >= 0) n += 10 - Math.min(i, 5) + (semFinal(pal[i]) === semFinal(x) ? 2 : 0);
-      else if (t.includes(x)) n += 2;
-      else return -1;
-    }
-    if (COMUNS.has(ref)) n += 6;
-    if (/\bcrua?s?\b/.test(t)) n -= 4;
-    return n - t.length / 60;
-  };
-  const meus = extras.map((a) => ({ a, n: nota(semAcento(`${a.nome} ${a.marca ?? ''}`), a.ref) })).map((x) => ({ ...x, n: x.n < 0 ? x.n : x.n + 5 }));
-  return [...meus, ...indice.map((x) => ({ a: x.a, n: nota(x.t, x.a.ref) }))]
-    .filter((x) => x.n >= 0)
-    .sort((a, b) => b.n - a.n)
-    .slice(0, max)
-    .map((x) => x.a);
+  const meus = new Set(extras.map((a) => a.ref));
+  const jaUsa = new Set(usados);
+  const lista = [...extras.map((a) => indexar(a, semAcento(`${a.nome} ${a.marca ?? ''}`))), ...indice];
+  const rodar = (solto: boolean, parcial: boolean) =>
+    lista
+      .flatMap((d) => {
+        let n = 0, achou = 0;
+        for (const [x, xs] of termos) {
+          const p = pontos(x, xs, d, solto);
+          if (p) achou++;
+          else if (!parcial) return [];
+          n += p;
+        }
+        if (!achou) return [];
+        n -= (termos.length - achou) * 12;
+        if (jaUsa.has(d.a.ref)) n += 8;
+        if (meus.has(d.a.ref)) n += 5;
+        else if (COMUNS.has(d.a.ref)) n += 6;
+        if (PRIMEIROS.has(d.a.ref)) n += 3;
+        if (/\bcrua?s?\b/.test(d.t)) n -= 4;
+        return [{ a: d.a, n: n - d.a.nome.length / 60 }];
+      })
+      .sort((p, q) => q.n - p.n)
+      .map((x) => x.a);
+  const certos = rodar(false, false);
+  if (certos.length >= 3) return certos.slice(0, max);
+  const vistos = new Set(certos.map((a) => a.ref));
+  const perto = rodar(true, false).filter((a) => !vistos.has(a.ref));
+  const tudo = [...certos, ...perto];
+  return (tudo.length || termos.length < 2 ? tudo : rodar(true, true)).slice(0, max);
 }
 
 const uma = (n: number) => Math.round(n * 10) / 10;

@@ -14,6 +14,7 @@ import { useData } from '@/lib/useData';
 
 const FONTE = {
   TACO: 'Tabela TACO (UNICAMP)',
+  IBGE: 'Tabela do IBGE (POF 2008-2009)',
   USDA: 'USDA FoodData Central',
   'Open Food Facts': 'Open Food Facts · confira com o rótulo',
   Você: 'Valores digitados por você',
@@ -170,7 +171,7 @@ export default function AlimentoTela() {
             </Row>
           </View>
         )}
-        {!form && (a.fonte === 'TACO' || a.fonte === 'USDA') && a.medidas ? <Text style={{ color: C.muted, fontSize: 12, textAlign: 'center' }}>Medidas caseiras são aproximadas. Na balança fica certinho.</Text> : null}
+        {!form && (a.fonte === 'TACO' || a.fonte === 'IBGE' || a.fonte === 'USDA') && a.medidas ? <Text style={{ color: C.muted, fontSize: 12, textAlign: 'center' }}>Medidas caseiras são aproximadas. Na balança fica certinho.</Text> : null}
       </Card>
 
       <Card style={{ gap: S.md }}>

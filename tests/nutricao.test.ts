@@ -51,23 +51,31 @@ assert.equal(nivelPelosTreinos([agora - D], agora), null);
 assert.equal(nivelPelosTreinos([], agora), null);
 
 // tabela
-assert.equal(ALIM.length, 607);
-assert.equal(new Set(ALIM.map((a) => a.ref)).size, 607);
+assert.equal(ALIM.length, 872);
+assert.equal(new Set(ALIM.map((a) => a.ref)).size, 872);
 for (const k of Object.keys(MEDIDAS)) assert.ok(alimentoDaTabela(k), k);
 for (const a of ALIM) assert.ok(a.kcal >= 0 && a.kcal <= 905 && a.p + a.c + a.g <= 106, a.nome);
 const primeiro = (q: string) => buscar(q)[0]?.nome;
 assert.equal(primeiro('arroz'), 'Arroz branco cozido');
-assert.equal(primeiro('feijao'), 'Feijão preto cozido');
+assert.equal(primeiro('feijao'), 'Feijão carioca cozido');
 assert.equal(primeiro('frango grelhado'), 'Peito de frango sem pele grelhado');
 assert.match(primeiro('ovo'), /^Ovo de galinha/);
 assert.match(primeiro('bananas'), /^Banana/);
 assert.match(primeiro('pao frances'), /francês/);
 assert.equal(primeiro('leite'), 'Leite integral');
-assert.match(primeiro('carne moída'), /moído cozido/);
+assert.match(primeiro('carne moída'), /^Carne moída/);
 assert.match(primeiro('maçã'), /^Maçã/);
 assert.match(primeiro('mussarela'), /mozarela|muçarela/);
 assert.match(primeiro('batata doce'), /doce cozida/);
 assert.match(primeiro('whey'), /Whey/);
+// sem acento, letra errada, grafia, tudo junto, nome de outra região
+for (const [q, r] of [
+  ['pao', /^Pão francês/], ['pa', /^(Pão|Pa)/], ['paum de queijo', /^Pão de queijo/], ['paodequeijo', /^Pão de queijo/], ['kibe', /^Quibe/], ['esfiha', /^Esfirra/], ['esfira', /^Esfirra/],
+  ['musarela', /mozarela/], ['strogonoff', /^Estrogonofe/], ['estrogonofi', /^Estrogonofe/], ['hamburger', /^Hambúrguer/], ['amburguer', /^Hambúrguer/], ['linguica', /^Linguiça/], ['linguisa', /^Linguiça/],
+  ['macarao', /^Macarrão/], ['bricadeiro', /^Brigadeiro/], ['tilapia', /^Peixe de água doce/], ['aipim', /andioca|aipim/], ['gueroba', /^Guariroba/], ['salchicha', /^Salsicha/], ['cachorro quente', /^Cachorro/],
+  ['fejao', /^Feijão/], ['aros', /^Arroz/], ['ovos mexidos', /^Ovo mexido/], ['pao com ovo', /^Pão com ovo/], ['galinhada', /^Galinhada/], ['batata dose', /doce/], ['xburguer', /burg/], ['a', /./], ['pao de queijo mineirinho', /^Pão de queijo/],
+] as const) assert.match(primeiro(q) ?? '', r, q);
+assert.equal(buscar('pao', [], 40, ['t52'])[0].ref, 't52');
 assert.deepEqual(buscar('xyzabc'), []);
 assert.deepEqual(buscar('  '), []);
 
