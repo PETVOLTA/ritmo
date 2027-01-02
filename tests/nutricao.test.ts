@@ -51,8 +51,8 @@ assert.equal(nivelPelosTreinos([agora - D], agora), null);
 assert.equal(nivelPelosTreinos([], agora), null);
 
 // tabela
-assert.equal(ALIM.length, 872);
-assert.equal(new Set(ALIM.map((a) => a.ref)).size, 872);
+assert.equal(ALIM.length, 865);
+assert.equal(new Set(ALIM.map((a) => a.ref)).size, 865);
 for (const k of Object.keys(MEDIDAS)) assert.ok(alimentoDaTabela(k), k);
 for (const a of ALIM) assert.ok(a.kcal >= 0 && a.kcal <= 905 && a.p + a.c + a.g <= 106, a.nome);
 const primeiro = (q: string) => buscar(q)[0]?.nome;
@@ -75,6 +75,12 @@ for (const [q, r] of [
   ['macarao', /^Macarrão/], ['bricadeiro', /^Brigadeiro/], ['tilapia', /^Peixe de água doce/], ['aipim', /andioca|aipim/], ['gueroba', /^Guariroba/], ['salchicha', /^Salsicha/], ['cachorro quente', /^Cachorro/],
   ['fejao', /^Feijão/], ['aros', /^Arroz/], ['ovos mexidos', /^Ovo mexido/], ['pao com ovo', /^Pão com ovo/], ['galinhada', /^Galinhada/], ['batata dose', /doce/], ['xburguer', /burg/], ['a', /./], ['pao de queijo mineirinho', /^Pão de queijo/],
 ] as const) assert.match(primeiro(q) ?? '', r, q);
+for (const [q, r] of [
+  ['uva', /^Uva (It|Ru)/], ['tomate', /^Tomate cru/], ['pera', /^Pêra/], ['cha', /^Chá/], ['oleo', /^Óleo de soja/], ['manteiga', /^Manteiga com sal/], ['palmito', /^Palmito/], ['requeijao', /requeijão/i], ['linguica', /porco/], ['torrada', /^Torrada/],
+  ['acucar', /^Açúcar/], ['fran', /rango/], ['bolacha', /^Biscoito/], ['mingau', /^Mingau/], ['banana frita', /^Banana frita/], ['pam', /^Pamonha/], ['toddy', /^Achocolatado/], ['toddynho', /^Leite achocolatado/], ['garapa', /^Caldo de cana/], ['danone', /^Iogurte/], ['bolacha agua e sal', /^Biscoito/], ['miojo', /instantâneo/],
+] as const) assert.match(primeiro(q) ?? '', r, q);
+assert.ok(buscar('pamomha').slice(0, 3).some((a) => /^Pamonha/.test(a.nome)));
+assert.deepEqual(buscar('kkkk'), []);
 assert.equal(buscar('pao', [], 40, ['t52'])[0].ref, 't52');
 assert.deepEqual(buscar('xyzabc'), []);
 assert.deepEqual(buscar('  '), []);

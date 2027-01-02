@@ -181,7 +181,7 @@ export const MEDIDAS: Record<string, Medida[]> = {
   'i6503401-8': [{ nome: 'pegador', g: 110 }],
   'i6503401-9': [{ nome: 'pegador', g: 110 }],
   'i6503401-10': [{ nome: 'pegador', g: 110 }],
-  'i6504802': [{ nome: 'pacote preparado', g: 280 }],
+  'i6504802': [{ nome: 'pacote preparado', g: 185 }],
   'i8500906': [{ nome: 'unidade', g: 60 }],
   'i8500909': [{ nome: 'escumadeira', g: 90 }],
   'i8500913': [{ nome: 'unidade', g: 80 }],
@@ -202,7 +202,7 @@ export const MEDIDAS: Record<string, Medida[]> = {
   'i6504601': [{ nome: 'colher de sopa', g: 12 }],
   'i6501301': [{ nome: 'colher de sopa', g: 8 }],
   'i6501510': [{ nome: 'colher de sopa', g: 12 }],
-  'i6501516': [{ nome: 'unidade média', g: 80 }],
+  'i6501516': [{ nome: 'colher de sopa', g: 15 }],
   'i6501505': [{ nome: 'taça', g: 120 }],
   'i6304201': [{ nome: 'xícara', g: 10 }],
   'i8506001': [{ nome: 'colher de sopa', g: 15 }],
@@ -213,7 +213,6 @@ export const MEDIDAS: Record<string, Medida[]> = {
   'i6700304': [{ nome: 'colher de servir', g: 40 }],
   'i6704201-7': [{ nome: 'unidade', g: 40 }],
   'i6704201-2': [{ nome: 'unidade', g: 40 }],
-  'i6704201-5': [{ nome: 'unidade', g: 40 }],
   'i6705001-7': [{ nome: 'colher de servir', g: 40 }],
   'i8578404': [{ nome: 'colher de servir', g: 40 }],
   'i6704101-7': [{ nome: 'colher de servir', g: 40 }],
@@ -221,7 +220,6 @@ export const MEDIDAS: Record<string, Medida[]> = {
   'i6705201-2': [{ nome: 'colher de servir', g: 40 }],
   'i6705201-7': [{ nome: 'colher de servir', g: 40 }],
   'i6705401-7': [{ nome: 'colher de servir', g: 40 }],
-  'i6705401-5': [{ nome: 'fatia', g: 30 }],
   'i6401101-7': [{ nome: 'colher de servir', g: 40 }],
   'i6401201-7': [{ nome: 'colher de servir', g: 40 }],
   'i6700901-7': [{ nome: 'colher de servir', g: 40 }],
@@ -256,7 +254,7 @@ export const MEDIDAS: Record<string, Medida[]> = {
   'i7702604': [{ nome: 'unidade', g: 30 }],
   'i8571110': [{ nome: 'colher de servir', g: 70 }],
   'i8571111': [{ nome: 'colher de servir', g: 70 }],
-  'i7102801': [{ nome: 'pedaço', g: 100 }],
+  'i7102801': [{ nome: 'pedaço', g: 60 }],
   'i7101901-2': [{ nome: 'fatia', g: 40 }],
   'i7105601-4': [{ nome: 'pedaço', g: 100 }],
   'i7105402-4': [{ nome: 'pedaço', g: 100 }],
@@ -284,7 +282,7 @@ export const MEDIDAS: Record<string, Medida[]> = {
   'i8102801': [{ nome: 'fatia', g: 15 }],
   'i7802701-4': [{ nome: 'fatia', g: 50 }],
   'i7802702-4': [{ nome: 'fatia', g: 30 }],
-  'i7803001-5': [{ nome: 'unidade', g: 110 }],
+  'i7803001-5': [{ nome: 'unidade', g: 70 }],
   'i7803913-4': [{ nome: 'pedaço', g: 100 }],
   'i8102101-2': [{ nome: 'unidade', g: 50 }],
   'i7702801': [{ nome: 'unidade', g: 35 }],
@@ -302,9 +300,7 @@ export const MEDIDAS: Record<string, Medida[]> = {
   'i7265101-6': [{ nome: 'anel', g: 10 }, { nome: 'porção', g: 100 }],
   'i7261101-2': [{ nome: 'colher de sopa', g: 20 }],
   'i7264101-2': [{ nome: 'unidade', g: 12 }],
-  'i8505601': [{ nome: 'concha', g: 130 }],
   'i8505701': [{ nome: 'colher de servir', g: 60 }],
-  'i8500212': [{ nome: 'unidade', g: 150 }],
   'i8504201': [{ nome: 'peça', g: 25 }],
   'i7706302': [{ nome: 'lata drenada', g: 120 }, { nome: 'colher de sopa', g: 20 }],
   'i7803301-11': [{ nome: 'ovo', g: 55 }],
@@ -315,7 +311,6 @@ export const MEDIDAS: Record<string, Medida[]> = {
   'i7902301': [{ nome: 'copo', g: 200 }],
   'i7901201': [{ nome: 'pote', g: 170 }],
   'i7901401': [{ nome: 'pote', g: 170 }],
-  'i7903201': [{ nome: 'colher de sopa', g: 15 }],
   'i7901505': [{ nome: 'colher de sopa', g: 12 }],
   'i7902005': [{ nome: 'espeto', g: 60 }, { nome: 'fatia', g: 30 }],
   'i7902501': [{ nome: 'fatia', g: 20 }],
@@ -367,7 +362,6 @@ export const MEDIDAS: Record<string, Medida[]> = {
   'i8500228': [{ nome: 'unidade', g: 40 }],
   'i8003601': [{ nome: 'fatia', g: 120 }],
   'i8506801': [{ nome: 'fatia', g: 100 }],
-  'i8505901': [{ nome: 'pedaço', g: 150 }],
   'i8506901': [{ nome: 'colher de servir', g: 60 }],
   'i7801407': [{ nome: 'concha', g: 130 }, { nome: 'prato fundo', g: 325 }],
   'i8504501': [{ nome: 'concha', g: 130 }, { nome: 'prato fundo', g: 325 }],
@@ -408,8 +402,6 @@ export const MEDIDAS: Record<string, Medida[]> = {
   'i7001501': [{ nome: 'colher de sopa', g: 15 }],
   'i7010401': [{ nome: 'colher de sopa', g: 12 }],
   'i7079202': [{ nome: 'colher de sopa', g: 15 }],
-  'i7906501': [{ nome: 'colher de sopa', g: 30 }],
-  'i7905601': [{ nome: 'colher de sopa', g: 15 }],
   'i7904201': [{ nome: 'ponta de faca', g: 5 }, { nome: 'colher de sopa', g: 12 }],
   'i6901801': [{ nome: 'gota', g: 0.05 }],
   'i8200801': [{ nome: 'lata', g: 350 }, { nome: 'copo', g: 200 }],
@@ -419,7 +411,6 @@ export const MEDIDAS: Record<string, Medida[]> = {
   'i8304301': [{ nome: 'lata', g: 350 }],
   'i8302415': [{ nome: 'taça', g: 150 }],
   'i8301201': [{ nome: 'taça', g: 120 }],
-  'i8303101': [{ nome: 'copo', g: 200 }],
   'i8301001': [{ nome: 'dose', g: 50 }],
   'i8300801': [{ nome: 'dose', g: 50 }],
   'i8301901': [{ nome: 'dose', g: 30 }],
@@ -432,6 +423,8 @@ export const MEDIDAS: Record<string, Medida[]> = {
   'i8500406': [{ nome: 'copo', g: 200 }],
   'i8500411': [{ nome: 'copo', g: 200 }],
   'i8500601': [{ nome: 'copo', g: 200 }],
+  'i8502301': [{ nome: 'prato fundo', g: 250 }, { nome: 'colher de sopa', g: 25 }],
+  'i6801101-5': [{ nome: 'unidade', g: 70 }],
 };
 
 /** Quantos gramas tem 1 ml. null = não é líquido (não oferece ml). Só óleo, mel e leite condensado fogem de 1. */
@@ -444,7 +437,7 @@ export function gramasPorMl(a: Pick<Alimento, 'nome' | 'fonte' | 'unidade'>): nu
     if (/^(oleo|azeite)/.test(t)) return 0.92;
     if (/^mel\b/.test(t)) return 1.4;
     if (/^leite condensado/.test(t)) return 1.3;
-    return /^(leite|suco|refresco|refrigerante|cerveja|chope|vinho|espumante|caipirinha|uisque|vodca|licor|energetico|agua de coco|cafe|cappuccino|chimarrao|cha|bebida|caldo de cana|iogurte|vitamina|milk shake)\b/.test(t) ? 1 : null;
+    return /^(leite|suco|refresco|refrigerante|cerveja|chope|vinho|espumante|caipirinha|uisque|vodca|licor|energetico|agua de coco|cafe|cappuccino|chimarrao|cha|bebida|caldo de cana|iogurte|vitamina|milk shake|canja|sopa|caldo verde|caldo de feijao)\b/.test(t) ? 1 : null;
   }
   return 1; // digitado ou lido no código: a pessoa escolhe
 }
@@ -483,10 +476,12 @@ export const alimentoDaTabela = (ref: string) => porRef.get(ref) ?? null;
 export const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 /** Os do dia a dia aparecem primeiro na busca. */
 const COMUNS = new Set(
-  ('t1 t3 t561 t567 t53 t52 t410 t488 t490 t157 t486 t182 t179 t222 t7 t260 t448 t471 u1 u2 u3 u4 u5 u6 t88 t91 t93 t129 t140 t8 t13 t16 t39 t533 t551 t131 t235 t236 t164 t163 t226 t239 t200 t214 t215 t251 t256 t78 t109 t110 t100 t142 t152 t261 t463 t461 t467 t469 t468 t451 t455 t377 t370 t346 t381 t326 t408 t396 t406 t411 t386 t56 t58 t442 t417 t424 t439 t317 t318 t277 t478 t480 t481 t474 t501 t495 t507 t518 t540 t537 t538 t542 t556 t579 t588 t589 t590 t577 t61 t47 t241 t90 t491 t494 u8 u9 u11 u12 u13 u14 u16 i8570107 i8506301 i8502701 i8500919 i6503401-8 i6504802 i8500913 i6503501 i8501503 i6400401-4 i6400501-2 i8500217 i8503203 i6503605 i6500301 i6501516 i6600501 i6602201 i6704201-7 i6705001-7 i6705201-2 i6700901-7 i6701704-7 i6704409-2 i6705301 i7700602 i7010301 i8508401 i8508403 i8500802 i6803912 i8507801 i8504401 i7104301-7 i8100201-4 i8503801 i7702604 i8571110 i8500210 i8101005 i7800302-5 i7800701-4 i7801101-2 i8571113 i7802901-4 i7801801-4 i8102801 i8102101-2 i8102204-4 i7400101-3 i7400101-5 i7260101-7 i8504201 i7706302 i7803301-11 i7803501-2 i8506501 i7902303 i7901201 i7902005 i7902501 i7902403 i7906001 i8500503 i6907501 i8501303 i8501305 i8501304 i8000103 i8006601 i8000237 i8000240 i8000234 i8570328 i8570330 i8500313 i8500302 i8500303 i8500304 i8500323 i8500914 i8500917 i8500223 i8500226 i8500227 i8003601 i8505901 i7801407 i8504501 i8507301 i8002227 i8002236 i8004201 i8004601 i6905001 i6903601 i6902601 i6906001 i6900603 i6900502 i6901001 i6907201 i7004802 i7001501 i7079202 i7906501 i8200801 i8205901 i8302415 i8303101 i8500402 i8500403 i8500414').split(' '),
+ ('t138 t139 t242 t272 t261 t256 t423 t63 t20 t338 t430 t246 t473 i6801101-5 i8502301 t1 t3 t561 t567 t53 t52 t410 t488 t490 t157 t486 t182 t179 t222 t7 t260 t448 t471 u1 u2 u3 u4 u5 u6 t88 t91 t93 t129 t140 t8 t13 t16 t39 t533 t551 t131 t235 t236 t164 t163 t226 t239 t200 t214 t215 t251 t256 t78 t109 t110 t100 t142 t152 t261 t463 t461 t467 t469 t468 t451 t455 t377 t370 t346 t381 t326 t408 t396 t406 t411 t386 t56 t58 t442 t417 t424 t439 t317 t318 t277 t478 t480 t481 t474 t501 t495 t507 t518 t540 t537 t538 t542 t556 t579 t588 t589 t590 t577 t61 t47 t241 t90 t491 t494 u8 u9 u11 u12 u13 u14 u16 i8570107 i8506301 i8502701 i8500919 i6503401-8 i6504802 i8500913 i6503501 i8501503 i6400401-4 i6400501-2 i8500217 i8503203 i6503605 i6500301 i6600501 i6602201 i6704201-7 i6705001-7 i6705201-2 i6700901-7 i6701704-7 i6705301 i8508401 i8508403 i8500802 i8507801 i8504401 i7104301-7 i8100201-4 i8503801 i7702604 i8571110 i8500210 i8101005 i7800302-5 i7800701-4 i7801101-2 i8571113 i7802901-4 i7801801-4 i8102801 i8102101-2 i7400101-3 i7400101-5 i7260101-7 i8504201 i7706302 i7803301-11 i7803501-2 i8506501 i7902303 i7901201 i7902005 i7902501 i7902403 i7906001 i8500503 i6907501 i8501303 i8501305 i8501304 i8000103 i8006601 i8000237 i8000240 i8000234 i8570328 i8570330 i8500313 i8500302 i8500303 i8500304 i8500323 i8500914 i8500917 i8500223 i8500226 i8500227 i8003601 i7801407 i8504501 i8507301 i8002227 i8002236 i8004201 i8004601 i6905001 i6903601 i6902601 i6906001 i6900603 i6900502 i6901001 i6907201 i7004802 i7001501 i7079202 i8200801 i8205901 i8302415 i8500402 i8500403 i8500414').split(' '),
 );
 /** O primeiro palpite de cada palavra curta: "arroz" é arroz branco, "pão" é pão francês. */
-const PRIMEIROS = new Set('t3 t561 t53 t488 t490 t410 t182 t222 u1 t471 u4 t463 t448 t91 t157 t78 t377 i7104301-7 t551 t214 t109 t7 t478'.split(' '));
+const PRIMEIROS = new Set('t3 t561 t53 t488 t490 t410 t182 t222 u1 t471 u4 t463 t448 t91 t157 t78 t377 i7104301-7 t551 t214 t109 t7 t478 t242 t272 t261 t256 t468 t423 t494 t157 t63'.split(' '));
+/** Carnes em que a palavra procurada não abre o nome ("frango" → peito de frango). */
+const PROTEINAS = new Set(['t410', 't377', 't463', 't468']);
 /** Outros nomes que as pessoas digitam. */
 const SINONIMOS: [RegExp, string][] = [
   [/mozarela|mucarela/, 'mussarela mucarela mozarela'],
@@ -534,10 +529,24 @@ const SINONIMOS: [RegExp, string][] = [
   [/^espumante/, 'champanhe'],
   [/^picole/, 'sorvete'],
   [/^bolinho de chuva/, 'bolinho frito'],
-  [/^aveia/, 'mingau'],
-  [/^leite integral/, 'leite de vaca'],
+  [/^leite integral$/, 'leite de vaca'],
   [/^estrogonofe/, 'strogonoff'],
   [/^soja queijo/, 'tofu'],
+  [/^biscoito/, 'bolacha'],
+  [/^achocolatado/, 'toddy nescau'],
+  [/^leite achocolatado/, 'toddynho'],
+  [/^caldo de cana/, 'garapa'],
+  [/^canjica/, 'mungunza'],
+  [/^charque|^carne (seca|de sol)/, 'jaba'],
+  [/^pinha/, 'fruta do conde ata'],
+  [/^arroz carreteiro/, 'maria isabel'],
+  [/^pao frances/, 'paozinho'],
+  [/^costela de porco/, 'costelinha'],
+  [/^barra de cereais/, 'barrinha'],
+  [/^bacon/, 'beicon'],
+  [/^iogurte/, 'danone'],
+  [/^enroladinho/, 'salsicha queijo presunto'],
+  [/^bomba/, 'chocolate'],
   [/^sopa|^canja|^caldo verde/, 'sopa caldo'],
 ];
 const VAZIAS = new Set(['de', 'da', 'do', 'das', 'dos', 'com', 'e', 'a', 'o', 'no', 'na', 'em', 'ao']);
@@ -556,7 +565,7 @@ export const som = (w: string) =>
     .replace(/w/g, 'v')
     .replace(/y/g, 'i')
     .replace(/n(?=[pb])/g, 'm')
-    .replace(/(aum|aun|am)$/, 'ao')
+    .replace(/(aum|aun)$/, 'ao')
     .replace(/(.)\1+/g, '$1');
 /** Quantas letras de diferença entre o que foi digitado e o começo da palavra (troca de vizinhas conta 1). Passou de `max`, desiste. */
 function erros(x: string, w: string, max: number): number {
@@ -574,10 +583,10 @@ function erros(x: string, w: string, max: number): number {
   }
   return Math.min(...ant);
 }
-type Indice = { a: Alimento; t: string; doNome: number; junto: string; pal: string[]; sons: string[] };
+type Indice = { a: Alimento; t: string; doNome: number; primeira: string; primeiraSom: string; junto: string; pal: string[]; sons: string[] };
 const indexar = (a: Alimento, t: string, doNome = 99): Indice => {
   const pal = palavras(t);
-  return { a, t, doNome, junto: pal.join(''), pal, sons: pal.map(som) };
+  return { a, t, doNome, primeira: pal[0] ?? '', primeiraSom: som(pal[0] ?? ''), junto: pal.join(''), pal, sons: pal.map(som) };
 };
 const indice = ALIM.map((a) => {
   const t = semAcento(a.nome);
@@ -592,21 +601,22 @@ function pontos(x: string, xs: string, d: Indice, solto: boolean): number {
   const lugar = (j: number) => Math.min(j, 5) + (j >= d.doNome ? 2 : 0); // nome vale mais que apelido
   const inteira = (w: string, y: string) => (w === y ? 4 : semFinal(w) === semFinal(y) ? 3 : 0);
   if (i >= 0) return 10 - lugar(i) + inteira(d.pal[i], x);
-  if (x.length > 2) {
+  if (x.length > 2 && xs.length > 1) {
     const raizS = xs.length > 4 ? semFinal(xs) : xs;
     i = d.sons.findIndex((w) => w === xs);
     if (i < 0) i = d.sons.findIndex((w) => w.startsWith(raizS));
     if (i >= 0) return 8 - lugar(i) + inteira(d.sons[i], xs);
     if (d.t.includes(raiz)) return 2;
-    if (x.length > 4 && d.junto.includes(x)) return x.length;
+    if (x.length > 6 && d.junto.includes(x)) return x.length;
   }
   if (!solto || xs.length < 4) return 0;
-  const max = xs.length > 6 ? 2 : 1;
+  const max = xs.length > 5 ? 2 : 1;
   let melhor = 0;
   d.sons.forEach((w, j) => {
     if (w.length < 3) return;
+    if (w[0] !== xs[0] && w[1] !== xs[1]) return;
     const e = erros(xs, w, max);
-    if (e <= max) melhor = Math.max(melhor, 7 - e * 2 - Math.min(j, 3) * 0.5 - (w[0] === xs[0] ? 0 : 1) - Math.abs(w.length - xs.length) * 0.15);
+    if (e <= max) melhor = Math.max(melhor, 10 - e * 4 - Math.min(j, 3) * 0.5 - (w[0] === xs[0] ? 0 : 1) - Math.abs(w.length - xs.length) * 0.15);
   });
   return Math.max(0, melhor);
 }
@@ -635,10 +645,11 @@ export function buscar(texto: string, extras: Alimento[] = [], max = 40, usados:
         }
         if (!achou) return [];
         n -= (termos.length - achou) * 12;
+        if (d.primeira === termos[0][0] || d.primeiraSom === termos[0][1]) n += 5;
         if (jaUsa.has(d.a.ref)) n += 8;
         if (meus.has(d.a.ref)) n += 5;
         else if (COMUNS.has(d.a.ref)) n += 6;
-        if (PRIMEIROS.has(d.a.ref)) n += 3;
+        if (PRIMEIROS.has(d.a.ref) && (d.primeira.startsWith(termos[0][0]) || d.primeiraSom.startsWith(termos[0][1]) || PROTEINAS.has(d.a.ref))) n += 3;
         if (/\bcrua?s?\b/.test(d.t)) n -= 4;
         return [{ a: d.a, n: n - d.a.nome.length / 60 }];
       })
