@@ -104,6 +104,25 @@ assert.ok(bins.length >= 18 && Math.abs(bins[5].grade - 5) < 1.2, `inclinação 
 // limiar a partir de 5 km em 25:00 → um pouco mais lento que 5:00/km
 const th = thresholdPace([{ meters: 5000, time: 1500 }])!;
 assert.ok(th > 300 && th < 330, `limiar ${th}`);
+// 5 km em 22:25 com 1 km, 1 milha e 3 km falsos (GPS): o limiar continua o dos 5 km, perto de 4:43
+const reais = [{ meters: 1609, time: 413 }, { meters: 5000, time: 1345 }];
+const falsos = [{ meters: 1000, time: 158 }, { meters: 3000, time: 507 }];
+const certo = thresholdPace(reais)!;
+assert.ok(certo > 278 && certo < 288, `limiar 5 km ${certo}`);
+assert.equal(thresholdPace([...falsos, ...reais]), certo);
+assert.ok(thresholdPace([falsos[0], reais[0]])! > 270); // só curtos: vale o mais longo
+assert.equal(thresholdPace([{ meters: 400, time: 60 }]), null);
+// 10 km melhor que os 5 km: usa os 10 km
+assert.ok(thresholdPace([{ meters: 5000, time: 1700 }, { meters: 10000, time: 3000 }])! < 306);
+// previsão não cai na conversa do GPS ruim
+const dia = (l: { meters: number; time: number }[]) => l.map((e) => ({ ...e, ts: Date.now() - 86400000 }));
+assert.deepEqual(predictRaces(dia([...falsos, ...reais])).map((x) => Math.round(x.time)), predictRaces(dia(reais)).map((x) => Math.round(x.time)));
+// ritmo constante com GPS tremendo: quase tudo na zona certa
+let semente = 7;
+const acaso = () => ((semente = (semente * 16807) % 2147483647) / 2147483647 - 0.5) * 2;
+const tremido = run(5000, 1000 / 270).map((x) => [x[0], x[1] + acaso() * 0.000005, x[2] + acaso() * 0.000005, 650, x[4], 0] as TrackPoint);
+const zt = paceZoneTimes(tremido, 'run', 270);
+assert.ok(zt[3] > 0.85 * zt.reduce((m, x) => m + x, 0), `zonas com tremor ${zt.map(Math.round)}`);
 const zones = paceZoneTimes(flat, 'run', th);
 assert.ok(zones[3] + zones[4] > 800, `zonas ${zones}`);
 // Riegel 5k 25:00 → 10k ≈ 52:07

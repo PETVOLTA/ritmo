@@ -481,32 +481,50 @@ export const PACE_ZONES = [
   { name: 'Sprint', hint: 'tiro', from: 0, to: 0.97, color: '#FF375F' },
 ];
 
-/** Estima o pace de limiar (s/km) a partir do melhor 5 km/10 km (ou do melhor esforço disponível). */
-export function thresholdPace(best: { meters: number; time: number }[]): number | null {
-  if (!best.length) return null;
-  // Converte cada esforço para um "equivalente 1 hora" via Riegel e fica com o melhor
-  let bestPace = Infinity;
-  for (const b of best) {
-    if (b.meters < 1000) continue;
-    // distância que se correria em 60 min nesse nível: resolve T = t*(D/d)^1.06 para T=3600
-    const D = b.meters * (3600 / b.time) ** (1 / 1.06);
-    const pace = 3600 / (D / 1000);
-    if (pace < bestPace) bestPace = pace;
-  }
-  return isFinite(bestPace) ? bestPace : null;
+/** Pace (s/km) que a pessoa seguraria por 1 hora, pelo nível desse esforço (Riegel). */
+function paceDeUmaHora(b: { meters: number; time: number }): number {
+  // distância que se correria em 60 min: resolve T = t*(D/d)^1.06 para T=3600
+  return 3600 / ((b.meters * (3600 / b.time) ** (1 / 1.06)) / 1000);
 }
 
-/** Tempo (s) em cada Zona Lobo numa atividade. */
+/**
+ * Esforço que define o limiar: o melhor de 5 km ou mais; sem isso, o de 3 km; sem isso, o mais longo que houver.
+ * Trecho curto não compete com prova longa: 1 km com GPS ruim (ou de carro) faria o limiar virar recorde mundial.
+ */
+export function esforcoDoLimiar<T extends { meters: number; time: number }>(best: T[]): T | null {
+  const ok = best.filter((b) => b.meters >= 1000 && b.time > 0);
+  for (const min of [5000, 3000]) {
+    const longos = ok.filter((b) => b.meters >= min);
+    if (longos.length) return longos.reduce((m, b) => (paceDeUmaHora(b) < paceDeUmaHora(m) ? b : m));
+  }
+  return ok.length ? ok.reduce((m, b) => (b.meters > m.meters ? b : m)) : null;
+}
+
+/** Estima o pace de limiar (s/km) a partir do melhor 5 km/10 km (ou do esforço mais longo disponível). */
+export function thresholdPace(best: { meters: number; time: number }[]): number | null {
+  const e = esforcoDoLimiar(best);
+  return e ? paceDeUmaHora(e) : null;
+}
+
+/** Tempo (s) em cada Zona Lobo numa atividade. O ritmo é o de uma janela de ~20 s: ponto a ponto o GPS oscila demais. */
 export function paceZoneTimes(points: TrackPoint[], type: ActivityType, threshold: number): number[] {
   const out = PACE_ZONES.map(() => 0);
   const vmax = maxPlausibleSpeed(type);
+  const c = cumulative(points, type);
+  let a = 0;
+  let b = 0;
   for (let i = 1; i < points.length; i++) {
     const p = points[i - 1];
     const q = points[i];
     if (p[5] !== q[5]) continue;
     const dt = (q[0] - p[0]) / 1000;
     if (dt <= 0 || dt > 30) continue;
-    const v = haversine(p[1], p[2], q[1], q[2]) / dt;
+    const meio = (p[0] + q[0]) / 2;
+    while (a < i - 1 && (points[a][5] !== q[5] || meio - points[a][0] > 10000)) a++;
+    if (b < i) b = i;
+    while (b + 1 < points.length && points[b + 1][5] === q[5] && points[b + 1][0] - meio <= 10000) b++;
+    const t = c.time[b] - c.time[a];
+    const v = t > 0 ? (c.dist[b] - c.dist[a]) / t : 0;
     if (v < 0.5 || v > vmax) continue;
     const f = 1000 / v / threshold;
     const z = PACE_ZONES.findIndex((zz) => f >= zz.from && f < zz.to);
@@ -535,7 +553,10 @@ export function predictRaces(
   efforts: { meters: number; time: number; ts: number }[],
   now = Date.now(),
 ): { label: string; meters: number; time: number }[] {
-  const usable = efforts.filter((e) => e.meters >= 1000 && now - e.ts < 180 * 86400000);
+  const recentes = efforts.filter((e) => e.meters >= 1000 && e.time > 0 && now - e.ts < 180 * 86400000);
+  // esforço muito acima do nível da pessoa é GPS ruim: fica fora da previsão
+  const base = thresholdPace(recentes) ?? 0;
+  const usable = recentes.filter((e) => paceDeUmaHora(e) >= base * 0.9);
   if (!usable.length) return [];
   return RACE_TARGETS.map((t) => {
     let wsum = 0;

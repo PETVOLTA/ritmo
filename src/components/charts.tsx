@@ -303,7 +303,7 @@ export function KmPaceBars({ splits, formatPace }: { splits: { km: number; pace:
   const n = splits.length;
   const gap = 4;
   const bw = width > 0 ? (width - gap * (n - 1)) / n : 0;
-  const H = height - 34;
+  const H = height - 48; // embaixo das barras cabem o pace e o número do km
   return (
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       {width > 0 ? (

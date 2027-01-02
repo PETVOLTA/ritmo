@@ -1,6 +1,6 @@
 // Aquecimentos prontos (500 m, 1 km, 2 km) e o montado pela pessoa, sempre no ritmo de quem corre.
 // Funções puras, testadas em tests/warmup.test.ts.
-import { riegel } from './geo';
+import { esforcoDoLimiar } from './geo';
 import { newStep, stepSeconds, uid, type Block, type Step, type Workout } from './workout-plan';
 
 export type Forca = 'leve' | 'solto' | 'medio' | 'forte';
@@ -68,17 +68,7 @@ export const livreComAquecimento = (steps: Step[]): Workout => ({ id: uid(), nam
 
 /** Melhor esforço de onde saiu o ritmo: explica para a pessoa de onde veio a conta. */
 export function origemDoRitmo<T extends { label: string; meters: number; time: number }>(best: T[]): T | null {
-  let melhor: T | null = null;
-  let pace = Infinity;
-  for (const b of best) {
-    if (b.meters < 1000) continue;
-    const p = riegel(b.time, b.meters, 10000) / 10;
-    if (p < pace) {
-      pace = p;
-      melhor = b;
-    }
-  }
-  return melhor;
+  return esforcoDoLimiar(best);
 }
 
 /** Pace (s/km) só da parte principal de um treino com aquecimento (sem aquecer nem desaquecer); null se não dá para separar. */
